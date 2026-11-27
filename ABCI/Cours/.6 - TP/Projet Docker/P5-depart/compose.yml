@@ -1,0 +1,104 @@
+# =====================================================================
+# PROJ-DOCKER-01 - Kit de reprise : etat de depart du PALIER 5
+# Correspond a l'etat attendu en fin de palier 4.
+# v0.1 - gf
+# =====================================================================
+#
+# A UTILISER SI votre palier 4 n'aboutit pas.
+#
+# Ce que cet etat garantit :
+#   - le wiki ne publie AUCUN port : inatteignable hors du tunnel
+#   - un serveur WireGuard fournit l'acces distant
+#
+# Ce qu'il ne fait PAS, et qui est le travail du palier 5 :
+#   - aucune sauvegarde, aucune procedure de remise en service
+#
+# Mise en route :
+#   cp .env.exemple .env      (modifiez le mot de passe)
+#   docker compose up -d
+#   Interface wg-easy : http://ADRESSE-IP-DE-LA-MACHINE:51821
+#   L'assistant demande le compte admin PUIS l'adresse publique
+#   des clients : celle du cote WAN du N300, pas celle du serveur.
+#   Ajouter 172.28.0.0/24 aux reseaux accessibles par les clients.
+#
+# VERIFICATION avant d'attaquer le palier 5 :
+#   depuis la machine B branchee cote LAN CRM,
+#   le wiki doit etre INATTEIGNABLE par toute adresse, et ne
+#   repondre sur http://172.28.0.10:3000 qu'une fois le tunnel monte.
+# =====================================================================
+
+name: palier3
+
+services:
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - interne
+
+  wiki:
+    image: ghcr.io/requarks/wiki:2
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+    # AUCUN port publie : le service est joint via le tunnel,
+    # dans le reseau Docker, a l'adresse fixee ci-dessous.
+    restart: unless-stopped
+    networks:
+      interne:
+        ipv4_address: 172.28.0.10
+
+  vpn:
+    image: ghcr.io/wg-easy/wg-easy:15
+    environment:
+      # ATTENTION v15 : WG_HOST et PASSWORD_HASH n'existent PLUS.
+      # L'adresse publique et le compte admin se definissent dans
+      # l'assistant web au premier demarrage (port 51821).
+      INSECURE: "true"      # autorise l'interface web en HTTP simple
+    volumes:
+      - wg-data:/etc/wireguard
+      - /lib/modules:/lib/modules:ro
+    ports:
+      - "51820:51820/udp"    # tunnel : a rediriger sur le N300
+      - "51821:51821/tcp"    # interface d'administration
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    restart: unless-stopped
+    networks: [interne]
+    # Attache au reseau interne : le tunnel debouche DANS ce reseau,
+    # ce qui permet aux clients d'atteindre le wiki sans aucun port
+    # publie. Consequence a discuter : ils atteignent aussi la base.
+
+volumes:
+  db-data:
+  wg-data:
+
+networks:
+  interne:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

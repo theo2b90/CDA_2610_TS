@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer Debian sur le Wyse 3040</title>
+</head>
+<body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#f2efe5;
+  --surface:#fffdf8;
+  --surface-alt:#e9e3d1;
+  --ink:#20262b;
+  --muted:#5c6670;
+  --line:#dcd4bd;
+  --accent:#a8501c;
+  --accent-ink:#fff8f0;
+  --ok:#2f7d67;
+  --ok-bg:#e4efe9;
+  --warn:#a3341f;
+  --warn-bg:#f5e5df;
+  --code-bg:#1b1f22;
+  --code-ink:#e6e1d3;
+  --code-accent:#e0954f;
+  --code-label:#9aa39a;
+  --shadow: 0 1px 2px rgba(30,25,15,0.06), 0 6px 20px -8px rgba(30,25,15,0.12);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171a;
+    --surface:#1b1f23;
+    --surface-alt:#22262a;
+    --ink:#e9e4d7;
+    --muted:#98a09a;
+    --line:#2b3033;
+    --accent:#e39358;
+    --accent-ink:#1b1207;
+    --ok:#5cb69c;
+    --ok-bg:#1c2925;
+    --warn:#e2735e;
+    --warn-bg:#2c1e1a;
+    --code-bg:#101315;
+    --code-ink:#e6e1d3;
+    --code-accent:#e39358;
+    --code-label:#7d867f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171a;
+  --surface:#1b1f23;
+  --surface-alt:#22262a;
+  --ink:#e9e4d7;
+  --muted:#98a09a;
+  --line:#2b3033;
+  --accent:#e39358;
+  --accent-ink:#1b1207;
+  --ok:#5cb69c;
+  --ok-bg:#1c2925;
+  --warn:#e2735e;
+  --warn-bg:#2c1e1a;
+  --code-bg:#101315;
+  --code-ink:#e6e1d3;
+  --code-accent:#e39358;
+  --code-label:#7d867f;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);}
+a:focus-visible, button:focus-visible, summary:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 20px 96px;
+}
+
+/* ---------- header ---------- */
+header.hero{
+  padding:56px 0 32px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:40px;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.78rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 14px;
+}
+h1{
+  font-size:clamp(2rem, 5vw, 2.75rem);
+  line-height:1.08;
+  margin:0 0 14px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.dek{
+  font-size:1.08rem;
+  color:var(--muted);
+  max-width:56ch;
+  margin:0 0 28px;
+  text-wrap:balance;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.chip{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.78rem;
+  color:var(--ink);
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:100px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip b{font-weight:600;}
+.chip.part{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+
+/* ---------- section scaffolding ---------- */
+section{margin-bottom:44px;}
+h2{
+  font-size:1.05rem;
+  font-weight:600;
+  margin:0 0 18px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+h2 .num{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.85rem;
+  color:var(--accent);
+  font-weight:600;
+}
+h3{font-size:1rem;font-weight:600;margin:22px 0 8px;}
+p{margin:0 0 14px;}
+ul, ol{margin:0 0 14px;padding-left:1.3em;}
+li{margin-bottom:6px;}
+.lead-block > p:last-child{margin-bottom:0;}
+
+/* ---------- materials checklist ---------- */
+.kit{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.kit li{
+  background:var(--surface);
+  padding:12px 16px;
+  margin:0;
+  display:flex;
+  gap:12px;
+  align-items:baseline;
+}
+.kit li::before{
+  content:"—";
+  color:var(--accent);
+  font-family:"IBM Plex Mono", monospace;
+  flex:none;
+}
+.kit b{font-weight:600;}
+.kit span.note{color:var(--muted);font-size:0.92rem;}
+
+/* ---------- step cards ---------- */
+.step{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:26px 26px 22px;
+  box-shadow:var(--shadow);
+}
+.step + .step{margin-top:18px;}
+.step-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:16px;
+}
+.step-no{
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+  font-size:0.95rem;
+  color:var(--accent-ink);
+  background:var(--accent);
+  width:34px;height:34px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.step-title{font-size:1.12rem;font-weight:700;letter-spacing:-0.005em;}
+.step-sub{font-family:"IBM Plex Mono", monospace;font-size:0.76rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* ---------- callouts ---------- */
+.callout{
+  border-radius:10px;
+  padding:16px 18px;
+  margin:16px 0;
+  border:1px solid var(--line);
+  font-size:0.96rem;
+}
+.callout .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+.callout > *:last-child{margin-bottom:0;}
+.callout.warn{background:var(--warn-bg);border-color:color-mix(in srgb, var(--warn) 35%, var(--line));}
+.callout.warn .tag{color:var(--warn);}
+.callout.ok{background:var(--ok-bg);border-color:color-mix(in srgb, var(--ok) 35%, var(--line));}
+.callout.ok .tag{color:var(--ok);}
+.callout.note{background:var(--surface-alt);}
+.callout.note .tag{color:var(--muted);}
+
+/* ---------- code blocks ---------- */
+.code{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  border-radius:10px;
+  overflow:hidden;
+  margin:14px 0;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.85rem;
+}
+.code-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.code-label{color:var(--code-label);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;}
+.copy-btn{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  color:var(--code-ink);
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:6px;
+  padding:3px 9px;
+  cursor:pointer;
+}
+.copy-btn:hover{border-color:rgba(255,255,255,0.4);}
+.code pre{
+  margin:0;
+  padding:14px 16px 16px;
+  overflow-x:auto;
+  white-space:pre;
+  line-height:1.55;
+}
+.code .accent{color:var(--code-accent);}
+
+.hl{
+  background:color-mix(in srgb, var(--accent) 16%, transparent);
+  padding:0.05em 0.35em;
+  border-radius:4px;
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.9em;
+}
+
+/* ---------- source list ---------- */
+.sources{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:0.92rem;
+}
+.sources li{margin-bottom:8px;}
+.sources a{text-decoration-color:color-mix(in srgb, var(--accent) 50%, transparent);}
+
+/* ---------- next-part banner ---------- */
+.next-part{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-left:4px solid var(--accent);
+  border-radius:10px;
+  padding:20px 22px;
+  margin-top:8px;
+}
+.next-part .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+
+footer{
+  margin-top:56px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:0.86rem;
+}
+
+@media (max-width:520px){
+  .step{padding:20px 18px 18px;}
+  header.hero{padding:40px 0 26px;}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Guide matériel · Dell Wyse 3040</p>
+    <h1>Remettre en service le Wyse 3040</h1>
+    <p class="dek">Partie 1 : installer Debian sur ce client léger et obtenir une machine qui démarre seule, accessible en SSH. La partie 2 s'occupe ensuite de Home Assistant.</p>
+    <div class="meta">
+      <span class="chip part">Partie 1 / 2 — Installation</span>
+      <span class="chip">⏱ <b>Environ 1h</b></span>
+      <span class="chip">Niveau <b>Intermédiaire</b></span>
+      <span class="chip">Debian <b>13 « Trixie »</b></span>
+    </div>
+  </header>
+
+  <section class="lead-block">
+    <h2><span class="num">00</span> À savoir avant de commencer</h2>
+    <p>Le Wyse 3040 embarque un Atom x5-Z8350 (4&nbsp;cœurs, 1,44&nbsp;GHz), 2&nbsp;Go de RAM et environ 7,8&nbsp;Go d'eMMC — l'un comme l'autre soudés à la carte mère, donc non extensibles en interne. On installe ici une Debian minimale, sans bureau : la place et la RAM sont trop comptées pour se permettre une interface graphique.</p>
+    <p>Le firmware UEFI du 3040 a aussi un bug connu et documenté par la communauté (Debian, mais aussi Arch et d'autres distributions touchées) : il ne sait pas lire le chemin de boot standard qu'un installateur GRUB met en place par défaut. L'étape 4 ci-dessous neutralise ce piège — sans elle, l'installation se termine mais la machine ne redémarre jamais dessus.</p>
+    <div class="callout note">
+      <span class="tag">Et la suite ?</span>
+      Ce document s'arrête à une Debian fonctionnelle, accessible en SSH. L'installation de Docker, Home Assistant et tous les scénarios de domotique sont dans le second document : <i>« Configurer Home Assistant sur le Wyse 3040 »</i>.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">01</span> Matériel nécessaire</h2>
+    <ul class="kit">
+      <li><b>Le Wyse 3040</b> <span class="note">— avec son bloc secteur d'origine</span></li>
+      <li><b>Un écran + adaptateur DisplayPort actif</b> <span class="note">— un adaptateur passif donne souvent un écran noir sur ce modèle</span></li>
+      <li><b>Un clavier USB</b> <span class="note">— pour le temps de l'installation seulement</span></li>
+      <li><b>Un câble Ethernet</b> <span class="note">— plus fiable qu'un dongle Wi-Fi USB pour l'installation</span></li>
+      <li><b>Une clé USB de 4&nbsp;Go minimum</b> <span class="note">— pour l'installateur Debian</span></li>
+      <li><b>Un ordinateur</b> <span class="note">— pour préparer la clé USB</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Étapes</h2>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Préparer la clé USB d'installation</div>
+          <div class="step-sub">Sur votre ordinateur</div>
+        </div>
+      </div>
+      <p>Téléchargez l'image d'installation réseau (<i>netinst</i>) de Debian 13 « Trixie », l'actuelle version stable, pour architecture <span class="hl">amd64</span> (le Z8350 est un CPU 64 bits) sur <a href="https://www.debian.org/distrib/" target="_blank" rel="noopener">debian.org/distrib</a>.</p>
+      <p>Gravez-la sur la clé USB avec <a href="https://etcher.balena.io/" target="_blank" rel="noopener">Balena Etcher</a>, Rufus, ou <a href="https://ventoy.net/" target="_blank" rel="noopener">Ventoy</a> si vous préférez garder plusieurs images sur la même clé.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Configurer le BIOS/UEFI</div>
+          <div class="step-sub">Sur le Wyse 3040</div>
+        </div>
+      </div>
+      <p>Branchez écran, clavier, câble Ethernet et clé USB. Allumez la machine et appuyez sur <span class="hl">F2</span> pendant le tout premier écran pour entrer dans le setup (mot de passe par défaut : <span class="hl">Fireport</span>, si un mot de passe est demandé).</p>
+      <ul>
+        <li>Désactivez le <b>Secure Boot</b> — pas parce que Debian serait non signé (il l'est), mais parce que le correctif de boot de l'étape 4 se passe bien mieux sans.</li>
+        <li>Vérifiez que le démarrage USB est autorisé.</li>
+        <li>Enregistrez et quittez, puis martelez <span class="hl">F12</span> au redémarrage pour choisir la clé USB dans le menu de boot.</li>
+      </ul>
+
+      <div class="callout warn">
+        <span class="tag">Le BIOS réclame un mot de passe et Fireport ne passe pas</span>
+        <p>C'est le cas typique d'une machine issue d'un parc d'entreprise : l'ancien service informatique a remplacé le mot de passe par défaut, souvent via Wyse Management Suite. Trois choses à tenter, dans cet ordre.</p>
+        <p><b>1. Vérifiez la saisie.</b> <span class="hl">Fireport</span> prend un F majuscule et rien d'autre. Il se tape à l'identique en AZERTY et en QWERTY — aucune de ses lettres ne change de place — donc le clavier n'est pas en cause ici. Essayez aussi machine éteinte quelques minutes puis rallumée : après plusieurs échecs, le setup peut refuser toute saisie supplémentaire jusqu'au redémarrage.</p>
+        <p><b>2. Vérifiez si vous avez vraiment besoin du setup.</b> Le mot de passe protège l'entrée dans le BIOS, mais le menu de démarrage <span class="hl">F12</span> est parfois resté libre. S'il s'ouvre et que la clé USB y apparaît, vous pouvez installer Debian sans jamais entrer dans le setup. Trente secondes de test avant de sortir le tournevis.</p>
+        <p><b>3. Le bouton PWCLR.</b> La carte mère porte un bouton dédié à l'effacement du mot de passe — voir l'encadré ci-dessous.</p>
+      </div>
+
+      <div class="callout note">
+        <span class="tag">Effacer le mot de passe avec le bouton PWCLR</span>
+        <p>Le 3040 embarque un bouton-poussoir <span class="hl">PWCLR</span> (<i>password clear</i>) sur son circuit imprimé, à côté de la pile.</p>
+        <ol>
+          <li>Débranchez l'alimentation.</li>
+          <li>Ouvrez le capot inférieur : il se déclipse, sans vis, en faisant levier avec un tournevis plat moyen dans l'unique encoche située près du connecteur d'alimentation.</li>
+          <li>Repérez le bouton marqué <span class="hl">PWCLR</span>, près de la pile bouton (une CR2032 reliée par un petit connecteur).</li>
+          <li>Maintenez-le enfoncé, <b>puis</b> rebranchez l'alimentation. La machine démarre en mode effacement du mot de passe ; vous pouvez relâcher.</li>
+          <li>Un message confirme l'opération à l'écran. Coupez et rallumez : le setup s'ouvre désormais sans mot de passe.</li>
+        </ol>
+        <p>Deux précautions à la réouverture : le capot retient des pastilles de masse autour des ports et un pad thermique au-dessus du processeur, qui peuvent se décoller — remettez-les en place avant de refermer. Et si vous débranchez la pile, tirez sur le connecteur, jamais sur les fils.</p>
+      </div>
+
+      <div class="callout info">
+        <span class="tag">Ne perdez pas de temps avec la pile</span>
+        Le réflexe habituel — retirer la pile bouton pour vider le CMOS — ne fonctionne pas ici : sur le 3040, le mot de passe n'est pas stocké dans la mémoire sauvegardée par la pile. Un effacement du CMOS fait bien perdre certains réglages (les options de démarrage réseau, par exemple) mais laisse le mot de passe intact. D'où l'existence du bouton PWCLR.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Installer Debian</div>
+          <div class="step-sub">Assistant d'installation</div>
+        </div>
+      </div>
+      <p>Dans le menu de démarrage de la clé, choisissez <span class="hl">Advanced options</span> → <span class="hl">Expert install</span> plutôt que l'installation graphique par défaut : c'est ce mode qui vous posera explicitement la question du GRUB nécessaire à l'étape&nbsp;4 (en installation standard, elle reste masquée et le piège vous attend au premier redémarrage).</p>
+      <p>Suivez l'assistant normalement — langue, clavier, réseau (détecté automatiquement via Ethernet), nom de machine. Aux étapes suivantes, soyez attentif :</p>
+      <ul>
+        <li><b>Mot de passe root</b> : laissez ce champ <b>vide</b> et validez. Debian installe alors automatiquement <span class="hl">sudo</span> et l'active pour le premier compte utilisateur que vous créez juste après. Si vous renseignez un mot de passe root, <span class="hl">sudo</span> ne sera ni installé ni configuré — voir la remise à niveau à l'étape&nbsp;5 si c'est déjà fait.</li>
+        <li><b>Partitionnement</b> : choisissez le disque interne <span class="hl">mmcblk0</span> (~7,8&nbsp;Go), surtout pas la clé USB. Partitionnement assisté, « tout dans une seule partition » suffit — chaque Go compte, inutile de complexifier avec du LVM ou du chiffrement.</li>
+        <li><b>Sélection de logiciels</b> : décochez tout environnement de bureau. Ne gardez que <i>Utilitaires système standard</i> et cochez <i>Serveur SSH</i> — l'espace disque est trop compté pour se permettre une interface graphique.</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">4</div>
+        <div>
+          <div class="step-title">Corriger le bug de boot UEFI</div>
+          <div class="step-sub">L'étape qui évite le mur</div>
+        </div>
+      </div>
+      <p>Quand l'installateur pose ces deux questions pendant l'installation de GRUB, répondez exactement ceci :</p>
+      <ul>
+        <li>« <i>Forcer l'installation supplémentaire sur le chemin EFI amovible ?</i> » → <b>Oui</b></li>
+        <li>« <i>Mettre à jour les variables NVRAM pour démarrer automatiquement sur Debian ?</i> » → <b>Non</b></li>
+      </ul>
+      <p>Cela installe GRUB sur <span class="hl">\EFI\boot\bootx64.efi</span>, le seul chemin que le firmware du 3040 sait retrouver — au lieu de <span class="hl">\EFI\debian\grubx64.efi</span> qu'il ignore silencieusement.</p>
+      <p>Ces deux questions arrivent <b>tout à la fin</b>, à l'étape « Installation du programme de démarrage GRUB », après l'installation du système de base et des paquets — pas pendant le partitionnement.</p>
+
+      <div class="callout warn">
+        <span class="tag">Les deux questions n'apparaissent pas</span>
+        <p>Deux causes, à vérifier dans cet ordre.</p>
+
+        <p><b>1. Vous n'êtes pas réellement en mode Expert.</b> Ces questions sont posées à une priorité inférieure à la priorité par défaut : une installation « Install » ou « Graphical install » ne les affichera jamais, elle décide seule et passe outre. Il faut impérativement <span class="hl">Advanced options</span> → <span class="hl">Expert install</span> (ou <span class="hl">Graphical expert install</span>) depuis le tout premier menu de la clé.</p>
+
+        <p><b>2. L'installateur ne tourne pas en mode UEFI.</b> C'est la cause la plus vicieuse : si la clé a démarré en mode Legacy/CSM, l'installateur met en place la version <i>BIOS</i> de GRUB, et les questions EFI n'apparaissent pas — il n'y a tout simplement rien d'EFI à configurer. Le 3040 des premières versions de firmware possède bien un mode CSM (Dell l'a retiré sur les firmwares plus récents), donc le cas se produit réellement. Pour trancher, pendant l'installation, basculez sur une console avec <span class="hl">Ctrl+Alt+F2</span> et tapez :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Console de l'installateur (Ctrl+Alt+F2)</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ls /sys/firmware/efi</pre>
+        </div>
+        <p>Si le dossier existe, vous êtes bien en UEFI. S'il répond <span class="hl">No such file or directory</span>, vous avez démarré en Legacy : recommencez en choisissant dans le menu <span class="hl">F12</span> l'entrée préfixée <b>« UEFI: »</b> et non l'entrée nue du même nom. Pour revenir à l'installateur : <span class="hl">Alt+F1</span> en mode texte, <span class="hl">Alt+F5</span> en mode graphique.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="tag">La méthode qui ne dépend d'aucune question</span>
+        <p>Plutôt que d'espérer voir passer la question, on peut donner la réponse à l'installateur <b>avant même qu'il démarre</b>. Au tout premier menu de la clé USB, sélectionnez la ligne voulue, appuyez sur <span class="hl">e</span> pour l'éditer, et ajoutez ceci au bout de la ligne commençant par <span class="hl">linux</span> :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Ligne de démarrage de l'installateur</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>grub-installer/force-efi-extra-removable=true</pre>
+        </div>
+        <p>Puis <span class="hl">Ctrl+X</span> ou <span class="hl">F10</span> pour démarrer. Préremplir une réponse de cette façon fait que <b>la question n'est plus posée du tout</b> : l'installateur applique directement le bon comportement. Cela fonctionne à n'importe quelle priorité — donc même sur une installation standard, sans passer par le mode Expert.</p>
+      </div>
+
+      <div class="callout note">
+        <span class="tag">Rattraper à la main, avant le redémarrage</span>
+        <p>Si l'installation est déjà en cours et que les questions sont passées, inutile de tout recommencer. Une fois le système de base installé (n'importe quel moment après, y compris à l'écran « Terminer l'installation »), passez sur la console avec <span class="hl">Ctrl+Alt+F2</span> :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Console de l'installateur (Ctrl+Alt+F2)</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>chroot /target grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable
+ls -l /target/boot/efi/EFI/BOOT/BOOTX64.EFI</pre>
+        </div>
+        <p>La seconde commande doit afficher le fichier. Revenez ensuite à l'installateur (<span class="hl">Alt+F1</span> ou <span class="hl">Alt+F5</span>) et terminez normalement.</p>
+      </div>
+
+      <div class="callout warn">
+        <span class="tag">Si c'est déjà trop tard</span>
+        Installation terminée mais rien ne boot ? Redémarrez sur la clé USB, choisissez <span class="hl">Rescue mode</span>, puis relancez l'installation de GRUB en répondant cette fois comme ci-dessus.
+      </div>
+
+      <div class="callout warn">
+        <span class="tag">Rescue mode : quel périphérique choisir comme racine</span>
+        <p>Le <i>Rescue mode</i> demande quel périphérique monter comme système de fichiers racine, et propose une liste où la plupart des entrées sont des pièges. Sur le Wyse 3040 elle ressemble à ceci :</p>
+        <ul class="kit">
+          <li><b>/dev/mmcblk0boot0</b> <span class="note">— piège. Partition matérielle de l'eMMC, quelques Mo, sans système de fichiers : <b>c'est l'erreur que vous obtenez</b></span></li>
+          <li><b>/dev/mmcblk0boot1</b> <span class="note">— piège, la seconde partition matérielle, identique</span></li>
+          <li><b>/dev/mmcblk0p1</b> <span class="note">— la partition EFI (FAT32, ~512 Mo), montée sur /boot/efi</span></li>
+          <li><b>/dev/mmcblk0p2</b> <span class="note">— <b>la racine (ext4) : c'est celle-ci qu'il faut choisir</b></span></li>
+          <li><b>/dev/mmcblk0p3</b> <span class="note">— le swap, pas un système de fichiers</span></li>
+          <li><b>/dev/sda1</b> <span class="note">— la clé USB sur laquelle vous avez démarré</span></li>
+          <li><b>Assembler l'ensemble RAID</b> <span class="note">— sans objet, il n'y a qu'un seul disque</span></li>
+        </ul>
+        <p><b>Pourquoi les <span class="hl">boot0</span> et <span class="hl">boot1</span> échouent :</b> une puce eMMC expose, en plus de sa zone de stockage normale, deux petites <i>partitions matérielles de démarrage</i> de quelques mégaoctets. Elles servent au code d'amorçage de la puce, ne contiennent aucun système de fichiers, et le noyau les met en lecture seule par défaut « pour réduire le risque de bricolage accidentel ». Les monter comme racine ne peut donc que produire une erreur. Elles n'ont rien à voir avec la partition <span class="hl">/boot</span> de Debian.</p>
+        <p><b>Pour ne pas deviner</b>, avant de choisir : <span class="hl">Ctrl+Alt+F2</span>, puis</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Console de l'installateur (Ctrl+Alt+F2)</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>lsblk -f</pre>
+        </div>
+        <p>La racine est la partition en <span class="hl">ext4</span>, et de loin la plus grosse. Revenez ensuite avec <span class="hl">Alt+F1</span>.</p>
+      </div>
+
+      <div class="callout note">
+        <span class="tag">Une fois la racine montée</span>
+        <p>Choisissez <span class="hl">Exécuter un shell dans /dev/mmcblk0p2</span>. Vérifiez d'abord que la partition EFI est bien montée — c'est la condition pour que <span class="hl">grub-install</span> fonctionne :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Shell du Rescue mode</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ls /boot/efi/EFI</pre>
+        </div>
+        <p>Si le dossier est vide ou absent, montez-la à la main avant de continuer :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Shell du Rescue mode</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>mount /dev/mmcblk0p1 /boot/efi</pre>
+        </div>
+        <p>Puis lancez la réparation :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Shell du Rescue mode</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable
+update-grub
+ls -l /boot/efi/EFI/BOOT/BOOTX64.EFI</pre>
+        </div>
+        <p>La dernière commande doit afficher le fichier. Tapez <span class="hl">exit</span>, choisissez <span class="hl">Redémarrer le système</span>, et retirez la clé USB.</p>
+      </div>
+      <div class="callout ok">
+        <span class="tag">Vérifié</span>
+        Ce mécanisme a été testé sur un firmware UEFI de référence (QEMU/OVMF) avec un NVRAM vierge : un fichier placé au chemin de secours démarre bien tout seul, alors qu'un fichier resté au chemin standard échoue avec « Not Found » et bascule sur un essai de boot réseau. Le correctif ci-dessus est donc bien ce qui fait la différence.
+      </div>
+
+      <div class="callout warn">
+        <span class="tag">Vous tombez sur GRUB au redémarrage</span>
+        <p><b>Premier réflexe : retirez la clé USB, puis redémarrez.</b> C'est l'effet de bord direct du correctif ci-dessus. Le chemin de secours <span class="hl">\EFI\boot\bootx64.efi</span> est justement celui que toute clé USB bootable utilise aussi : une fois GRUB installé au même endroit sur l'eMMC, les deux supports se disputent le même chemin, et le firmware repart volontiers sur la clé. Neuf fois sur dix, l'affaire s'arrête là.</p>
+        <p>Si le problème persiste sans clé branchée, tout dépend de <b>ce qui est écrit à l'écran</b> — trois situations très différentes.</p>
+
+        <p><b>1. Un menu violet listant « Debian GNU/Linux »</b> — ce n'est pas une panne, c'est la réussite. Appuyez sur <span class="hl">Entrée</span>, ou attendez cinq secondes. Pour ne plus le voir, une fois le système démarré : <span class="hl">GRUB_TIMEOUT=0</span> dans <span class="hl">/etc/default/grub</span>, puis <span class="hl">sudo update-grub</span>.</p>
+
+        <p><b>2. Une invite <span class="hl">grub&gt;</span></b> — GRUB a démarré mais n'a pas trouvé son fichier de configuration. Le shell est complet, on peut démarrer à la main :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Invite grub&gt;</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ls
+ls (hd0,gpt2)/
+set root=<span class="accent">(hd0,gpt2)</span>
+linux /boot/vmlinuz root=<span class="accent">/dev/mmcblk0p2</span> ro
+initrd /boot/initrd.img
+boot</pre>
+        </div>
+        <p>La commande <span class="hl">ls</span> liste les partitions ; <span class="hl">ls (hd0,gpt2)/</span> doit afficher <span class="hl">boot etc home root usr var</span> — c'est ainsi qu'on confirme la bonne partition avant de continuer. La <b>touche Tab complète les noms de fichiers</b> : tapez <span class="hl">linux /boot/vmlinuz</span> puis Tab plutôt que de recopier un numéro de version.</p>
+
+        <p><b>3. Une invite <span class="hl">grub rescue&gt;</span></b> — plus dégradé : GRUB n'a même pas pu charger ses modules, parce que son <i>prefix</i> pointe au mauvais endroit. Seules quelques commandes existent :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Invite grub rescue&gt;</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ls
+set prefix=<span class="accent">(hd0,gpt2)</span>/boot/grub
+set root=<span class="accent">(hd0,gpt2)</span>
+insmod normal
+normal</pre>
+        </div>
+        <p>Le menu GRUB normal réapparaît alors, et vous pouvez démarrer Debian.</p>
+
+        <p><b>Dans les cas 2 et 3, vous n'avez fait que démarrer une fois.</b> Rien n'est réparé sur le disque. Une fois Debian démarré, rendez le correctif permanent :</p>
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal — une fois Debian démarré</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>sudo grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable
+sudo update-grub
+ls -l /boot/efi/EFI/BOOT/BOOTX64.EFI</pre>
+        </div>
+        <p>La dernière commande doit afficher le fichier : c'est la preuve que le chemin de secours est bien en place.</p>
+
+        <p><b>Si rien ne démarre du tout</b>, repassez par la clé USB : <span class="hl">Advanced options</span> → <span class="hl">Rescue mode</span> → choisissez <span class="hl">/dev/mmcblk0p2</span> comme racine → <span class="hl">Exécuter un shell</span>, puis lancez les deux mêmes commandes <span class="hl">grub-install</span> et <span class="hl">update-grub</span> ci-dessus.</p>
+      </div>
+
+      <div class="callout note">
+        <span class="tag">Deux repères pour ne pas se tromper de disque</span>
+        Sur le 3040, le disque interne est une eMMC : elle s'appelle <span class="hl">/dev/mmcblk0</span> et ses partitions <span class="hl">mmcblk0p1</span> (la partition EFI) et <span class="hl">mmcblk0p2</span> (la racine) — jamais <span class="hl">sda</span>, qui désignerait un support USB. Et côté GRUB, la numérotation des disques change selon ce qui est branché : diagnostiquez toujours <b>clé USB retirée</b>, sinon le <span class="hl">(hd0)</span> que vous voyez n'est peut-être pas l'eMMC.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">5</div>
+        <div>
+          <div class="step-title">Premier démarrage et finitions</div>
+          <div class="step-sub">En SSH depuis votre ordinateur</div>
+        </div>
+      </div>
+      <p>Retirez la clé USB et redémarrez. Des messages « invalid parameter » ou des avertissements de firmware Intel peuvent apparaître au boot : ils sont sans conséquence sur ce modèle. Connectez-vous ensuite en SSH (récupérez l'IP attribuée par votre routeur, ou branchez l'écran le temps de la retrouver avec <span class="hl">ip a</span>).</p>
+      <div class="callout warn">
+        <span class="tag">L'interface réseau est « DOWN », pas d'IP ?</span>
+        Branchez écran et clavier sur le Wyse (sans IP, pas de SSH possible) et regardez l'état de la carte réseau :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal — sur l'écran du Wyse</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ip a</pre>
+        </div>
+        Repérez le nom de l'interface filaire (souvent <span class="hl">enp1s0</span> ou <span class="hl">eth0</span>, jamais <span class="hl">lo</span>). Si elle est marquée <span class="hl">DOWN</span> ou n'a pas de ligne <span class="hl">inet</span>, forcez son activation :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ip link set <span class="accent">enp1s0</span> up
+dhclient <span class="accent">enp1s0</span>
+ip a</pre>
+        </div>
+        Une ligne <span class="hl">inet 192.168...</span> doit apparaître. Si <span class="hl">NO-CARRIER</span> s'affiche à la place, c'est le câble ou le port du switch/routeur qu'il faut vérifier — testez un autre câble ou un autre port. Si <span class="hl">dhclient : command not found</span> s'affiche, utilisez <span class="hl">dhcpcd enp1s0</span> à la place : Debian retire progressivement <span class="hl">isc-dhcp-client</span> au profit de <span class="hl">dhcpcd</span> depuis Trixie.
+        Si ça fonctionne mais retombe après un redémarrage, la configuration n'est pas persistée : vérifiez <span class="hl">/etc/network/interfaces</span>. Il doit contenir, avec le <b>vrai</b> nom de votre interface :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">/etc/network/interfaces</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>auto <span class="accent">enp1s0</span>
+iface <span class="accent">enp1s0</span> inet dhcp</pre>
+        </div>
+        Corrigez si besoin, puis <span class="hl">systemctl restart networking</span> (ou redémarrez) pour vérifier que ça tient.
+      </div>
+      <div class="callout warn">
+        <span class="tag">Pas de sudo, pas de usermod ?</span>
+        Si vous avez défini un mot de passe root à l'installation, <span class="hl">sudo</span> n'existe pas encore et les commandes ci-dessous échoueront. C'est aussi pour ça que <span class="hl">usermod</span> semble introuvable : ce binaire vit dans <span class="hl">/usr/sbin</span>, un dossier absent du <span class="hl">PATH</span> d'un utilisateur normal — seul root y accède directement. Réglez ça une bonne fois :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal — connectez-vous d'abord en root</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>su -
+apt update
+apt install -y sudo
+usermod -aG sudo <span class="accent">votre_utilisateur</span>
+exit</pre>
+        </div>
+        Déconnectez-vous puis reconnectez-vous en SSH (le nouveau groupe n'est pris en compte qu'à la reconnexion), et vérifiez avec <span class="hl">sudo whoami</span> — la réponse doit être <span class="hl">root</span>. Vous pouvez ensuite reprendre le guide normalement, <span class="hl">sudo</span> compris.
+      </div>
+      <div class="callout warn">
+        <span class="tag">« Impossible de trouver le paquet sudo » ?</span>
+        Ça veut dire qu'<span class="hl">apt</span> n'a aucun dépôt à interroger — le miroir réseau n'a pas été configuré pendant l'installation (question posée uniquement en <i>Expert install</i>, facile à décliner par erreur). Vérifiez d'abord :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal — toujours en root</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>cat /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null</pre>
+        </div>
+        Si c'est vide ou incomplet, recréez le fichier des dépôts (Debian&nbsp;13 utilise le nouveau format <span class="hl">deb822</span>) :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">/etc/apt/sources.list.d/debian.sources</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>tee /etc/apt/sources.list.d/debian.sources > /dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: http://deb.debian.org/debian/
+Suites: trixie trixie-updates
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.debian.org/debian-security/
+Suites: trixie-security
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF</pre>
+        </div>
+        Puis relancez la mise à jour et l'installation :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>apt update
+apt install -y sudo</pre>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal — sur le Wyse, via SSH</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y</pre>
+      </div>
+      <p>Le 3040 a un second défaut documenté par la communauté : certains modèles se figent au redémarrage ou à l'extinction à cause du module <span class="hl">dw_dmac</span>. On le neutralise une fois pour toutes :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">/etc/modprobe.d/blacklist-dwdmac.conf</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>blacklist dw_dmac_core
+install dw_dmac /bin/true
+install dw_dmac_core /bin/true</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo update-initramfs -u
+sudo reboot</pre>
+      </div>
+      <p>Vérifiez qu'un <span class="hl">sudo reboot</span> et un <span class="hl">sudo poweroff</span> se déroulent bien sans blocage avant de continuer, et gardez un œil sur l'espace restant avec <span class="hl">df -h</span> tout au long de l'installation.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> Vérification</h2>
+    <p>Cette partie est terminée si toutes ces phrases sont vraies :</p>
+    <ul>
+      <li>L'ordinateur démarre tout seul sur Debian, sans clé USB branchée</li>
+      <li>Vous pouvez vous connecter en SSH depuis votre ordinateur</li>
+      <li>La commande <span class="hl">sudo whoami</span> répond <span class="hl">root</span></li>
+      <li>Un redémarrage (<span class="hl">sudo reboot</span>) et une extinction (<span class="hl">sudo poweroff</span>) se passent sans blocage</li>
+    </ul>
+    <div class="next-part">
+      <span class="tag">Étape suivante</span>
+      Rendez-vous dans <i>« Configurer Home Assistant sur le Wyse 3040 »</i> pour installer Docker, Home Assistant, et tous les scénarios de domotique (Zigbee, tableau de bord, détection réseau, automatisations).
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Sources</b></p>
+    <ul class="sources">
+      <li><a href="https://wiki.debian.org/InstallingDebianOn/Dell/Wyse%203040" target="_blank" rel="noopener">Debian Wiki — InstallingDebianOn/Dell/Wyse 3040</a></li>
+      <li><a href="https://nickcharlton.net/posts/installing-debian-12-dell-wyse-3040" target="_blank" rel="noopener">Nick Charlton — Installing Debian 12 on a Dell Wyse 3040 Thin Client</a></li>
+      <li><a href="https://mcgarrah.org/dell-wyse-3040-debian12/" target="_blank" rel="noopener">McGarrah Technical Blog — Debian 12 on Dell Wyse 3040s</a></li>
+      <li><a href="https://github.com/jmoskalik/dell-wyse-3040-debian" target="_blank" rel="noopener">jmoskalik — A Quick Guide to Installing Debian on DELL Wyse 3040 (GitHub)</a></li>
+      <li><a href="https://docs.meteyou.wtf/dell-wyse-3040/install-os/" target="_blank" rel="noopener">Klipper Misc Docs — Install Debian 12 on Dell Wyse 3040</a></li>
+      <li><a href="https://blog.roberthallam.org/2020/05/psa-dell-wyse-3040-uses-fallback-efi-location/" target="_blank" rel="noopener">Robert Hallam — PSA: Dell Wyse 3040 Uses "Fallback" EFI Location</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.textContent;
+    function done(ok){
+      var original = btn.textContent;
+      btn.textContent = ok ? 'Copié' : 'Sélectionnez le texte';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  });
+});
+</script>
+</body>
+</html>

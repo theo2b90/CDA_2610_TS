@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours Arduino — Formation abc-i</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=Orbitron:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1525;
+    --surface: #141b2d;
+    --surface2: #1a2340;
+    --border: #1e2d4a;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7b2fff;
+    --green: #00ff88;
+    --yellow: #ffd700;
+    --text: #e2e8f0;
+    --text2: #8899bb;
+    --text3: #4a5980;
+    --radius: 12px;
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* HEADER */
+  header {
+    position:relative;
+    padding: 60px 40px 40px;
+    text-align:center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,212,255,0.05) 0%, transparent 100%);
+    z-index:1;
+  }
+
+  .badge {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius:50px;
+    padding: 6px 16px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--accent);
+    letter-spacing:2px;
+    margin-bottom:20px;
+  }
+
+  .badge::before { content:'●'; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  h1 {
+    font-family:'Orbitron', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight:900;
+    background: linear-gradient(135deg, #00d4ff 0%, #7b2fff 50%, #ff6b35 100%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    line-height:1.1;
+    margin-bottom:12px;
+  }
+
+  .subtitle {
+    color:var(--text2);
+    font-size:1.1rem;
+    font-weight:300;
+    margin-bottom:30px;
+  }
+
+  .meta-pills {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+  }
+
+  .pill {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:50px;
+    padding:6px 14px;
+    font-size:13px;
+    color:var(--text2);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .pill span { color:var(--accent); font-weight:600; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position:sticky;
+    top:0;
+    z-index:100;
+    height:3px;
+    background:var(--border);
+  }
+  .progress-fill {
+    height:100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    width:0%;
+    transition:width 0.3s;
+  }
+
+  /* NAV */
+  nav {
+    position:sticky;
+    top:3px;
+    z-index:99;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:0 40px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    overflow-x:auto;
+  }
+
+  nav::-webkit-scrollbar { height:2px; }
+  nav::-webkit-scrollbar-thumb { background:var(--accent); }
+
+  .nav-item {
+    flex-shrink:0;
+    padding:14px 16px;
+    font-size:12px;
+    font-family:'Space Mono', monospace;
+    color:var(--text3);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all 0.2s;
+    white-space:nowrap;
+  }
+
+  .nav-item:hover { color:var(--text); }
+  .nav-item.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+  /* MAIN */
+  main {
+    max-width:1000px;
+    margin:0 auto;
+    padding:40px 20px 100px;
+    position:relative;
+    z-index:1;
+  }
+
+  /* SECTIONS */
+  .section {
+    display:none;
+    animation: fadeIn 0.4s ease;
+  }
+  .section.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+
+  /* SECTION TITLE */
+  .section-header {
+    margin-bottom:32px;
+  }
+
+  .section-num {
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--accent);
+    letter-spacing:3px;
+    margin-bottom:8px;
+  }
+
+  .section-title {
+    font-family:'Orbitron', sans-serif;
+    font-size:1.8rem;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+
+  .section-desc {
+    color:var(--text2);
+    font-size:1rem;
+    line-height:1.6;
+  }
+
+  /* CARDS */
+  .card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px;
+    margin-bottom:20px;
+    transition:border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(0,212,255,0.3); }
+
+  .card-title {
+    font-family:'Space Mono', monospace;
+    font-size:14px;
+    color:var(--accent);
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .card-title::before {
+    content:'▶';
+    font-size:10px;
+  }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: #060b14;
+    border:1px solid var(--border);
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    padding:20px;
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    line-height:1.8;
+    overflow-x:auto;
+    margin:16px 0;
+    position:relative;
+  }
+
+  .code-block .copy-btn {
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:4px 10px;
+    font-size:11px;
+    color:var(--text2);
+    cursor:pointer;
+    font-family:'Space Mono', monospace;
+    transition:all 0.2s;
+  }
+
+  .code-block .copy-btn:hover { background:var(--accent); color:var(--bg); }
+
+  .kw { color: #ff79c6; }
+  .fn { color: #50fa7b; }
+  .cm { color: #6272a4; font-style:italic; }
+  .num { color: #bd93f9; }
+  .str { color: #f1fa8c; }
+  .type { color: #8be9fd; }
+
+  /* EXERCISE */
+  .exercise {
+    background: linear-gradient(135deg, rgba(123,47,255,0.08), rgba(0,212,255,0.05));
+    border:1px solid rgba(123,47,255,0.3);
+    border-radius:var(--radius);
+    padding:24px;
+    margin:24px 0;
+  }
+
+  .exercise-header {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .exercise-num {
+    background:var(--accent3);
+    color:white;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    font-weight:700;
+    flex-shrink:0;
+  }
+
+  .exercise-title {
+    font-weight:600;
+    font-size:1rem;
+  }
+
+  .difficulty {
+    margin-left:auto;
+    padding:3px 10px;
+    border-radius:50px;
+    font-size:11px;
+    font-family:'Space Mono', monospace;
+  }
+
+  .diff-easy { background:rgba(0,255,136,0.15); color:var(--green); border:1px solid rgba(0,255,136,0.3); }
+  .diff-medium { background:rgba(255,215,0,0.15); color:var(--yellow); border:1px solid rgba(255,215,0,0.3); }
+  .diff-hard { background:rgba(255,107,53,0.15); color:var(--accent2); border:1px solid rgba(255,107,53,0.3); }
+
+  .exercise-body {
+    color:var(--text2);
+    line-height:1.7;
+    margin-bottom:16px;
+  }
+
+  .exercise-body ul {
+    margin:10px 0 0 20px;
+  }
+
+  .exercise-body li {
+    margin-bottom:6px;
+  }
+
+  /* WOKWI BUTTON */
+  .sim-btn {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background: linear-gradient(135deg, #00d4ff20, #00d4ff10);
+    border:1px solid var(--accent);
+    border-radius:8px;
+    padding:10px 20px;
+    color:var(--accent);
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    cursor:pointer;
+    text-decoration:none;
+    transition:all 0.2s;
+    margin-right:10px;
+    margin-bottom:8px;
+  }
+
+  .sim-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  .sim-btn.tinkercad {
+    border-color:var(--accent2);
+    color:var(--accent2);
+    background: linear-gradient(135deg, rgba(255,107,53,0.1), rgba(255,107,53,0.05));
+  }
+
+  .sim-btn.tinkercad:hover {
+    background:var(--accent2);
+    color:white;
+    box-shadow:0 0 20px rgba(255,107,53,0.3);
+  }
+
+  /* HINT */
+  .hint {
+    background:rgba(0,212,255,0.05);
+    border:1px dashed rgba(0,212,255,0.2);
+    border-radius:8px;
+    padding:12px 16px;
+    font-size:13px;
+    color:var(--text2);
+    margin-top:12px;
+  }
+
+  .hint strong { color:var(--accent); }
+
+  /* INFO BOX */
+  .info-box {
+    background:rgba(0,255,136,0.05);
+    border-left:3px solid var(--green);
+    padding:16px 20px;
+    border-radius:0 8px 8px 0;
+    margin:16px 0;
+    color:var(--text2);
+    line-height:1.6;
+  }
+
+  .info-box strong { color:var(--green); }
+
+  .warning-box {
+    background:rgba(255,215,0,0.05);
+    border-left:3px solid var(--yellow);
+    padding:16px 20px;
+    border-radius:0 8px 8px 0;
+    margin:16px 0;
+    color:var(--text2);
+    line-height:1.6;
+  }
+
+  .warning-box strong { color:var(--yellow); }
+
+  /* SCHEMA */
+  .schema-container {
+    background:#060b14;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:30px;
+    text-align:center;
+    margin:16px 0;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+  }
+
+  /* TABLE */
+  table {
+    width:100%;
+    border-collapse:collapse;
+    margin:16px 0;
+    font-size:14px;
+  }
+
+  th {
+    background:var(--surface2);
+    color:var(--accent);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    padding:10px 14px;
+    text-align:left;
+    border:1px solid var(--border);
+  }
+
+  td {
+    padding:10px 14px;
+    border:1px solid var(--border);
+    color:var(--text2);
+  }
+
+  tr:hover td { background:var(--surface2); }
+
+  /* QUIZ */
+  .quiz-option {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 16px;
+    margin:8px 0;
+    cursor:pointer;
+    transition:all 0.2s;
+    font-size:14px;
+    color:var(--text2);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .quiz-option::before {
+    content:attr(data-letter);
+    width:26px;
+    height:26px;
+    background:var(--border);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--accent);
+    flex-shrink:0;
+  }
+
+  .quiz-option:hover { border-color:var(--accent); color:var(--text); }
+  .quiz-option.correct { border-color:var(--green); background:rgba(0,255,136,0.08); color:var(--green); }
+  .quiz-option.wrong { border-color:var(--accent2); background:rgba(255,107,53,0.08); color:var(--accent2); }
+
+  /* CHECKLIST */
+  .checklist {
+    list-style:none;
+    margin:12px 0;
+  }
+
+  .checklist li {
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:8px 0;
+    color:var(--text2);
+    font-size:14px;
+    border-bottom:1px solid var(--border);
+    line-height:1.5;
+  }
+
+  .checklist li:last-child { border-bottom:none; }
+
+  .check-icon {
+    color:var(--green);
+    font-size:16px;
+    flex-shrink:0;
+    margin-top:1px;
+  }
+
+  /* STEP TIMELINE */
+  .timeline {
+    position:relative;
+    padding-left:30px;
+    margin:16px 0;
+  }
+
+  .timeline::before {
+    content:'';
+    position:absolute;
+    left:10px;
+    top:0;
+    bottom:0;
+    width:1px;
+    background: linear-gradient(180deg, var(--accent), var(--accent3), transparent);
+  }
+
+  .timeline-item {
+    position:relative;
+    margin-bottom:24px;
+    padding:16px 20px;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+  }
+
+  .timeline-item::before {
+    content:attr(data-num);
+    position:absolute;
+    left:-26px;
+    top:50%;
+    transform:translateY(-50%);
+    width:20px;
+    height:20px;
+    background:var(--accent);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    font-family:'Space Mono', monospace;
+    color:var(--bg);
+    font-weight:700;
+  }
+
+  .timeline-item h4 {
+    color:var(--accent);
+    font-size:13px;
+    font-family:'Space Mono', monospace;
+    margin-bottom:6px;
+  }
+
+  .timeline-item p {
+    color:var(--text2);
+    font-size:13px;
+    line-height:1.5;
+  }
+
+  /* NAV BUTTONS */
+  .nav-btns {
+    display:flex;
+    justify-content:space-between;
+    margin-top:40px;
+    gap:16px;
+  }
+
+  .btn {
+    padding:12px 24px;
+    border-radius:8px;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    cursor:pointer;
+    transition:all 0.2s;
+    border:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .btn-outline {
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text2);
+  }
+
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    color:white;
+    font-weight:700;
+  }
+
+  .btn-primary:hover {
+    transform:translateY(-2px);
+    box-shadow:0 8px 25px rgba(0,212,255,0.3);
+  }
+
+  /* COMPONENT DIAGRAM */
+  .component-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:16px;
+    margin:16px 0;
+  }
+
+  .component-card {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    text-align:center;
+    transition:all 0.2s;
+  }
+
+  .component-card:hover {
+    border-color:var(--accent);
+    transform:translateY(-3px);
+  }
+
+  .component-icon {
+    font-size:2rem;
+    margin-bottom:8px;
+    display:block;
+  }
+
+  .component-name {
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--accent);
+    margin-bottom:4px;
+  }
+
+  .component-desc {
+    font-size:12px;
+    color:var(--text3);
+    line-height:1.4;
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:600px) {
+    header { padding:40px 20px 30px; }
+    nav { padding:0 10px; }
+    main { padding:24px 12px 80px; }
+    .nav-btns { flex-direction:column; }
+    .btn { justify-content:center; }
+  }
+
+  /* ARDUINO BOARD SVG DIAGRAM */
+  .arduino-svg {
+    width:100%;
+    max-width:500px;
+    margin:0 auto;
+    display:block;
+  }
+
+  /* ANSWER REVEAL */
+  .answer-toggle {
+    background:transparent;
+    border:1px dashed var(--border);
+    border-radius:8px;
+    padding:10px 16px;
+    color:var(--text3);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    cursor:pointer;
+    margin-top:12px;
+    transition:all 0.2s;
+  }
+
+  .answer-toggle:hover { border-color:var(--accent3); color:var(--accent3); }
+
+  .answer-content {
+    display:none;
+    margin-top:12px;
+  }
+
+  .answer-content.visible { display:block; }
+
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<header>
+  <div class="badge">abc-i · MODULE 2 · ARDUINO</div>
+  <h1>Initiation Arduino</h1>
+  <p class="subtitle">Du code algorithmique au monde physique — apprendre en simulant</p>
+  <div class="meta-pills">
+    <div class="pill">⏱ <span>6h</span> de cours</div>
+    <div class="pill">🔬 <span>12</span> exercices</div>
+    <div class="pill">🎮 <span>Wokwi</span> + Tinkercad</div>
+    <div class="pill">📶 <span>Niveau</span> débutant</div>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <div class="nav-item active" onclick="showSection(0, this)">00 · Intro</div>
+  <div class="nav-item" onclick="showSection(1, this)">01 · C'est quoi ?</div>
+  <div class="nav-item" onclick="showSection(2, this)">02 · Premiers pas</div>
+  <div class="nav-item" onclick="showSection(3, this)">03 · Entrées/Sorties</div>
+  <div class="nav-item" onclick="showSection(4, this)">04 · Conditions</div>
+  <div class="nav-item" onclick="showSection(5, this)">05 · Boucles</div>
+  <div class="nav-item" onclick="showSection(6, this)">06 · Fonctions</div>
+  <div class="nav-item" onclick="showSection(7, this)">07 · Capteurs</div>
+  <div class="nav-item" onclick="showSection(8, this)">08 · Projet Final</div>
+</nav>
+
+<main>
+
+  <!-- ======================== SECTION 0 : INTRO ======================== -->
+  <div class="section active" id="sec0">
+    <div class="section-header">
+      <div class="section-num">MODULE 00</div>
+      <h2 class="section-title">Bienvenue dans Arduino !</h2>
+      <p class="section-desc">Dans ce module, tu vas faire le lien entre l'algorithmique que tu connais déjà et la programmation physique avec Arduino.</p>
+    </div>
+
+    <div class="info-box">
+      <strong>🔗 Lien avec le module Algo</strong><br>
+      Tu connais déjà les variables, les conditions (si/sinon), les boucles (tant que / pour) et les fonctions. Arduino, c'est exactement la même logique — mais appliquée à du vrai matériel : LEDs, boutons, moteurs, capteurs !
+    </div>
+
+    <div class="card">
+      <div class="card-title">Objectifs de ce module</div>
+      <ul class="checklist">
+        <li><span class="check-icon">✦</span> Comprendre ce qu'est un microcontrôleur Arduino</li>
+        <li><span class="check-icon">✦</span> Écrire et tester des programmes en C++ Arduino</li>
+        <li><span class="check-icon">✦</span> Contrôler des LEDs, boutons, et capteurs</li>
+        <li><span class="check-icon">✦</span> Simuler tes circuits sur Wokwi et Tinkercad</li>
+        <li><span class="check-icon">✦</span> Réaliser un projet guidé de A à Z</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Les 2 simulateurs que tu vas utiliser</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:8px;">
+        <div style="background:var(--surface2); border:1px solid rgba(0,212,255,0.2); border-radius:10px; padding:16px; text-align:center;">
+          <div style="font-size:2rem; margin-bottom:8px;">🟦</div>
+          <div style="font-family:'Space Mono',monospace; color:var(--accent); font-size:13px; margin-bottom:6px;">Wokwi</div>
+          <div style="font-size:12px; color:var(--text3);">Simulateur moderne, rapide, gratuit. Idéal pour les projets Arduino.</div>
+          <a href="https://wokwi.com" target="_blank" class="sim-btn" style="margin-top:10px; font-size:11px;">Ouvrir Wokwi ↗</a>
+        </div>
+        <div style="background:var(--surface2); border:1px solid rgba(255,107,53,0.2); border-radius:10px; padding:16px; text-align:center;">
+          <div style="font-size:2rem; margin-bottom:8px;">🟧</div>
+          <div style="font-family:'Space Mono',monospace; color:var(--accent2); font-size:13px; margin-bottom:6px;">Tinkercad</div>
+          <div style="font-size:12px; color:var(--text3);">Par Autodesk. Bon pour les débutants, interface visuelle claire.</div>
+          <a href="https://www.tinkercad.com/circuits" target="_blank" class="sim-btn tinkercad" style="margin-top:10px; font-size:11px;">Ouvrir Tinkercad ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Plan du cours — vue d'ensemble</div>
+      <div class="timeline">
+        <div class="timeline-item" data-num="1"><h4>C'est quoi Arduino ?</h4><p>Découverte du matériel, de l'IDE, et de la structure d'un programme.</p></div>
+        <div class="timeline-item" data-num="2"><h4>Premiers pas</h4><p>Hello World de l'électronique : faire clignoter une LED.</p></div>
+        <div class="timeline-item" data-num="3"><h4>Entrées / Sorties</h4><p>Lire des boutons, contrôler des LEDs et buzzer.</p></div>
+        <div class="timeline-item" data-num="4"><h4>Conditions & Boucles</h4><p>Appliquer ce que tu sais déjà de l'algo en C++ Arduino.</p></div>
+        <div class="timeline-item" data-num="5"><h4>Capteurs & Affichage</h4><p>Lire la température, la distance, afficher sur un écran LCD.</p></div>
+        <div class="timeline-item" data-num="6"><h4>Projet final</h4><p>Station météo interactive avec alarme sonore.</p></div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <div></div>
+      <button class="btn btn-primary" onclick="showSection(1, document.querySelectorAll('.nav-item')[1])">Module suivant →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 1 : C'est quoi ======================== -->
+  <div class="section" id="sec1">
+    <div class="section-header">
+      <div class="section-num">MODULE 01</div>
+      <h2 class="section-title">C'est quoi Arduino ?</h2>
+      <p class="section-desc">Arduino est une plateforme de prototypage électronique basée sur un microcontrôleur. Elle permet de lire des capteurs et de contrôler des actionneurs.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">La carte Arduino Uno — anatomie</div>
+      <div class="component-grid">
+        <div class="component-card">
+          <span class="component-icon">🧠</span>
+          <div class="component-name">Microcontrôleur</div>
+          <div class="component-desc">ATmega328P — le "cerveau" qui exécute ton programme</div>
+        </div>
+        <div class="component-card">
+          <span class="component-icon">⚡</span>
+          <div class="component-name">Broches numériques</div>
+          <div class="component-desc">14 pins (D0–D13) : entrée ou sortie numérique (0V / 5V)</div>
+        </div>
+        <div class="component-card">
+          <span class="component-icon">📊</span>
+          <div class="component-name">Broches analogiques</div>
+          <div class="component-desc">6 pins (A0–A5) : lecture de valeurs entre 0 et 1023</div>
+        </div>
+        <div class="component-card">
+          <span class="component-icon">🔌</span>
+          <div class="component-name">Alimentation</div>
+          <div class="component-desc">USB (5V) ou jack (7–12V). GND = masse = référence 0V</div>
+        </div>
+        <div class="component-card">
+          <span class="component-icon">💡</span>
+          <div class="component-name">LED intégrée</div>
+          <div class="component-desc">LED sur la broche 13, pratique pour tester</div>
+        </div>
+        <div class="component-card">
+          <span class="component-icon">🔄</span>
+          <div class="component-name">PWM (~)</div>
+          <div class="component-desc">Pins avec ~ : peuvent simuler une tension variable (0–255)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Structure de tout programme Arduino</div>
+      <p style="color:var(--text2); font-size:14px; margin-bottom:12px;">Un programme Arduino s'appelle un <strong style="color:var(--accent)">sketch</strong>. Il a toujours 2 fonctions obligatoires :</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// setup() : exécuté UNE seule fois au démarrage</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="cm">// Initialiser les pins, la vitesse de communication, etc.</span>
+}
+
+<span class="cm">// loop() : exécuté EN BOUCLE indéfiniment</span>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// Ton programme tourne ici en permanence</span>
+}</div>
+      <div class="info-box">
+        <strong>🔗 Connexion avec l'algo</strong><br>
+        <code>setup()</code> = les initialisations avant le programme.<br>
+        <code>loop()</code> = une boucle infinie <code>tant que (vrai) { ... }</code>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Comparaison Algo ↔ Arduino</div>
+      <table>
+        <tr><th>Concept algorithmique</th><th>Arduino C++</th></tr>
+        <tr><td>variable entière</td><td><code style="color:var(--accent)">int maVar = 10;</code></td></tr>
+        <tr><td>variable booléenne</td><td><code style="color:var(--accent)">bool etat = true;</code></td></tr>
+        <tr><td>si ... alors ... sinon</td><td><code style="color:var(--accent)">if (...) { } else { }</code></td></tr>
+        <tr><td>tant que</td><td><code style="color:var(--accent)">while (...) { }</code></td></tr>
+        <tr><td>pour ... de ... à</td><td><code style="color:var(--accent)">for (int i=0; i&lt;10; i++) { }</code></td></tr>
+        <tr><td>fonction</td><td><code style="color:var(--accent)">void maFonction() { }</code></td></tr>
+        <tr><td>afficher</td><td><code style="color:var(--accent)">Serial.println("texte");</code></td></tr>
+        <tr><td>attendre(n ms)</td><td><code style="color:var(--accent)">delay(n);</code></td></tr>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">Q1</div>
+        <div class="exercise-title">Mini Quiz — La structure Arduino</div>
+        <div class="difficulty diff-easy">facile</div>
+      </div>
+      <p style="color:var(--text2); font-size:14px; margin-bottom:14px;">Combien de fois s'exécute la fonction <code style="color:var(--accent)">setup()</code> ?</p>
+      <div class="quiz-option" data-letter="A" onclick="quizAnswer(this, false)">À chaque tour de boucle</div>
+      <div class="quiz-option" data-letter="B" onclick="quizAnswer(this, true)">Une seule fois au démarrage</div>
+      <div class="quiz-option" data-letter="C" onclick="quizAnswer(this, false)">Jamais automatiquement</div>
+      <div class="quiz-option" data-letter="D" onclick="quizAnswer(this, false)">10 fois par seconde</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(0, document.querySelectorAll('.nav-item')[0])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(2, document.querySelectorAll('.nav-item')[2])">Module suivant →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 2 : Premiers pas ======================== -->
+  <div class="section" id="sec2">
+    <div class="section-header">
+      <div class="section-num">MODULE 02</div>
+      <h2 class="section-title">Premiers pas — Blink !</h2>
+      <p class="section-desc">Le "Hello World" de l'électronique : faire clignoter une LED. Simple, mais fondamental pour comprendre les sorties numériques.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Comprendre les sorties numériques</div>
+      <p style="color:var(--text2); font-size:14px; line-height:1.7; margin-bottom:12px;">
+        Une sortie numérique peut être dans 2 états seulement :
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div style="background:rgba(0,255,136,0.08); border:1px solid rgba(0,255,136,0.3); border-radius:10px; padding:16px; text-align:center;">
+          <div style="font-size:2rem;">💡</div>
+          <div style="font-family:'Space Mono',monospace; color:var(--green); margin:6px 0;">HIGH</div>
+          <div style="font-size:13px; color:var(--text2);">5V — La LED s'allume</div>
+          <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--text3); margin-top:4px;">digitalWrite(pin, HIGH)</div>
+        </div>
+        <div style="background:rgba(74,89,128,0.1); border:1px solid var(--border); border-radius:10px; padding:16px; text-align:center;">
+          <div style="font-size:2rem;">🌑</div>
+          <div style="font-family:'Space Mono',monospace; color:var(--text3); margin:6px 0;">LOW</div>
+          <div style="font-size:13px; color:var(--text2);">0V — La LED s'éteint</div>
+          <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--text3); margin-top:4px;">digitalWrite(pin, LOW)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Câblage d'une LED (schéma textuel)</div>
+      <div class="schema-container">
+        <svg class="arduino-svg" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Arduino box -->
+          <rect x="10" y="60" width="140" height="80" rx="6" fill="#141b2d" stroke="#1e2d4a" stroke-width="2"/>
+          <text x="80" y="95" text-anchor="middle" fill="#00d4ff" font-family="Space Mono" font-size="11">ARDUINO</text>
+          <text x="80" y="112" text-anchor="middle" fill="#4a5980" font-family="Space Mono" font-size="9">UNO</text>
+          <!-- Pin 13 -->
+          <rect x="148" y="80" width="12" height="10" rx="2" fill="#00d4ff"/>
+          <text x="143" y="77" text-anchor="end" fill="#8899bb" font-family="Space Mono" font-size="9">D13</text>
+          <!-- GND -->
+          <rect x="148" y="110" width="12" height="10" rx="2" fill="#ff6b35"/>
+          <text x="143" y="107" text-anchor="end" fill="#8899bb" font-family="Space Mono" font-size="9">GND</text>
+          <!-- Wire D13 to resistor -->
+          <line x1="160" y1="85" x2="220" y2="85" stroke="#00d4ff" stroke-width="2"/>
+          <!-- Resistor -->
+          <rect x="220" y="79" width="40" height="12" rx="3" fill="#1a2340" stroke="#ffd700" stroke-width="1.5"/>
+          <text x="240" y="90" text-anchor="middle" fill="#ffd700" font-family="Space Mono" font-size="8">220Ω</text>
+          <!-- Wire resistor to LED -->
+          <line x1="260" y1="85" x2="300" y2="85" stroke="#00d4ff" stroke-width="2"/>
+          <!-- LED -->
+          <circle cx="315" cy="85" r="12" fill="#0a1a2e" stroke="#00ff88" stroke-width="1.5"/>
+          <text x="315" y="89" text-anchor="middle" fill="#00ff88" font-family="Space Mono" font-size="9">LED</text>
+          <!-- Wire LED to GND -->
+          <line x1="327" y1="85" x2="360" y2="85" stroke="#00ff88" stroke-width="2"/>
+          <line x1="360" y1="85" x2="360" y2="115" stroke="#ff6b35" stroke-width="2"/>
+          <line x1="160" y1="115" x2="360" y2="115" stroke="#ff6b35" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="240" y="140" text-anchor="middle" fill="#4a5980" font-family="Space Mono" font-size="8">Résistance limite le courant</text>
+          <text x="380" y="100" fill="#4a5980" font-family="Space Mono" font-size="8">GND</text>
+        </svg>
+      </div>
+      <div class="warning-box">
+        <strong>⚠️ Important !</strong> Toujours mettre une résistance (220Ω à 330Ω) en série avec la LED, sinon elle grille !
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Code — Blink (LED intégrée pin 13)</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// Faire clignoter la LED intégrée — pin 13</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="cm">// Déclarer la pin 13 comme SORTIE</span>
+  <span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);  <span class="cm">// Allumer</span>
+  <span class="fn">delay</span>(<span class="num">1000</span>);               <span class="cm">// Attendre 1 seconde</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);   <span class="cm">// Éteindre</span>
+  <span class="fn">delay</span>(<span class="num">1000</span>);               <span class="cm">// Attendre 1 seconde</span>
+}</div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">01</div>
+        <div class="exercise-title">Exercice — Mon premier Blink</div>
+        <div class="difficulty diff-easy">facile</div>
+      </div>
+      <div class="exercise-body">
+        <p>Ouvre Wokwi et crée un projet Arduino. Copie le code Blink ci-dessus et simule-le.</p>
+        <ul>
+          <li>Observe la LED intégrée (pin 13) clignoter</li>
+          <li>Modifie les délais pour qu'elle clignote 3× plus vite</li>
+          <li>Ajoute une vraie LED externe sur la pin 8 (avec résistance 220Ω)</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Ouvrir dans Wokwi</a>
+      <a href="https://www.tinkercad.com/circuits" target="_blank" class="sim-btn tinkercad">▶ Ouvrir Tinkercad</a>
+      <button class="answer-toggle" onclick="toggleAnswer(this)">💡 Voir la solution</button>
+      <div class="answer-content">
+        <div class="code-block">
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);
+  <span class="fn">pinMode</span>(<span class="num">8</span>, OUTPUT);  <span class="cm">// LED externe</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);
+  <span class="fn">digitalWrite</span>(<span class="num">8</span>, HIGH);
+  <span class="fn">delay</span>(<span class="num">333</span>);  <span class="cm">// 3× plus vite = 333ms</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);
+  <span class="fn">digitalWrite</span>(<span class="num">8</span>, LOW);
+  <span class="fn">delay</span>(<span class="num">333</span>);
+}</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">02</div>
+        <div class="exercise-title">Exercice — Feu de circulation (3 LEDs)</div>
+        <div class="difficulty diff-medium">intermédiaire</div>
+      </div>
+      <div class="exercise-body">
+        <p>Simule un feu tricolore avec 3 LEDs (rouge pin 11, orange pin 10, verte pin 9) :</p>
+        <ul>
+          <li>Rouge : 3 secondes</li>
+          <li>Orange : 1 seconde</li>
+          <li>Vert : 3 secondes</li>
+          <li>Le cycle se répète en boucle</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Ouvrir dans Wokwi</a>
+      <button class="answer-toggle" onclick="toggleAnswer(this)">💡 Voir la solution</button>
+      <div class="answer-content">
+        <div class="code-block">
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">11</span>, OUTPUT); <span class="cm">// Rouge</span>
+  <span class="fn">pinMode</span>(<span class="num">10</span>, OUTPUT); <span class="cm">// Orange</span>
+  <span class="fn">pinMode</span>(<span class="num">9</span>, OUTPUT);  <span class="cm">// Vert</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// ROUGE</span>
+  <span class="fn">digitalWrite</span>(<span class="num">11</span>, HIGH);
+  <span class="fn">delay</span>(<span class="num">3000</span>);
+  <span class="fn">digitalWrite</span>(<span class="num">11</span>, LOW);
+  
+  <span class="cm">// ORANGE</span>
+  <span class="fn">digitalWrite</span>(<span class="num">10</span>, HIGH);
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+  <span class="fn">digitalWrite</span>(<span class="num">10</span>, LOW);
+  
+  <span class="cm">// VERT</span>
+  <span class="fn">digitalWrite</span>(<span class="num">9</span>, HIGH);
+  <span class="fn">delay</span>(<span class="num">3000</span>);
+  <span class="fn">digitalWrite</span>(<span class="num">9</span>, LOW);
+}</div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(1, document.querySelectorAll('.nav-item')[1])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(3, document.querySelectorAll('.nav-item')[3])">Module suivant →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 3 : E/S ======================== -->
+  <div class="section" id="sec3">
+    <div class="section-header">
+      <div class="section-num">MODULE 03</div>
+      <h2 class="section-title">Entrées / Sorties</h2>
+      <p class="section-desc">Lire des boutons et capteurs (entrées), contrôler des LEDs, buzzer, servomoteurs (sorties).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Lire un bouton — digitalRead()</div>
+      <p style="color:var(--text2); font-size:14px; line-height:1.7; margin-bottom:12px;">Un bouton connecté à une entrée numérique renvoie HIGH (appuyé) ou LOW (relâché). On utilise <strong style="color:var(--accent)">INPUT_PULLUP</strong> pour éviter une résistance externe.</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="type">int</span> boutonPin = <span class="num">2</span>;   <span class="cm">// Bouton sur pin 2</span>
+<span class="type">int</span> ledPin = <span class="num">13</span>;       <span class="cm">// LED sur pin 13</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(boutonPin, INPUT_PULLUP); <span class="cm">// Entrée avec résistance interne</span>
+  <span class="fn">pinMode</span>(ledPin, OUTPUT);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="type">int</span> etat = <span class="fn">digitalRead</span>(boutonPin);
+  
+  <span class="kw">if</span> (etat == LOW) {         <span class="cm">// LOW = bouton APPUYÉ (inversé avec PULLUP)</span>
+    <span class="fn">digitalWrite</span>(ledPin, HIGH);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(ledPin, LOW);
+  }
+}</div>
+      <div class="info-box">
+        <strong>💡 INPUT_PULLUP :</strong> Avec ce mode, la pin est par défaut à HIGH (5V). Quand on appuie sur le bouton qui relie la pin à GND, elle passe à LOW. C'est logique inverse !
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Le Moniteur Série — ton meilleur ami pour déboguer</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial.begin</span>(<span class="num">9600</span>);  <span class="cm">// Démarrer la communication série</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="type">int</span> valeur = <span class="fn">analogRead</span>(A0);   <span class="cm">// Lire A0 (0–1023)</span>
+  <span class="fn">Serial.print</span>(<span class="str">"Valeur : "</span>);
+  <span class="fn">Serial.println</span>(valeur);         <span class="cm">// Afficher + saut de ligne</span>
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">03</div>
+        <div class="exercise-title">Exercice — Bouton ON/OFF</div>
+        <div class="difficulty diff-easy">facile</div>
+      </div>
+      <div class="exercise-body">
+        <p>Câble un bouton sur la pin 2 et une LED sur la pin 13. Programme : la LED s'allume quand on appuie sur le bouton et s'éteint quand on relâche.</p>
+        <ul>
+          <li>Utilise <code>INPUT_PULLUP</code> pour le bouton</li>
+          <li>N'oublie pas la logique inversée !</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">04</div>
+        <div class="exercise-title">Exercice — Buzzer Alarme</div>
+        <div class="difficulty diff-medium">intermédiaire</div>
+      </div>
+      <div class="exercise-body">
+        <p>Ajoute un buzzer passif sur la pin 8. Quand le bouton (pin 2) est appuyé, la LED s'allume ET le buzzer émet un son.</p>
+        <ul>
+          <li><code>tone(8, 440)</code> — joue un La (440 Hz)</li>
+          <li><code>noTone(8)</code> — coupe le son</li>
+          <li>Fais varier la fréquence (essaie 262 pour un Do, 523 pour un Do aigu)</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+      <button class="answer-toggle" onclick="toggleAnswer(this)">💡 Voir la solution</button>
+      <div class="answer-content">
+        <div class="code-block">
+<span class="type">int</span> bouton = <span class="num">2</span>;
+<span class="type">int</span> led = <span class="num">13</span>;
+<span class="type">int</span> buzzer = <span class="num">8</span>;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(bouton, INPUT_PULLUP);
+  <span class="fn">pinMode</span>(led, OUTPUT);
+  <span class="fn">pinMode</span>(buzzer, OUTPUT);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(bouton) == LOW) {
+    <span class="fn">digitalWrite</span>(led, HIGH);
+    <span class="fn">tone</span>(buzzer, <span class="num">440</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, LOW);
+    <span class="fn">noTone</span>(buzzer);
+  }
+}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sortie PWM — Variation de luminosité</div>
+      <p style="color:var(--text2); font-size:14px; line-height:1.7; margin-bottom:12px;">
+        <code style="color:var(--accent)">analogWrite(pin, valeur)</code> — valeur entre 0 (éteint) et 255 (plein). Fonctionne uniquement sur les pins avec <strong style="color:var(--accent)">~</strong> (3, 5, 6, 9, 10, 11).
+      </p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// LED qui s'allume progressivement puis s'éteint</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">9</span>, OUTPUT);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt;= <span class="num">255</span>; i++) {
+    <span class="fn">analogWrite</span>(<span class="num">9</span>, i);
+    <span class="fn">delay</span>(<span class="num">10</span>);
+  }
+  <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">255</span>; i &gt;= <span class="num">0</span>; i--) {
+    <span class="fn">analogWrite</span>(<span class="num">9</span>, i);
+    <span class="fn">delay</span>(<span class="num">10</span>);
+  }
+}</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(2, document.querySelectorAll('.nav-item')[2])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(4, document.querySelectorAll('.nav-item')[4])">Module suivant →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 4 : CONDITIONS ======================== -->
+  <div class="section" id="sec4">
+    <div class="section-header">
+      <div class="section-num">MODULE 04</div>
+      <h2 class="section-title">Conditions & Variables</h2>
+      <p class="section-desc">Appliquer les structures conditionnelles de l'algo dans un contexte Arduino concret.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Potentiomètre — entrée analogique</div>
+      <p style="color:var(--text2); font-size:14px; line-height:1.7; margin-bottom:12px;">
+        <code style="color:var(--accent)">analogRead(A0)</code> renvoie une valeur entre <strong style="color:var(--accent)">0</strong> et <strong style="color:var(--accent)">1023</strong> selon la position du potentiomètre.
+      </p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// Lire un potentiomètre et contrôler 3 LEDs</span>
+<span class="type">int</span> pot = A0;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">9</span>, OUTPUT);   <span class="cm">// LED verte</span>
+  <span class="fn">pinMode</span>(<span class="num">10</span>, OUTPUT);  <span class="cm">// LED orange</span>
+  <span class="fn">pinMode</span>(<span class="num">11</span>, OUTPUT);  <span class="cm">// LED rouge</span>
+  <span class="fn">Serial.begin</span>(<span class="num">9600</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="type">int</span> valeur = <span class="fn">analogRead</span>(pot);
+  <span class="fn">Serial.println</span>(valeur);
+  
+  <span class="kw">if</span> (valeur &lt; <span class="num">341</span>) {
+    <span class="fn">digitalWrite</span>(<span class="num">9</span>, HIGH);
+    <span class="fn">digitalWrite</span>(<span class="num">10</span>, LOW);
+    <span class="fn">digitalWrite</span>(<span class="num">11</span>, LOW);
+  } <span class="kw">else if</span> (valeur &lt; <span class="num">682</span>) {
+    <span class="fn">digitalWrite</span>(<span class="num">9</span>, LOW);
+    <span class="fn">digitalWrite</span>(<span class="num">10</span>, HIGH);
+    <span class="fn">digitalWrite</span>(<span class="num">11</span>, LOW);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(<span class="num">9</span>, LOW);
+    <span class="fn">digitalWrite</span>(<span class="num">10</span>, LOW);
+    <span class="fn">digitalWrite</span>(<span class="num">11</span>, HIGH);
+  }
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">05</div>
+        <div class="exercise-title">Exercice — Jauge de niveau</div>
+        <div class="difficulty diff-medium">intermédiaire</div>
+      </div>
+      <div class="exercise-body">
+        <p>Avec un potentiomètre sur A0, allume progressivement des LEDs selon le niveau :</p>
+        <ul>
+          <li>0–200 : aucune LED allumée</li>
+          <li>201–500 : 1 LED verte allumée</li>
+          <li>501–800 : 2 LEDs allumées (verte + orange)</li>
+          <li>801–1023 : 3 LEDs allumées (verte + orange + rouge)</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+      <a href="https://www.tinkercad.com/circuits" target="_blank" class="sim-btn tinkercad">▶ Simuler sur Tinkercad</a>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">06</div>
+        <div class="exercise-title">Exercice — Bascule avec bouton</div>
+        <div class="difficulty diff-medium">intermédiaire</div>
+      </div>
+      <div class="exercise-body">
+        <p>Programme une bascule : chaque appui sur le bouton change l'état de la LED (appui 1 → allume, appui 2 → éteint, etc.).</p>
+        <ul>
+          <li>Utilise une variable <code>bool etat = false;</code></li>
+          <li>À chaque appui, inverse la valeur : <code>etat = !etat;</code></li>
+          <li>Gère l'anti-rebond avec un <code>delay(50)</code></li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+      <button class="answer-toggle" onclick="toggleAnswer(this)">💡 Voir la solution</button>
+      <div class="answer-content">
+        <div class="code-block">
+<span class="type">int</span> bouton = <span class="num">2</span>;
+<span class="type">int</span> led = <span class="num">13</span>;
+<span class="type">bool</span> etat = <span class="kw">false</span>;
+<span class="type">bool</span> dernierEtat = HIGH;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(bouton, INPUT_PULLUP);
+  <span class="fn">pinMode</span>(led, OUTPUT);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="type">bool</span> lecture = <span class="fn">digitalRead</span>(bouton);
+  
+  <span class="kw">if</span> (lecture == LOW && dernierEtat == HIGH) {
+    etat = !etat;           <span class="cm">// Inverser l'état</span>
+    <span class="fn">digitalWrite</span>(led, etat);
+    <span class="fn">delay</span>(<span class="num">50</span>);              <span class="cm">// Anti-rebond</span>
+  }
+  dernierEtat = lecture;
+}</div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(3, document.querySelectorAll('.nav-item')[3])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(5, document.querySelectorAll('.nav-item')[5])">Module suivant →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 5 : BOUCLES ======================== -->
+  <div class="section" id="sec5">
+    <div class="section-header">
+      <div class="section-num">MODULE 05</div>
+      <h2 class="section-title">Boucles & Tableaux</h2>
+      <p class="section-desc">Utiliser les boucles pour des séquences lumineuses, des mélodies, et gérer plusieurs éléments avec des tableaux.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Boucle for — Chenillard LED</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// Chenillard : 6 LEDs sur pins 4 à 9</span>
+<span class="type">int</span> leds[] = {<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">8</span>, <span class="num">9</span>};
+<span class="type">int</span> nb = <span class="num">6</span>;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; nb; i++) {
+    <span class="fn">pinMode</span>(leds[i], OUTPUT);
+  }
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// Aller dans un sens</span>
+  <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; nb; i++) {
+    <span class="fn">digitalWrite</span>(leds[i], HIGH);
+    <span class="fn">delay</span>(<span class="num">80</span>);
+    <span class="fn">digitalWrite</span>(leds[i], LOW);
+  }
+  <span class="cm">// Retour dans l'autre sens</span>
+  <span class="kw">for</span> (<span class="type">int</span> i = nb - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) {
+    <span class="fn">digitalWrite</span>(leds[i], HIGH);
+    <span class="fn">delay</span>(<span class="num">80</span>);
+    <span class="fn">digitalWrite</span>(leds[i], LOW);
+  }
+}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Jouer une mélodie avec un tableau</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// Mélodie simple sur buzzer pin 8</span>
+<span class="type">int</span> notes[] = {<span class="num">262</span>, <span class="num">294</span>, <span class="num">330</span>, <span class="num">349</span>, <span class="num">392</span>};  <span class="cm">// Do Ré Mi Fa Sol</span>
+<span class="type">int</span> durees[] = {<span class="num">400</span>, <span class="num">400</span>, <span class="num">400</span>, <span class="num">400</span>, <span class="num">800</span>};
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">8</span>, OUTPUT);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+    <span class="fn">tone</span>(<span class="num">8</span>, notes[i], durees[i]);
+    <span class="fn">delay</span>(durees[i] + <span class="num">50</span>);  <span class="cm">// Léger silence entre notes</span>
+  }
+  <span class="fn">delay</span>(<span class="num">1000</span>);  <span class="cm">// Pause avant de recommencer</span>
+}</div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">07</div>
+        <div class="exercise-title">Exercice — Chenillard personnalisé</div>
+        <div class="difficulty diff-medium">intermédiaire</div>
+      </div>
+      <div class="exercise-body">
+        <p>Crée un chenillard de 5 LEDs avec 3 modes activés par un bouton :</p>
+        <ul>
+          <li>Mode 1 : une LED allumée à la fois qui avance</li>
+          <li>Mode 2 : les LEDs s'allument toutes progressivement, puis s'éteignent toutes</li>
+          <li>Mode 3 : alternance pair/impair (style police)</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">08</div>
+        <div class="exercise-title">Exercice — Jeu de réflexes</div>
+        <div class="difficulty diff-hard">avancé</div>
+      </div>
+      <div class="exercise-body">
+        <p>Crée un mini-jeu : une LED s'allume sur une pin aléatoire, le joueur doit appuyer sur le bouton correspondant le plus vite possible !</p>
+        <ul>
+          <li>Utilise <code>random(min, max)</code> pour choisir la pin</li>
+          <li>Mesure le temps de réaction avec <code>millis()</code></li>
+          <li>Affiche le score dans le Moniteur Série</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+      <div class="hint"><strong>💡 Indice :</strong> <code>millis()</code> renvoie le nombre de millisecondes depuis le démarrage. Calcule la différence entre le moment où la LED s'allume et le moment où le bouton est appuyé.</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(4, document.querySelectorAll('.nav-item')[4])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(6, document.querySelectorAll('.nav-item')[6])">Module suivant →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 6 : FONCTIONS ======================== -->
+  <div class="section" id="sec6">
+    <div class="section-header">
+      <div class="section-num">MODULE 06</div>
+      <h2 class="section-title">Fonctions</h2>
+      <p class="section-desc">Organiser son code en fonctions réutilisables — exactement comme en algorithmique.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Créer ses propres fonctions</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// Fonction sans valeur de retour</span>
+<span class="kw">void</span> <span class="fn">clignoter</span>(<span class="type">int</span> pin, <span class="type">int</span> fois, <span class="type">int</span> vitesse) {
+  <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; fois; i++) {
+    <span class="fn">digitalWrite</span>(pin, HIGH);
+    <span class="fn">delay</span>(vitesse);
+    <span class="fn">digitalWrite</span>(pin, LOW);
+    <span class="fn">delay</span>(vitesse);
+  }
+}
+
+<span class="cm">// Fonction avec valeur de retour</span>
+<span class="type">int</span> <span class="fn">lireTemperature</span>() {
+  <span class="type">int</span> valeur = <span class="fn">analogRead</span>(A0);
+  <span class="type">float</span> tension = valeur * (<span class="num">5.0</span> / <span class="num">1023.0</span>);
+  <span class="type">int</span> temperature = (<span class="type">int</span>)((tension - <span class="num">0.5</span>) * <span class="num">100</span>);
+  <span class="kw">return</span> temperature;
+}
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);
+  <span class="fn">Serial.begin</span>(<span class="num">9600</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">clignoter</span>(<span class="num">13</span>, <span class="num">3</span>, <span class="num">200</span>);  <span class="cm">// Clignote 3 fois, 200ms</span>
+  
+  <span class="type">int</span> temp = <span class="fn">lireTemperature</span>();
+  <span class="fn">Serial.print</span>(<span class="str">"Temp : "</span>);
+  <span class="fn">Serial.println</span>(temp);
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">09</div>
+        <div class="exercise-title">Exercice — Bibliothèque de sons</div>
+        <div class="difficulty diff-medium">intermédiaire</div>
+      </div>
+      <div class="exercise-body">
+        <p>Crée une fonction <code>jouerSon(type)</code> qui joue différents sons selon le paramètre :</p>
+        <ul>
+          <li><code>jouerSon(1)</code> → bip court (bonne réponse)</li>
+          <li><code>jouerSon(2)</code> → bip long grave (mauvaise réponse)</li>
+          <li><code>jouerSon(3)</code> → mélodie de victoire (3 notes montantes)</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(5, document.querySelectorAll('.nav-item')[5])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(7, document.querySelectorAll('.nav-item')[7])">Module suivant →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 7 : CAPTEURS ======================== -->
+  <div class="section" id="sec7">
+    <div class="section-header">
+      <div class="section-num">MODULE 07</div>
+      <h2 class="section-title">Capteurs & Affichage LCD</h2>
+      <p class="section-desc">Interfacer des capteurs courants (température, distance) et afficher les données sur un écran LCD.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Capteur de température — TMP36</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// TMP36 : capteur de température analogique sur A0</span>
+<span class="type">float</span> <span class="fn">lireTemp</span>() {
+  <span class="type">int</span> lecture = <span class="fn">analogRead</span>(A0);
+  <span class="type">float</span> tension = lecture * (<span class="num">5.0</span> / <span class="num">1023.0</span>);
+  <span class="type">float</span> temp = (tension - <span class="num">0.5</span>) * <span class="num">100.0</span>;
+  <span class="kw">return</span> temp;
+}
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial.begin</span>(<span class="num">9600</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="type">float</span> t = <span class="fn">lireTemp</span>();
+  <span class="fn">Serial.print</span>(<span class="str">"Température : "</span>);
+  <span class="fn">Serial.print</span>(t);
+  <span class="fn">Serial.println</span>(<span class="str">" °C"</span>);
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Capteur ultrason — HC-SR04 (distance)</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// HC-SR04 : TRIG = pin 9, ECHO = pin 10</span>
+<span class="type">long</span> <span class="fn">lireDistance</span>() {
+  <span class="fn">digitalWrite</span>(<span class="num">9</span>, LOW);
+  <span class="fn">delayMicroseconds</span>(<span class="num">2</span>);
+  <span class="fn">digitalWrite</span>(<span class="num">9</span>, HIGH);
+  <span class="fn">delayMicroseconds</span>(<span class="num">10</span>);
+  <span class="fn">digitalWrite</span>(<span class="num">9</span>, LOW);
+  
+  <span class="type">long</span> duree = <span class="fn">pulseIn</span>(<span class="num">10</span>, HIGH);
+  <span class="type">long</span> distance = duree * <span class="num">0.034</span> / <span class="num">2</span>;
+  <span class="kw">return</span> distance;  <span class="cm">// en cm</span>
+}
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">9</span>, OUTPUT);   <span class="cm">// TRIG</span>
+  <span class="fn">pinMode</span>(<span class="num">10</span>, INPUT);   <span class="cm">// ECHO</span>
+  <span class="fn">Serial.begin</span>(<span class="num">9600</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="type">long</span> d = <span class="fn">lireDistance</span>();
+  <span class="fn">Serial.print</span>(<span class="str">"Distance : "</span>);
+  <span class="fn">Serial.print</span>(d);
+  <span class="fn">Serial.println</span>(<span class="str">" cm"</span>);
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Afficheur LCD 16×2</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+<span class="cm">// Affichage sur LCD avec bibliothèque LiquidCrystal</span>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="cm">// LCD : RS=12, E=11, D4=5, D5=4, D6=3, D7=2</span>
+LiquidCrystal lcd(<span class="num">12</span>, <span class="num">11</span>, <span class="num">5</span>, <span class="num">4</span>, <span class="num">3</span>, <span class="num">2</span>);
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  lcd.<span class="fn">begin</span>(<span class="num">16</span>, <span class="num">2</span>);        <span class="cm">// 16 colonnes, 2 lignes</span>
+  lcd.<span class="fn">print</span>(<span class="str">"Bonjour abc-i!"</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  lcd.<span class="fn">setCursor</span>(<span class="num">0</span>, <span class="num">1</span>);    <span class="cm">// Colonne 0, ligne 1</span>
+  lcd.<span class="fn">print</span>(<span class="fn">millis</span>() / <span class="num">1000</span>);
+  lcd.<span class="fn">print</span>(<span class="str">" sec"</span>);
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">10</div>
+        <div class="exercise-title">Exercice — Thermomètre avec alarme</div>
+        <div class="difficulty diff-medium">intermédiaire</div>
+      </div>
+      <div class="exercise-body">
+        <p>Avec le TMP36 et un LCD, affiche la température en temps réel :</p>
+        <ul>
+          <li>Ligne 1 du LCD : "Temp : XX.X °C"</li>
+          <li>Ligne 2 : "Normal" / "Chaud!" / "ALERTE!"</li>
+          <li>Si temp > 30°C : LED rouge + buzzer</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+      <a href="https://www.tinkercad.com/circuits" target="_blank" class="sim-btn tinkercad">▶ Simuler sur Tinkercad</a>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">11</div>
+        <div class="exercise-title">Exercice — Radar de proximité</div>
+        <div class="difficulty diff-hard">avancé</div>
+      </div>
+      <div class="exercise-body">
+        <p>Avec le HC-SR04, crée un système de détection d'obstacle :</p>
+        <ul>
+          <li>Distance > 50cm : LED verte, pas de son</li>
+          <li>Distance 20–50cm : LED orange, bip lent</li>
+          <li>Distance < 20cm : LED rouge, bip rapide (comme un radar de recul)</li>
+          <li>Affiche la distance sur le LCD</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Simuler sur Wokwi</a>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(6, document.querySelectorAll('.nav-item')[6])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(8, document.querySelectorAll('.nav-item')[8])">Projet Final →</button>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 8 : PROJET FINAL ======================== -->
+  <div class="section" id="sec8">
+    <div class="section-header">
+      <div class="section-num">MODULE 08 · PROJET FINAL</div>
+      <h2 class="section-title">Station Météo Interactive</h2>
+      <p class="section-desc">Réalise un projet complet qui mobilise toutes les compétences acquises dans ce module.</p>
+    </div>
+
+    <div class="card" style="border-color:rgba(255,215,0,0.3); background:linear-gradient(135deg, rgba(255,215,0,0.05), rgba(123,47,255,0.05));">
+      <div class="card-title" style="color:var(--yellow);">🏆 Projet — Station Météo abc-i</div>
+      <p style="color:var(--text2); line-height:1.7; margin-bottom:16px;">Construire une station météo interactive qui affiche la température, déclenche des alertes, et permet à l'utilisateur d'interagir via des boutons.</p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+        <div style="background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); margin-bottom:8px;">MATÉRIEL</div>
+          <ul style="color:var(--text2); font-size:13px; line-height:1.8; list-style:none;">
+            <li>🌡️ Capteur TMP36 (A0)</li>
+            <li>📟 LCD 16×2</li>
+            <li>💡 3 LEDs (vert/orange/rouge)</li>
+            <li>🔊 Buzzer (pin 8)</li>
+            <li>🔘 2 boutons (pin 2, 3)</li>
+            <li>🔄 Potentiomètre (A1)</li>
+          </ul>
+        </div>
+        <div style="background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); margin-bottom:8px;">FONCTIONNALITÉS</div>
+          <ul style="color:var(--text2); font-size:13px; line-height:1.8; list-style:none;">
+            <li>✅ Affichage température LCD</li>
+            <li>✅ Indicateur LEDs (froid/normal/chaud)</li>
+            <li>✅ Seuil d'alerte configurable</li>
+            <li>✅ Bouton pour activer/couper alarme</li>
+            <li>✅ Historique min/max temp</li>
+            <li>✅ Compteur de temps</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Code complet — Station Météo</div>
+      <div class="code-block" style="font-size:12px;">
+        <button class="copy-btn" onclick="copyCode(this)">copier</button>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="cm">// ====== CONFIGURATION ======</span>
+LiquidCrystal lcd(<span class="num">12</span>, <span class="num">11</span>, <span class="num">5</span>, <span class="num">4</span>, <span class="num">3</span>, <span class="num">2</span>);
+
+<span class="type">const int</span> PIN_TEMP    = A0;
+<span class="type">const int</span> PIN_SEUIL   = A1;
+<span class="type">const int</span> PIN_BTN1    = <span class="num">6</span>;  <span class="cm">// Reset min/max</span>
+<span class="type">const int</span> PIN_BTN2    = <span class="num">7</span>;  <span class="cm">// Silence alarme</span>
+<span class="type">const int</span> PIN_LED_V   = <span class="num">9</span>;  <span class="cm">// Vert</span>
+<span class="type">const int</span> PIN_LED_O   = <span class="num">10</span>; <span class="cm">// Orange</span>
+<span class="type">const int</span> PIN_LED_R   = <span class="num">11</span>; <span class="cm">// Rouge</span>
+<span class="type">const int</span> PIN_BUZZER  = <span class="num">8</span>;
+
+<span class="cm">// ====== VARIABLES ======</span>
+<span class="type">float</span> tempMin = <span class="num">999</span>, tempMax = <span class="num">-999</span>;
+<span class="type">bool</span> silenceAlarme = <span class="kw">false</span>;
+
+<span class="cm">// ====== FONCTIONS ======</span>
+<span class="type">float</span> <span class="fn">lireTemp</span>() {
+  <span class="type">int</span> v = <span class="fn">analogRead</span>(PIN_TEMP);
+  <span class="kw">return</span> (v * (<span class="num">5.0</span> / <span class="num">1023.0</span>) - <span class="num">0.5</span>) * <span class="num">100.0</span>;
+}
+
+<span class="type">int</span> <span class="fn">lireSeuil</span>() {
+  <span class="cm">// Potentiomètre → seuil entre 20 et 40°C</span>
+  <span class="kw">return</span> <span class="fn">map</span>(<span class="fn">analogRead</span>(PIN_SEUIL), <span class="num">0</span>, <span class="num">1023</span>, <span class="num">20</span>, <span class="num">40</span>);
+}
+
+<span class="kw">void</span> <span class="fn">mettreAJourLEDs</span>(<span class="type">float</span> temp, <span class="type">int</span> seuil) {
+  <span class="fn">digitalWrite</span>(PIN_LED_V, temp &lt; seuil - <span class="num">5</span>);
+  <span class="fn">digitalWrite</span>(PIN_LED_O, temp &gt;= seuil - <span class="num">5</span> && temp &lt; seuil);
+  <span class="fn">digitalWrite</span>(PIN_LED_R, temp &gt;= seuil);
+}
+
+<span class="kw">void</span> <span class="fn">gererAlarme</span>(<span class="type">float</span> temp, <span class="type">int</span> seuil) {
+  <span class="kw">if</span> (temp &gt;= seuil && !silenceAlarme) {
+    <span class="fn">tone</span>(PIN_BUZZER, <span class="num">880</span>, <span class="num">200</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">noTone</span>(PIN_BUZZER);
+  }
+}
+
+<span class="kw">void</span> <span class="fn">afficherLCD</span>(<span class="type">float</span> temp, <span class="type">int</span> seuil) {
+  lcd.<span class="fn">clear</span>();
+  lcd.<span class="fn">setCursor</span>(<span class="num">0</span>, <span class="num">0</span>);
+  lcd.<span class="fn">print</span>(<span class="str">"T:"</span>);
+  lcd.<span class="fn">print</span>(temp, <span class="num">1</span>);
+  lcd.<span class="fn">print</span>(<span class="str">" S:"</span>);
+  lcd.<span class="fn">print</span>(seuil);
+  
+  lcd.<span class="fn">setCursor</span>(<span class="num">0</span>, <span class="num">1</span>);
+  <span class="kw">if</span> (temp &gt;= seuil) {
+    lcd.<span class="fn">print</span>(<span class="str">"!! ALERTE !!"</span>);
+  } <span class="kw">else</span> {
+    lcd.<span class="fn">print</span>(<span class="str">"Min:"</span>);
+    lcd.<span class="fn">print</span>(tempMin, <span class="num">0</span>);
+    lcd.<span class="fn">print</span>(<span class="str">" Max:"</span>);
+    lcd.<span class="fn">print</span>(tempMax, <span class="num">0</span>);
+  }
+}
+
+<span class="cm">// ====== SETUP ======</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  lcd.<span class="fn">begin</span>(<span class="num">16</span>, <span class="num">2</span>);
+  <span class="fn">pinMode</span>(PIN_BTN1, INPUT_PULLUP);
+  <span class="fn">pinMode</span>(PIN_BTN2, INPUT_PULLUP);
+  <span class="fn">pinMode</span>(PIN_LED_V, OUTPUT);
+  <span class="fn">pinMode</span>(PIN_LED_O, OUTPUT);
+  <span class="fn">pinMode</span>(PIN_LED_R, OUTPUT);
+  <span class="fn">pinMode</span>(PIN_BUZZER, OUTPUT);
+  lcd.<span class="fn">print</span>(<span class="str">"Station abc-i"</span>);
+  <span class="fn">delay</span>(<span class="num">2000</span>);
+}
+
+<span class="cm">// ====== LOOP ======</span>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="type">float</span> temp = <span class="fn">lireTemp</span>();
+  <span class="type">int</span> seuil = <span class="fn">lireSeuil</span>();
+  
+  <span class="cm">// Mise à jour min/max</span>
+  <span class="kw">if</span> (temp &lt; tempMin) tempMin = temp;
+  <span class="kw">if</span> (temp &gt; tempMax) tempMax = temp;
+  
+  <span class="cm">// Bouton 1 : reset min/max</span>
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(PIN_BTN1) == LOW) {
+    tempMin = temp;
+    tempMax = temp;
+    <span class="fn">delay</span>(<span class="num">200</span>);
+  }
+  
+  <span class="cm">// Bouton 2 : silence alarme</span>
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(PIN_BTN2) == LOW) {
+    silenceAlarme = !silenceAlarme;
+    <span class="fn">delay</span>(<span class="num">200</span>);
+  }
+  
+  <span class="fn">mettreAJourLEDs</span>(temp, seuil);
+  <span class="fn">gererAlarme</span>(temp, seuil);
+  <span class="fn">afficherLCD</span>(temp, seuil);
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</div>
+    </div>
+
+    <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn" style="display:inline-flex; margin-top:4px;">▶ Simuler le projet sur Wokwi</a>
+    <a href="https://www.tinkercad.com/circuits" target="_blank" class="sim-btn tinkercad" style="display:inline-flex;">▶ Simuler sur Tinkercad</a>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-num">12</div>
+        <div class="exercise-title">Exercice Final — Améliorations de la station</div>
+        <div class="difficulty diff-hard">avancé</div>
+      </div>
+      <div class="exercise-body">
+        <p>Ajoute ces fonctionnalités pour aller plus loin :</p>
+        <ul>
+          <li>📈 Mode graphique : afficher une tendance (↑↓) selon les 5 dernières mesures</li>
+          <li>🕐 Horloge : afficher le temps écoulé depuis le démarrage</li>
+          <li>📊 Moyenne : calculer et afficher la température moyenne</li>
+          <li>💾 Bonus : sauvegarder les 10 dernières mesures dans un tableau</li>
+        </ul>
+      </div>
+      <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="sim-btn">▶ Projet avancé sur Wokwi</a>
+      <div class="hint"><strong>🏅 Défi :</strong> Utilise un tableau <code>float historique[10]</code> et un index circulaire pour stocker les mesures en mémoire tournante.</div>
+    </div>
+
+    <div style="background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(123,47,255,0.08)); border:1px solid rgba(0,212,255,0.2); border-radius:var(--radius); padding:24px; margin-top:24px; text-align:center;">
+      <div style="font-size:2.5rem; margin-bottom:12px;">🎉</div>
+      <div style="font-family:'Orbitron',sans-serif; font-size:1.3rem; color:var(--accent); margin-bottom:8px;">Module Arduino terminé !</div>
+      <p style="color:var(--text2); line-height:1.6;">Tu as maintenant toutes les bases pour créer des projets Arduino. Continue à explorer avec les bibliothèques Servo, WiFi, et Bluetooth !</p>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showSection(7, document.querySelectorAll('.nav-item')[7])">← Retour</button>
+      <button class="btn btn-primary" onclick="showSection(0, document.querySelectorAll('.nav-item')[0])">↺ Recommencer</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+let currentSection = 0;
+
+function showSection(index, navEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec' + index).classList.add('active');
+  if(navEl) navEl.classList.add('active');
+  currentSection = index;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = document.querySelectorAll('.section').length - 1;
+  document.getElementById('progressFill').style.width = ((currentSection / total) * 100) + '%';
+}
+
+function quizAnswer(el, correct) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.quiz-option').forEach(o => {
+    o.style.pointerEvents = 'none';
+  });
+  el.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) {
+    parent.querySelectorAll('.quiz-option').forEach(o => {
+      o.onclick?.toString().includes('true') && o.classList.add('correct');
+    });
+  }
+}
+
+function toggleAnswer(btn) {
+  const content = btn.nextElementSibling;
+  content.classList.toggle('visible');
+  btn.textContent = content.classList.contains('visible') ? '🙈 Masquer la solution' : '💡 Voir la solution';
+}
+
+function copyCode(btn) {
+  const block = btn.parentElement;
+  const text = block.innerText.replace('copier','').replace('copiécopier','').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copié ✓';
+    btn.style.background = 'var(--green)';
+    btn.style.color = '#000';
+    setTimeout(() => {
+      btn.textContent = 'copier';
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 2000);
+  });
+}
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>

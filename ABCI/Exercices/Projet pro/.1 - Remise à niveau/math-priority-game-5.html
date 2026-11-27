@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathSpeed</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+  :root{--bg:#0a0e1a;--panel:#0f1629;--border:#1e3a5f;--accent:#00d4ff;--accent2:#ff6b35;--green:#00ff88;--red:#ff3366;--yellow:#ffd700;--text:#c8d8e8;--dim:#4a6a8a;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .container{position:relative;z-index:1;width:100%;max-width:900px;padding:16px;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 0 18px;border-bottom:1px solid var(--border);margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.3rem;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,.5);letter-spacing:.1em;}
+  .logo span{color:var(--accent2);}
+  .stats{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .stat-box{text-align:center;padding:5px 12px;border:1px solid var(--border);background:var(--panel);clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+  .stat-box .label{font-size:.48rem;color:var(--dim);text-transform:uppercase;letter-spacing:.15em;}
+  .stat-box .value{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;color:var(--accent);}
+  #score-val{color:var(--yellow);}#timer-val{color:var(--green);}
+  #timer-val.danger{color:var(--red);animation:blink .5s infinite;}
+  @keyframes blink{50%{opacity:.3;}}
+  .question-zone{background:var(--panel);border:1px solid var(--border);padding:24px 20px 20px;margin-bottom:14px;position:relative;overflow:hidden;}
+  .question-zone::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scanline 3s linear infinite;}
+  @keyframes scanline{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+  .question-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .question-label{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.18em;}
+  .level-badge{font-size:.58rem;color:var(--accent2);border:1px solid var(--accent2);padding:2px 8px;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);}
+  .type-badge{font-size:.55rem;color:var(--accent);border:1px solid var(--accent);padding:2px 8px;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);margin-left:8px;}
+  .question-text{font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3vw,1.8rem);font-weight:700;color:white;text-align:center;line-height:1.5;padding:8px 0;min-height:72px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em;}
+  .question-hint{font-size:.63rem;color:var(--dim);text-align:center;margin-top:8px;min-height:14px;}
+  .time-info{font-size:.55rem;color:var(--dim);text-align:right;margin-top:6px;margin-bottom:4px;}
+  .progress-bar{height:3px;background:var(--border);overflow:hidden;}
+  .progress-fill{height:100%;transition:width .1s linear;}
+  .answer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+  .answer-btn{padding:16px 10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-family:'Orbitron',sans-serif;font-size:clamp(.8rem,2.2vw,1.1rem);font-weight:700;cursor:pointer;transition:all .15s;position:relative;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);line-height:1.3;}
+  .answer-btn::before{content:attr(data-key);position:absolute;top:4px;left:10px;font-size:.5rem;color:var(--dim);font-family:'Share Tech Mono',monospace;}
+  .answer-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.1);transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,212,255,.2);}
+  .answer-btn.correct{border-color:var(--green);background:rgba(0,255,136,.15);color:var(--green);box-shadow:0 0 18px rgba(0,255,136,.3);}
+  .answer-btn.wrong{border-color:var(--red);background:rgba(255,51,102,.15);color:var(--red);}
+  .answer-btn:disabled{cursor:default;}
+  .feedback{height:38px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.1em;opacity:0;transition:opacity .2s;margin-bottom:10px;}
+  .feedback.show{opacity:1;}.feedback.ok{color:var(--green);}.feedback.ko{color:var(--red);}
+  .streak-bar{display:flex;gap:5px;justify-content:center;margin-bottom:12px;}
+  .streak-dot{width:10px;height:10px;border:1px solid var(--border);background:var(--panel);transition:all .3s;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);}
+  .streak-dot.hit{background:var(--yellow);border-color:var(--yellow);box-shadow:0 0 8px rgba(255,215,0,.6);}
+  .history-line{font-size:.6rem;color:var(--dim);text-align:center;min-height:14px;margin-bottom:6px;}
+  .controls{display:flex;gap:10px;justify-content:center;}
+  .ctrl-btn{padding:9px 24px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+  .ctrl-btn:hover{background:rgba(0,212,255,.12);box-shadow:0 0 14px rgba(0,212,255,.22);}
+  .ctrl-btn.danger{border-color:var(--accent2);color:var(--accent2);}
+  .mode-indicator{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:8px 14px;border:1px solid var(--border);background:var(--panel);}
+  .mi-label{font-size:.52rem;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;}
+  .mi-name{font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;color:var(--accent);}
+  .mi-player{font-size:.7rem;color:var(--yellow);margin-left:auto;}
+  .mi-diff{font-size:.6rem;padding:2px 8px;border:1px solid;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);}
+  .mi-diff.easy{border-color:var(--green);color:var(--green);}.mi-diff.medium{border-color:var(--yellow);color:var(--yellow);}.mi-diff.hard{border-color:var(--red);color:var(--red);}
+  #game-over{display:none;position:fixed;inset:0;background:rgba(10,14,26,.92);z-index:100;align-items:center;justify-content:center;overflow-y:auto;}
+  #game-over.show{display:flex;}
+  .go-panel{background:var(--panel);border:1px solid var(--accent);padding:32px 28px;text-align:center;max-width:520px;width:92%;box-shadow:0 0 60px rgba(0,212,255,.2);position:relative;overflow-y:auto;max-height:92vh;margin:auto;}
+  .go-panel::before,.go-panel::after{content:'';position:absolute;width:20px;height:20px;border-color:var(--accent2);border-style:solid;}
+  .go-panel::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}.go-panel::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}
+  .go-title{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:900;color:var(--accent2);margin-bottom:4px;}
+  .go-player{font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--yellow);margin-bottom:4px;letter-spacing:.1em;}
+  .go-score{font-family:'Orbitron',sans-serif;font-size:2.6rem;font-weight:900;color:var(--yellow);margin:14px 0;}
+  .go-details{color:var(--dim);font-size:.72rem;line-height:1.9;margin-bottom:20px;text-align:left;}
+  .breakdown{width:100%;border-collapse:collapse;margin:10px 0;font-size:.65rem;}
+  .breakdown th{color:var(--accent);font-weight:700;padding:5px 8px;border-bottom:1px solid var(--border);text-align:left;}
+  .breakdown td{padding:4px 8px;color:var(--text);border-bottom:1px solid rgba(30,58,95,.4);}
+  .breakdown tr:nth-child(even) td{background:rgba(255,255,255,.025);}
+  .notif-revoir{font-size:.6rem;color:var(--red);display:block;margin-top:2px;}
+  .notif-ok{font-size:.6rem;color:var(--green);display:block;margin-top:2px;}
+  #start-screen{position:fixed;inset:0;background:rgba(10,14,26,.96);z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;}
+  .start-panel{background:var(--panel);border:1px solid var(--border);padding:28px 32px 32px;max-width:580px;width:92%;text-align:center;margin:auto;}
+  .start-title{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:900;color:var(--accent);margin-bottom:2px;text-shadow:0 0 20px rgba(0,212,255,.4);}
+  .start-sub{color:var(--dim);font-size:.62rem;letter-spacing:.12em;margin-bottom:22px;}
+  .name-block{margin-bottom:20px;text-align:left;}
+  .name-block label{display:block;font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.15em;margin-bottom:6px;}
+  .name-input{width:100%;padding:10px 14px;background:rgba(0,0,0,.4);border:1px solid var(--border);color:white;font-family:'Share Tech Mono',monospace;font-size:.9rem;outline:none;transition:border-color .2s;}
+  .name-input:focus{border-color:var(--accent);}
+  .name-input::placeholder{color:var(--dim);}
+  .section-label{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.18em;margin-bottom:8px;text-align:left;}
+  .mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:20px;}
+  .mode-btn{padding:12px 8px;border:1px solid var(--border);background:var(--panel);color:var(--dim);font-family:'Orbitron',sans-serif;font-size:.62rem;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;text-align:center;}
+  .mode-btn .mode-icon{display:block;font-size:1.05rem;margin-bottom:4px;}
+  .mode-btn .mode-name{display:block;font-size:.7rem;margin-bottom:3px;}
+  .mode-btn .mode-desc{display:block;font-size:.5rem;color:var(--dim);line-height:1.4;}
+  .mode-btn:hover,.mode-btn.selected{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.08);}
+  .mode-btn.selected .mode-desc{color:rgba(0,212,255,.6);}
+  .mode-btn.mixte-btn{grid-column:1/-1;}
+  .diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;}
+  .diff-btn{padding:12px 6px;border:1px solid var(--border);background:var(--panel);color:var(--dim);font-family:'Orbitron',sans-serif;font-size:.62rem;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+  .diff-btn .diff-name{display:block;font-size:.75rem;margin-bottom:4px;}
+  .diff-btn .diff-desc{display:block;font-size:.5rem;color:var(--dim);line-height:1.5;}
+  .diff-btn:hover,.diff-btn.selected{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.08);}
+  .rules{text-align:left;background:rgba(0,0,0,.3);border-left:2px solid var(--accent2);padding:10px 14px;margin-bottom:20px;font-size:.63rem;line-height:1.85;color:var(--text);}
+  .rules strong{color:var(--accent2);}
+  .combo{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%) scale(0);font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;color:var(--yellow);pointer-events:none;z-index:200;text-shadow:0 0 30px rgba(255,215,0,.8);transition:transform .2s cubic-bezier(.34,1.56,.64,1),opacity .4s;opacity:0;}
+  .combo.show{transform:translate(-50%,-50%) scale(1);opacity:1;}
+  @keyframes flash-ok{0%,100%{box-shadow:0 0 0 transparent;}50%{box-shadow:0 0 40px rgba(0,255,136,.5);}}
+  @keyframes flash-ko{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-4px);}40%,80%{transform:translateX(4px);}}
+  .question-zone.flash-ok{animation:flash-ok .4s ease;}
+  .question-zone.flash-ko{animation:flash-ko .3s ease;}
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="start-panel">
+    <div class="start-title">MATHSPEED</div>
+    <div class="start-sub">CALCUL MENTAL INTERACTIF</div>
+    <div class="name-block">
+      <label for="player-name">PRENOM DU PARTICIPANT</label>
+      <input id="player-name" class="name-input" type="text" maxlength="30" placeholder="Entrez votre prenom..." autocomplete="off">
+    </div>
+    <div class="section-label">MODE DE JEU</div>
+    <div class="mode-grid">
+      <button class="mode-btn selected" data-mode="priorites">
+        <span class="mode-icon">+x</span>
+        <span class="mode-name">PRIORITES</span>
+        <span class="mode-desc">Ordre des operations<br>parentheses, puissances</span>
+      </button>
+      <button class="mode-btn" data-mode="puissances">
+        <span class="mode-icon">x10n</span>
+        <span class="mode-name">PUISSANCES x10</span>
+        <span class="mode-desc">Notation scientifique<br>exposants entiers</span>
+      </button>
+      <button class="mode-btn" data-mode="equations">
+        <span class="mode-icon">x=?</span>
+        <span class="mode-name">EQUATIONS</span>
+        <span class="mode-desc">Resoudre ax + b = c<br>trouver la valeur de x</span>
+      </button>
+      <button class="mode-btn" data-mode="fonctions">
+        <span class="mode-icon">f(x)</span>
+        <span class="mode-name">FONCTIONS AFFINES</span>
+        <span class="mode-desc">Image, antecedent<br>pente, ordonnee origine</span>
+      </button>
+      <button class="mode-btn mixte-btn" data-mode="mixte">
+        <span class="mode-name">MIXTE — Les 4 types alternes aleatoirement</span>
+      </button>
+    </div>
+    <div class="section-label">DIFFICULTE</div>
+    <div class="diff-grid">
+      <button class="diff-btn selected" data-diff="easy">
+        <span class="diff-name">FACILE</span>
+        <span class="diff-desc">Calculs directs<br>Resultats entiers<br>18 s / question</span>
+      </button>
+      <button class="diff-btn" data-diff="medium">
+        <span class="diff-name">NORMAL</span>
+        <span class="diff-desc">Deux etapes<br>Valeurs simples<br>36 s / question</span>
+      </button>
+      <button class="diff-btn" data-diff="hard">
+        <span class="diff-name">EXPERT</span>
+        <span class="diff-desc">Expressions composees<br>Raisonnement requis<br>54 s / question</span>
+      </button>
+    </div>
+    <div class="rules">
+      <strong>REGLES :</strong> Serie de 3 bonnes reponses = <strong style="color:var(--yellow)">x2 points</strong><br>
+      <strong style="color:var(--red)">Le jeu s'arrete apres 5 echecs</strong> (erreurs + passages + depassements)<br>
+      Touches A/Z/Q/S ou 1/2/3/4 pour repondre &bull; Espace = passer
+    </div>
+    <button id="btn-start" class="ctrl-btn" style="width:100%;padding:13px;font-size:.85rem;">DEMARRER</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="game-over">
+  <div class="go-panel">
+    <div class="go-title" id="go-title">FIN DE PARTIE</div>
+    <div class="go-player" id="go-player"></div>
+    <div style="color:var(--dim);font-size:.6rem;letter-spacing:.1em;">SCORE FINAL</div>
+    <div class="go-score" id="go-score">0</div>
+    <div class="go-details" id="go-details"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button id="btn-replay" class="ctrl-btn">REJOUER</button>
+      <button id="btn-menu" class="ctrl-btn danger">MENU</button>
+    </div>
+  </div>
+</div>
+
+<div class="combo" id="combo-popup"></div>
+
+<!-- GAME UI -->
+<div class="container">
+  <header>
+    <div class="logo">MATH<span>SPEED</span></div>
+    <div class="stats">
+      <div class="stat-box"><div class="label">Score</div><div class="value" id="score-val">0</div></div>
+      <div class="stat-box"><div class="label">Temps</div><div class="value" id="timer-val">120</div></div>
+      <div class="stat-box"><div class="label">Q.</div><div class="value" id="q-val">0</div></div>
+      <div class="stat-box"><div class="label">Echecs</div><div class="value" id="fail-val" style="color:var(--red)">0/5</div></div>
+    </div>
+  </header>
+
+  <div class="mode-indicator">
+    <span class="mi-label">MODE</span>
+    <span class="mi-name" id="mi-name">PRIORITES</span>
+    <span class="mi-diff easy" id="mi-diff">FACILE</span>
+    <span class="mi-player" id="mi-player"></span>
+  </div>
+
+  <div class="question-zone" id="qzone">
+    <div class="question-meta">
+      <div>
+        <span class="question-label" id="q-type-label">CALCULE</span>
+        <span class="type-badge" id="type-badge">PRIORITES</span>
+      </div>
+      <div class="level-badge" id="level-badge">LV 1</div>
+    </div>
+    <div class="question-text" id="question-text">—</div>
+    <div class="question-hint" id="question-hint"></div>
+    <div class="time-info" id="time-info"></div>
+    <div class="progress-bar"><div class="progress-fill" id="q-timer-bar" style="width:100%"></div></div>
+  </div>
+
+  <div class="streak-bar">
+    <div class="streak-dot" id="sd0"></div><div class="streak-dot" id="sd1"></div>
+    <div class="streak-dot" id="sd2"></div><div class="streak-dot" id="sd3"></div>
+    <div class="streak-dot" id="sd4"></div>
+  </div>
+  <div class="history-line" id="history-line"></div>
+  <div class="feedback" id="feedback"></div>
+
+  <div class="answer-grid">
+    <button class="answer-btn" id="ans0" data-key="A"> </button>
+    <button class="answer-btn" id="ans1" data-key="B"> </button>
+    <button class="answer-btn" id="ans2" data-key="C"> </button>
+    <button class="answer-btn" id="ans3" data-key="D"> </button>
+  </div>
+
+  <div class="controls">
+    <button id="btn-skip" class="ctrl-btn">PASSER</button>
+    <button id="btn-menu2" class="ctrl-btn danger">MENU</button>
+  </div>
+</div>
+
+<script>
+var BANKS = {
+  priorites:{
+    label:'PRIORITES', prompt:'CALCULE',
+    easy:[
+      {q:"2 + 3 x 4",        a:14,  w:[20,11,10],  h:"x avant +"},
+      {q:"10 - 2 x 3",       a:4,   w:[24,6,1],    h:"x avant -"},
+      {q:"(2 + 3) x 4",      a:20,  w:[14,24,10],  h:"( ) en premier"},
+      {q:"8 / 2 + 1",        a:5,   w:[4,3,6],     h:"/ avant +"},
+      {q:"6 - (4 - 1)",      a:3,   w:[5,1,9],     h:"( ) en premier"},
+      {q:"3 x (2 + 4)",      a:18,  w:[10,24,9],   h:"( ) en premier"},
+      {q:"12 / (2 + 2)",     a:3,   w:[8,4,6],     h:"( ) en premier"},
+      {q:"5 + 4 / 2",        a:7,   w:[4,9,5],     h:"/ avant +"},
+      {q:"2 x 3 + 4 x 1",   a:10,  w:[14,20,9],   h:"x d'abord"},
+      {q:"(10 - 4) / 2",     a:3,   w:[8,4,1],     h:"( ) en premier"},
+      {q:"15 - 3 x 4",       a:3,   w:[48,12,7],   h:"x avant -"},
+      {q:"4 x (8 - 3)",      a:20,  w:[29,32,15],  h:"( ) en premier"},
+      {q:"7 + 2 x 5",        a:17,  w:[45,12,15],  h:"x avant +"},
+      {q:"20 / (2 + 3)",     a:4,   w:[12,7,10],   h:"( ) en premier"},
+      {q:"(9 - 3) x 2",      a:12,  w:[3,15,18],   h:"( ) en premier"},
+      {q:"16 - 4 x 3",       a:4,   w:[36,8,12],   h:"x avant -"},
+      {q:"9 / 3 + 5",        a:8,   w:[14,3,6],    h:"/ avant +"},
+      {q:"(5 + 3) x 3",      a:24,  w:[14,18,11],  h:"( ) en premier"},
+      {q:"14 - 2 x 5",       a:4,   w:[60,9,12],   h:"x avant -"},
+      {q:"(8 + 2) / 5",      a:2,   w:[3,10,5],    h:"( ) en premier"},
+      {q:"3 + 6 x 2",        a:15,  w:[18,9,12],   h:"x avant +"},
+      {q:"7 x 3 - 1",        a:20,  w:[14,22,18],  h:"x avant -"},
+      {q:"5 x (7 - 4)",      a:15,  w:[31,30,10],  h:"( ) en premier"},
+      {q:"18 / 3 + 4",       a:10,  w:[11,7,22],   h:"/ avant +"},
+      {q:"(12 + 8) / 4",     a:5,   w:[8,20,2],    h:"( ) en premier"},
+      {q:"6 x 2 + 8 / 4",   a:14,  w:[10,28,16],  h:"x et / d'abord"},
+      {q:"30 - 5 x 4",       a:10,  w:[100,25,20], h:"x avant -"},
+      {q:"3 x 4 + 2 x 5",   a:22,  w:[50,14,30],  h:"x d'abord"},
+      {q:"9 x (6 - 3)",      a:27,  w:[51,18,9],   h:"( ) en premier"},
+      {q:"7 + 5 x 0",        a:7,   w:[0,60,12],   h:"n x 0 = 0"},
+      {q:"2 x 8 - 3 x 4",   a:4,   w:[20,10,16],  h:"x d'abord"},
+      {q:"(6+4) x (8-3)",    a:50,  w:[45,30,70],  h:"10 x 5"},
+      {q:"(3+5) / (2 x 2)",  a:2,   w:[4,8,16],    h:"8/4"},
+      {q:"48 / (4 + 4)",     a:6,   w:[16,52,12],  h:"( ) en premier"},
+      {q:"24 / (3 x 2)",     a:4,   w:[16,12,6],   h:"( ) en premier"},
+      {q:"2 x (3+1)^2",      a:32,  w:[16,64,8],   h:"( )^2 d'abord"}
+    ],
+    medium:[
+      {q:"2^3 + 6",              a:14,  w:[10,22,16],  h:"2^3 = 8"},
+      {q:"(1+4)^2 - 10",         a:15,  w:[7,25,20],   h:"5^2 = 25"},
+      {q:"3 x 2^2 - 4",          a:8,   w:[32,5,12],   h:"2^2=4, puis x3"},
+      {q:"4 + 2 x (3+1)",        a:12,  w:[24,16,10],  h:"( ) puis x puis +"},
+      {q:"2^2 x 3 - 5",          a:7,   w:[13,19,3],   h:"4x3=12, -5"},
+      {q:"10 - 2^3 + 1",         a:3,   w:[1,5,17],    h:"2^3=8, 10-8+1"},
+      {q:"3 + 2 x 4 - 5",        a:6,   w:[14,4,0],    h:"x d'abord"},
+      {q:"(6-2)^2 / 4",          a:4,   w:[8,16,1],    h:"4^2=16, /4"},
+      {q:"5^2 - (3+7)",           a:15,  w:[20,30,5],   h:"25 - 10"},
+      {q:"2 x (5 + 3^2)",        a:28,  w:[16,32,20],  h:"3^2=9, (5+9)x2"},
+      {q:"4^2 - 3 x 4",          a:4,   w:[52,1,16],   h:"16-12"},
+      {q:"(2+1)^3",              a:27,  w:[9,6,21],    h:"3^3=27"},
+      {q:"3^2 + 4^2 - 5^2",      a:0,   w:[2,-2,50],   h:"9+16-25"},
+      {q:"2 x 3^2 + 1",          a:19,  w:[37,13,7],   h:"3^2=9, 2x9+1"},
+      {q:"(10-6)^2 / 8",         a:2,   w:[4,1,8],     h:"16/8"},
+      {q:"5 x 2^2 - 3 x 3",      a:11,  w:[9,5,29],    h:"20-9"},
+      {q:"3 x (2+1)^2 - 1",      a:26,  w:[14,28,6],   h:"3x9-1"},
+      {q:"2^2 + 3^2 + 4^2",      a:29,  w:[81,9,20],   h:"4+9+16"},
+      {q:"(3+2)^2 - 2 x 10",     a:5,   w:[25,45,15],  h:"25-20"},
+      {q:"4 x 2^3 / 8",          a:4,   w:[32,8,1],    h:"4x8/8"},
+      {q:"6^2 / (3+3)",          a:6,   w:[12,2,36],   h:"36/6"},
+      {q:"3^2 x 4 - (5+7)",      a:24,  w:[36,12,0],   h:"36-12"},
+      {q:"(4-1)^3 / 9",          a:3,   w:[1,27,9],    h:"27/9"},
+      {q:"2^3 x (3-1)",          a:16,  w:[4,8,24],    h:"8x2"},
+      {q:"7 + 2 x (3^2 - 5)",    a:15,  w:[23,11,27],  h:"2x4+7"},
+      {q:"(2+3)^2 / (3-2)",      a:25,  w:[5,1,10],    h:"25/1"},
+      {q:"5^2 / 5 + 3^2",        a:14,  w:[34,16,5],   h:"5+9"},
+      {q:"2 x 3^2 - 4^2",        a:2,   w:[-2,34,10],  h:"18-16"},
+      {q:"(3+1)^2 x 2 - 6",      a:26,  w:[18,30,10],  h:"32-6"},
+      {q:"10 / 2 + 3^2 x 2",     a:23,  w:[17,100,5],  h:"5+18"}
+    ],
+    hard:[
+      {q:"3 x 2^3 - 4 x 3",       a:12,  w:[6,0,18],    h:"24-12"},
+      {q:"(2+3)^2 / 5",            a:5,   w:[3,10,1],    h:"25/5"},
+      {q:"4^2 - 2 x (3+4)",        a:2,   w:[22,10,18],  h:"16-14"},
+      {q:"2 x (3^2 - 4) + 4",      a:14,  w:[8,18,10],   h:"3^2=9, 2x5+4"},
+      {q:"(1+4)^2 - 2^3 x 3",      a:1,   w:[17,49,-1],  h:"25-24"},
+      {q:"3^2 x 2 - (6+2)",        a:10,  w:[16,4,12],   h:"18-8"},
+      {q:"6 / 2 x (1+2)",          a:9,   w:[1,3,12],    h:"( ) puis / puis x"},
+      {q:"2^3 + (6-2)^2 - 5",      a:19,  w:[15,11,27],  h:"8+16-5"},
+      {q:"(2^2+1)^3",              a:125, w:[25,27,64],  h:"5^3=125"},
+      {q:"3^3 - 4 x (2+3)",        a:7,   w:[27,32,17],  h:"27-20"},
+      {q:"(6/2)^2 + 2^3 x 2",      a:25,  w:[9,41,17],   h:"9+16"},
+      {q:"2^4 - 3 x (4-1)",        a:7,   w:[1,13,25],   h:"16-9"},
+      {q:"(3^2 - 2^2) x (3+2)",    a:25,  w:[5,45,35],   h:"5x5"},
+      {q:"4^3 / (2 x 2^2) + 1",    a:9,   w:[17,5,3],    h:"64/8+1"},
+      {q:"(2+1)^2 x (3-1)^3 - 5",  a:67,  w:[71,63,77],  h:"9x8-5"},
+      {q:"6^2 / 2 - (3+1)^2",      a:2,   w:[10,18,-2],  h:"18-16"},
+      {q:"2 x 3^3 - (4+2)^2",      a:18,  w:[54,-18,6],  h:"54-36"},
+      {q:"(4^2-2^2) x (3-1)",      a:24,  w:[12,48,16],  h:"12x2"},
+      {q:"5^2 + 2 x (3^2 - 4)",    a:35,  w:[51,25,45],  h:"25+10"},
+      {q:"3 x (4^2/2) - 5",        a:19,  w:[29,24,11],  h:"3x8-5"},
+      {q:"(2+3)^2 - (5-2)^2",      a:16,  w:[4,34,25],   h:"25-9"},
+      {q:"4 x 2^3 - 3^2 x 2",      a:14,  w:[32,-14,50], h:"32-18"},
+      {q:"5x(2^2+3^2)/(1+4)",      a:13,  w:[5,65,25],   h:"5x13/5"}
+    ]
+  },
+
+  puissances:{
+    label:'PUISSANCES', prompt:'CALCULE',
+    easy:[
+      {q:"10^1 = ?",          a:10,       w:[1,100,0.1],     h:"10 exposant 1"},
+      {q:"10^2 = ?",          a:100,      w:[20,1000,10],    h:"10 x 10"},
+      {q:"10^3 = ?",          a:1000,     w:[30,100,10000],  h:"1 suivi de 3 zeros"},
+      {q:"10^0 = ?",          a:1,        w:[0,10,100],      h:"Tout a^0 = 1"},
+      {q:"10^(-1) = ?",       a:0.1,      w:[10,-10,0.01],   h:"1/10"},
+      {q:"10^(-2) = ?",       a:0.01,     w:[0.1,-100,100],  h:"1/100"},
+      {q:"10^4 = ?",          a:10000,    w:[1000,100000,40],h:"1 suivi de 4 zeros"},
+      {q:"10^2 x 10^3 = ?",   a:100000,   w:[1000,10000,1000000],h:"10^5"},
+      {q:"10^4 / 10^2 = ?",   a:100,      w:[10,1000,2],     h:"10^2"},
+      {q:"10^3 x 10^(-1)=?",  a:100,      w:[10,1000,-10],   h:"10^2"},
+      {q:"10^5 = ?",          a:100000,   w:[10000,1000000,50],h:"1 suivi de 5 zeros"},
+      {q:"10^(-3) = ?",       a:0.001,    w:[0.01,1000,-3],  h:"1/1000"},
+      {q:"10^6 = ?",          a:1000000,  w:[100000,10000000,6],h:"1 suivi de 6 zeros"},
+      {q:"10^(-4) = ?",       a:0.0001,   w:[0.001,-4,10000],h:"1/10000"},
+      {q:"10^1 x 10^2 = ?",   a:1000,     w:[30,2,10],       h:"10^3"},
+      {q:"10^5 / 10^3 = ?",   a:100,      w:[2,1000,10],     h:"10^2"},
+      {q:"10^(-1) x 10^2=?",  a:10,       w:[100,-10,1000],  h:"10^1"},
+      {q:"10^3 / 10^4 = ?",   a:0.1,      w:[10,-1,1000],    h:"10^(-1)"},
+      {q:"10^2 x 10^2 = ?",   a:10000,    w:[200,100,1000000],h:"10^4"},
+      {q:"(10^2)^2 = ?",      a:10000,    w:[100,400,1000],  h:"10^4"},
+      {q:"10^6 / 10^2 = ?",   a:10000,    w:[8,100,3],       h:"10^4"},
+      {q:"10^(-2) x 10^3=?",  a:10,       w:[100,-200,0.01], h:"10^1"},
+      {q:"V(10^4) = ?",       a:100,      w:[1000,50,10000], h:"10^2"},
+      {q:"10^(-5) x 10^5=?",  a:1,        w:[0,-10,100],     h:"10^0 = 1"},
+      {q:"10^(-1)/10^(-2)=?", a:10,       w:[0.01,-1,100],   h:"10^1"},
+      {q:"10^4 x 10^(-2)=?",  a:100,      w:[10,10000,-2],   h:"10^2"},
+      {q:"(10^3)^2 = ?",      a:1000000,  w:[10000,6,1000],  h:"10^6"},
+      {q:"10^8 / 10^4 = ?",   a:10000,    w:[4,100000,12],   h:"10^4"},
+      {q:"10^0 x 10^3 = ?",   a:1000,     w:[0,3,100],       h:"1 x 10^3"},
+      {q:"10^7 = ?",          a:10000000, w:[1000000,100000000,7],h:"1 suivi de 7 zeros"}
+    ],
+    medium:[
+      {q:"2,5 x 10^2 = ?",            a:250,    w:[25,2500,2.5],    h:"Decale la virgule de 2"},
+      {q:"3 x 10^(-2) = ?",           a:0.03,   w:[300,0.3,3000],   h:"3/100"},
+      {q:"5x10^3 + 2x10^2 = ?",       a:5200,   w:[700,52000,510],  h:"5000+200"},
+      {q:"4x10^2 x 3x10^1 = ?",       a:12000,  w:[1200,120,120000],h:"4x3 x 10^3"},
+      {q:"7 x 10^(-1) = ?",           a:0.7,    w:[7,0.07,700],     h:"7/10"},
+      {q:"6x10^(-1) + 4 = ?",         a:4.6,    w:[6.4,46,0.46],    h:"0,6+4"},
+      {q:"1,2x10^3 - 2x10^2 = ?",     a:1000,   w:[1400,800,100],   h:"1200-200"},
+      {q:"10^(-2) + 10^(-1) = ?",     a:0.11,   w:[0.03,0.3,1.1],  h:"0,01+0,1"},
+      {q:"8x10^6 / 4x10^2 = ?",       a:20000,  w:[2000,200000,2],  h:"(8/4)x10^4"},
+      {q:"5x10^2+3x10^1+4 = ?",       a:534,    w:[345,543,453],    h:"500+30+4"},
+      {q:"1,5 x 10^3 = ?",            a:1500,   w:[150,15000,1.5],  h:"Decale de 3"},
+      {q:"4 x 10^(-3) = ?",           a:0.004,  w:[0.04,4000,400],  h:"4/1000"},
+      {q:"2x10^2+5x10^1+3 = ?",       a:253,    w:[235,325,352],    h:"200+50+3"},
+      {q:"6x10^3 + 4x10^0 = ?",       a:6004,   w:[6040,640,6400],  h:"6000+4"},
+      {q:"3x10^(-1)+2x10^(-2)=?",    a:0.32,   w:[0.23,0.5,32],   h:"0,3+0,02"},
+      {q:"9x10^4 / 3x10^2 = ?",       a:300,    w:[30,3000,3],      h:"3 x 10^2"},
+      {q:"2x10^3 x 5x10^(-1)=?",     a:1000,   w:[100,10000,10],   h:"10 x 10^2"},
+      {q:"7x10^2 - 3x10^1 = ?",       a:670,    w:[630,700,400],    h:"700-30"},
+      {q:"4x10^(-2)+6x10^(-2)=?",    a:0.1,    w:[0.01,1,10],     h:"10x10^(-2)"},
+      {q:"(3x10^2)^2 = ?",            a:90000,  w:[9000,900000,600],h:"9 x 10^4"},
+      {q:"5x10^3 / 5x10^1 = ?",       a:100,    w:[1,10,1000],      h:"10^2"},
+      {q:"2x10^(-1) x 4x10^2=?",     a:80,     w:[800,0.8,8],      h:"8 x 10^1"},
+      {q:"8x10^5 + 2x10^4 = ?",       a:820000, w:[802000,280000,820],h:"800000+20000"},
+      {q:"3x10^2 x 4x10^3 = ?",       a:1200000,w:[120000,12000,12],h:"12 x 10^5"},
+      {q:"9x10^0 + 1x10^1 = ?",       a:19,     w:[91,10,100],      h:"9+10"},
+      {q:"4x10^6 / 2x10^3 = ?",       a:2000,   w:[200,20000,2],    h:"2 x 10^3"},
+      {q:"7x10^1+3+2x10^(-1)=?",     a:73.2,   w:[7.32,732,7320],  h:"70+3+0,2"},
+      {q:"1,8x10^2 - 8x10^1 = ?",     a:100,    w:[10,180,260],     h:"180-80"},
+      {q:"5x10^(-3)x2x10^1=?",       a:0.1,    w:[0.01,10,1],     h:"10 x 10^(-2)"},
+      {q:"6x10^(-1)-3x10^(-2)=?",    a:0.57,   w:[0.6,3,0.3],     h:"0,6-0,03"}
+    ],
+    hard:[
+      {q:"2x10^2+3x10^1+5=?",     a:235,    w:[253,325,532],       h:"200+30+5"},
+      {q:"(2x10^2)^2 = ?",         a:40000,  w:[4000,400000,800],   h:"4 x 10^4"},
+      {q:"3x10^(-3)+7x10^(-3)=?", a:0.01,   w:[0.1,0.001,0.0001], h:"10x10^(-3)"},
+      {q:"1,5x10^3 x 4x10^(-1)=?",a:600,    w:[6000,60,6],         h:"6 x 10^2"},
+      {q:"V(10^4) = ?",            a:100,    w:[1000,50,10000],     h:"10^2"},
+      {q:"4x10^2/8x10^(-1)=?",    a:500,    w:[50,5000,5],         h:"0,5 x 10^3"},
+      {q:"(5x10^(-1))^2 = ?",      a:0.25,   w:[0.025,2.5,25],      h:"25 x 10^(-2)"},
+      {q:"6x10^3-4x10^2-3x10^1=?",a:5570,   w:[5630,5500,6030],    h:"6000-400-30"},
+      {q:"(3x10^2)^3 = ?",         a:27000000,w:[900,270000,2700000],h:"27 x 10^6"},
+      {q:"V(9x10^4) = ?",          a:300,    w:[30,3000,90],        h:"3 x 10^2"},
+      {q:"(4x10^(-2))^2 = ?",      a:0.0016, w:[0.16,1.6,16],       h:"16 x 10^(-4)"},
+      {q:"5x10^8/2x10^5=?",       a:2500,   w:[25000,250,10],      h:"2,5 x 10^3"},
+      {q:"(2x10^3)^2/4x10^2=?",   a:10000,  w:[1000,100000,1],     h:"4x10^6/4x10^2"},
+      {q:"3x10^(-4)x5x10^6=?",    a:1500,   w:[150,15000,15],      h:"15 x 10^2"},
+      {q:"(6x10^2)/(2x10^(-1))=?",a:3000,   w:[300,30000,30],      h:"3 x 10^3"},
+      {q:"(1,2x10^3)^2=?",        a:1440000,w:[144000,14400,14400000],h:"1,44 x 10^6"},
+      {q:"4x10^5+3x10^4+2x10^3=?",a:432000, w:[4320,4302000,423000],h:"400+30+2 x 10^3"},
+      {q:"8x10^6/4x10^(-2)=?",    a:200000000,w:[20000000,2000000000,200],h:"2 x 10^8"},
+      {q:"(5x10^(-3))^2 x4x10^6=?",a:100,   w:[1000,10,1],         h:"25x10^(-6)x4x10^6"},
+      {q:"7x10^(-2)+3x10^(-1)=?", a:0.37,   w:[10,0.037,3.7],     h:"0,07+0,3"},
+      {q:"9x10^4/3x10^(-1)=?",    a:300000, w:[3000,3000000,30],   h:"3 x 10^5"},
+      {q:"2x10^3+4x10^2+5x10^1+6=?",a:2456, w:[2465,2546,2654],   h:"2000+400+50+6"},
+      {q:"(2x10^2)^3/10^3=?",     a:8000,   w:[8,800,80000],       h:"8x10^6/10^3"}
+    ]
+  },
+
+  equations:{
+    label:'EQUATIONS', prompt:'RESOUS : x=?',
+    easy:[
+      {q:"x + 5 = 12",    a:7,   w:[17,5,2],    h:"x = 12-5"},
+      {q:"x - 3 = 8",     a:11,  w:[5,24,3],    h:"x = 8+3"},
+      {q:"2x = 14",       a:7,   w:[12,28,16],  h:"x = 14/2"},
+      {q:"x / 3 = 4",     a:12,  w:[1,7,3],     h:"x = 4x3"},
+      {q:"3x = 21",       a:7,   w:[18,63,24],  h:"x = 21/3"},
+      {q:"x + 9 = 15",    a:6,   w:[24,9,5],    h:"x = 15-9"},
+      {q:"5x = 35",       a:7,   w:[30,40,175], h:"x = 35/5"},
+      {q:"x - 7 = 2",     a:9,   w:[5,14,-5],   h:"x = 2+7"},
+      {q:"x + 4 = 4",     a:0,   w:[8,-4,1],    h:"x = 4-4"},
+      {q:"4x = 20",       a:5,   w:[4,80,16],   h:"x = 20/4"},
+      {q:"x / 5 = 6",     a:30,  w:[1,11,5],    h:"x = 6x5"},
+      {q:"x + 12 = 20",   a:8,   w:[32,12,6],   h:"x = 20-12"},
+      {q:"x + 7 = 10",    a:3,   w:[17,7,13],   h:"x = 10-7"},
+      {q:"x - 5 = 9",     a:14,  w:[4,45,5],    h:"x = 9+5"},
+      {q:"6x = 42",       a:7,   w:[36,48,252], h:"x = 42/6"},
+      {q:"x / 4 = 8",     a:32,  w:[2,12,4],    h:"x = 8x4"},
+      {q:"x + 3 = 3",     a:0,   w:[6,9,1],     h:"x = 3-3"},
+      {q:"9x = 36",       a:4,   w:[27,324,9],  h:"x = 36/9"},
+      {q:"x - 6 = 0",     a:6,   w:[0,-6,12],   h:"x = 0+6"},
+      {q:"x / 7 = 3",     a:21,  w:[10,4,7],    h:"x = 3x7"},
+      {q:"2x = 0",        a:0,   w:[2,-2,1],    h:"x = 0/2"},
+      {q:"x + 15 = 25",   a:10,  w:[40,15,5],   h:"x = 25-15"},
+      {q:"8x = 64",       a:8,   w:[72,56,512], h:"x = 64/8"},
+      {q:"x - 10 = 5",    a:15,  w:[5,-5,50],   h:"x = 5+10"},
+      {q:"x / 9 = 9",     a:81,  w:[1,18,90],   h:"x = 9x9"},
+      {q:"7x = 56",       a:8,   w:[49,63,392], h:"x = 56/7"},
+      {q:"x + 20 = 30",   a:10,  w:[50,20,600], h:"x = 30-20"},
+      {q:"x - 11 = 4",    a:15,  w:[7,-7,44],   h:"x = 4+11"},
+      {q:"4x = 36",       a:9,   w:[32,40,144], h:"x = 36/4"},
+      {q:"x / 6 = 4",     a:24,  w:[10,2,6],    h:"x = 4x6"},
+      {q:"x + 8 = 17",    a:9,   w:[25,8,136],  h:"x = 17-8"},
+      {q:"3x = 0",        a:0,   w:[3,-3,1],    h:"x = 0/3"},
+      {q:"x - 4 = 4",     a:8,   w:[0,-8,16],   h:"x = 4+4"},
+      {q:"10x = 100",     a:10,  w:[90,110,0],  h:"x = 100/10"},
+      {q:"x + 6 = 15",    a:9,   w:[21,6,90],   h:"x = 15-6"},
+      {q:"5x = 0",        a:0,   w:[5,-5,1],    h:"x = 0/5"}
+    ],
+    medium:[
+      {q:"2x + 3 = 11",   a:4,   w:[7,5,2],     h:"2x=8 puis /2"},
+      {q:"3x - 4 = 8",    a:4,   w:[12,2,3],    h:"3x=12 puis /3"},
+      {q:"5x + 2 = 17",   a:3,   w:[19,4,5],    h:"5x=15 puis /5"},
+      {q:"2x - 7 = 3",    a:5,   w:[10,2,-2],   h:"2x=10 puis /2"},
+      {q:"4x + 1 = 13",   a:3,   w:[14,4,5],    h:"4x=12 puis /4"},
+      {q:"x/2 + 3 = 7",   a:8,   w:[4,10,2],    h:"x/2=4 puis x2"},
+      {q:"3x + 6 = 6",    a:0,   w:[2,-2,4],    h:"3x=0"},
+      {q:"6x - 3 = 9",    a:2,   w:[1,3,6],     h:"6x=12 puis /6"},
+      {q:"7x - 7 = 14",   a:3,   w:[1,7,2],     h:"7x=21 puis /7"},
+      {q:"x/3 + 1 = 4",   a:9,   w:[3,5,15],    h:"x/3=3 puis x3"},
+      {q:"4x + 5 = 21",   a:4,   w:[26,6,5],    h:"4x=16 puis /4"},
+      {q:"2x - 1 = 9",    a:5,   w:[10,4,8],    h:"2x=10 puis /2"},
+      {q:"3x + 9 = 0",    a:-3,  w:[3,9,0],     h:"3x = -9"},
+      {q:"5x - 10 = 0",   a:2,   w:[5,10,-2],   h:"5x=10"},
+      {q:"x/4 + 2 = 5",   a:12,  w:[3,28,7],    h:"x/4=3 puis x4"},
+      {q:"6x + 6 = 30",   a:4,   w:[6,36,3],    h:"6x=24 puis /6"},
+      {q:"8x - 4 = 12",   a:2,   w:[1,8,4],     h:"8x=16 puis /8"},
+      {q:"x/5 - 1 = 3",   a:20,  w:[4,-10,2],   h:"x/5=4 puis x5"},
+      {q:"9x + 3 = 30",   a:3,   w:[27,33,9],   h:"9x=27 puis /9"},
+      {q:"2x + 10 = 4",   a:-3,  w:[7,14,3],    h:"2x=-6 puis /2"},
+      {q:"4x - 8 = 0",    a:2,   w:[4,-2,8],    h:"4x=8"},
+      {q:"7x + 7 = 49",   a:6,   w:[8,7,42],    h:"7x=42 puis /7"},
+      {q:"3x - 9 = 0",    a:3,   w:[-3,9,27],   h:"3x=9"},
+      {q:"x/2 - 5 = 0",   a:10,  w:[5,-10,2],   h:"x/2=5 puis x2"},
+      {q:"5x + 5 = 30",   a:5,   w:[25,35,6],   h:"5x=25 puis /5"},
+      {q:"2x - 4 = 10",   a:7,   w:[3,12,6],    h:"2x=14 puis /2"},
+      {q:"6x + 12 = 0",   a:-2,  w:[2,12,-12],  h:"6x = -12"},
+      {q:"x/6 + 3 = 5",   a:12,  w:[2,48,8],    h:"x/6=2 puis x6"},
+      {q:"4x - 3 = 9",    a:3,   w:[6,12,4],    h:"4x=12 puis /4"},
+      {q:"3x + 3 = 12",   a:3,   w:[5,9,15],    h:"3x=9 puis /3"}
+    ],
+    hard:[
+      {q:"2(x + 3) = 14",        a:4,   w:[7,11,2],    h:"x+3=7, x=4"},
+      {q:"3(x - 2) = 9",         a:5,   w:[3,7,1],     h:"x-2=3, x=5"},
+      {q:"2x + 3 = x + 7",       a:4,   w:[10,2,5],    h:"x = 7-3"},
+      {q:"5x - 4 = 3x + 6",      a:5,   w:[1,10,3],    h:"2x=10, x=5"},
+      {q:"4(x+1) = 3x + 7",      a:3,   w:[1,5,4],     h:"4x+4=3x+7"},
+      {q:"3x + 2 = 2x + 9",      a:7,   w:[11,3,5],    h:"x = 9-2"},
+      {q:"2(3x - 1) = 10",       a:2,   w:[3,4,1],     h:"6x-2=10"},
+      {q:"x/3 + x = 8",          a:6,   w:[2,4,24],    h:"4x/3=8, x=6"},
+      {q:"3(x+2) = 2(x+5)",      a:4,   w:[2,6,1],     h:"3x+6=2x+10"},
+      {q:"4x - 3 = 2x + 7",      a:5,   w:[2,4,10],    h:"2x=10"},
+      {q:"5(x-1) = 3x + 7",      a:6,   w:[1,11,3],    h:"5x-5=3x+7"},
+      {q:"x/2 + x/3 = 5",        a:6,   w:[3,10,15],   h:"5x/6=5, x=6"},
+      {q:"2(x-3) = 3(x-4)",      a:6,   w:[0,12,3],    h:"2x-6=3x-12"},
+      {q:"3x + 5 = 5x - 3",      a:4,   w:[1,8,2],     h:"8=2x"},
+      {q:"(x+2)/3 = (x-1)/2",    a:7,   w:[1,5,4],     h:"2(x+2)=3(x-1)"},
+      {q:"4(2x-1) = 3(x+4)",     a:3,   w:[2,4,1],     h:"8x-4=3x+12"},
+      {q:"7x - 2 = 5x + 4",      a:3,   w:[1,6,2],     h:"2x=6"},
+      {q:"3(x+4) = 5(x-2)",      a:11,  w:[1,7,14],    h:"3x+12=5x-10"},
+      {q:"2x - (x+3) = 7",       a:10,  w:[5,4,6],     h:"x-3=7"},
+      {q:"5(x-2)-2(x+1)=7",     a:6,   w:[5,7,4],     h:"5x-10-2x-2=7"},
+      {q:"(x+3)/4 = 2",          a:5,   w:[8,11,2],    h:"x+3=8"},
+      {q:"3x - (2x-5) = 12",     a:7,   w:[17,2,5],    h:"x+5=12"},
+      {q:"2(x+1)+3(x-2)=9",     a:3,   w:[1,2,5],     h:"5x-4=9"}
+    ]
+  },
+
+  fonctions:{
+    label:'FONCTIONS', prompt:'CALCULE',
+    easy:[
+      {q:"f(x)=2x+1,  f(3)=?",          a:7,   w:[5,9,8],     h:"2x3+1"},
+      {q:"f(x)=3x,  f(4)=?",            a:12,  w:[7,9,16],    h:"3x4"},
+      {q:"f(x)=x+5,  f(2)=?",           a:7,   w:[3,10,12],   h:"2+5"},
+      {q:"f(x)=4x-1,  f(2)=?",          a:7,   w:[6,9,3],     h:"4x2-1"},
+      {q:"f(x)=2x,  f(0)=?",            a:0,   w:[2,-2,1],    h:"2x0"},
+      {q:"f(x)=x-3,  f(5)=?",           a:2,   w:[8,-2,15],   h:"5-3"},
+      {q:"f(x)=5x+2,  f(1)=?",          a:7,   w:[5,3,10],    h:"5x1+2"},
+      {q:"f(x)=2x+3,  f(0)=?",          a:3,   w:[0,5,6],     h:"ord. a l'origine"},
+      {q:"f(x)=3x-6,  f(2)=?",          a:0,   w:[6,-6,12],   h:"3x2-6"},
+      {q:"f(x)=x+4, f(x)=9, x=?",       a:5,   w:[4,13,3],    h:"x+4=9"},
+      {q:"f(x)=2x, f(x)=8, x=?",        a:4,   w:[6,16,2],    h:"2x=8"},
+      {q:"Pente de f(x)=3x+2 ?",         a:3,   w:[2,5,1],     h:"coefficient de x"},
+      {q:"f(x)=x+7,  f(3)=?",           a:10,  w:[4,7,21],    h:"3+7"},
+      {q:"f(x)=6x,  f(5)=?",            a:30,  w:[11,25,36],  h:"6x5"},
+      {q:"f(x)=x-8,  f(8)=?",           a:0,   w:[-8,8,64],   h:"8-8"},
+      {q:"f(x)=3x+4,  f(0)=?",          a:4,   w:[3,7,0],     h:"ord. a l'origine"},
+      {q:"f(x)=2x-5,  f(3)=?",          a:1,   w:[6,11,-1],   h:"2x3-5"},
+      {q:"f(x)=x+1, f(x)=6, x=?",       a:5,   w:[7,6,1],     h:"x+1=6"},
+      {q:"Pente de f(x)=4x-1 ?",         a:4,   w:[-1,3,5],    h:"coefficient de x"},
+      {q:"f(x)=7x,  f(1)=?",            a:7,   w:[8,0,14],    h:"7x1"},
+      {q:"f(x)=x-2, f(x)=5, x=?",       a:7,   w:[3,10,5],    h:"x-2=5"},
+      {q:"f(x)=5x-5,  f(1)=?",          a:0,   w:[5,10,-5],   h:"5-5"},
+      {q:"Ord.origine f(x)=x+9 ?",       a:9,   w:[1,0,10],    h:"valeur en x=0"},
+      {q:"f(x)=2x+2,  f(4)=?",          a:10,  w:[8,6,16],    h:"8+2"},
+      {q:"f(x)=3x, f(x)=12, x=?",       a:4,   w:[9,36,3],    h:"3x=12"},
+      {q:"f(x)=x-1,  f(10)=?",          a:9,   w:[11,1,0],    h:"10-1"},
+      {q:"Pente de f(x)=8x ?",           a:8,   w:[0,1,80],    h:"coefficient de x"},
+      {q:"f(x)=4x+4,  f(0)=?",          a:4,   w:[0,8,16],    h:"ord. a l'origine"},
+      {q:"f(x)=2x-2, f(x)=4, x=?",      a:3,   w:[1,6,2],     h:"2x=6"},
+      {q:"f(x)=5x,  f(3)=?",            a:15,  w:[8,10,25],   h:"5x3"},
+      {q:"Ord.origine f(x)=3x-5 ?",      a:-5,  w:[3,-3,5],    h:"valeur en x=0"},
+      {q:"f(x)=x+3, f(x)=10, x=?",      a:7,   w:[13,3,30],   h:"x+3=10"},
+      {q:"f(x)=6x-6,  f(1)=?",          a:0,   w:[6,12,-6],   h:"6-6"},
+      {q:"f(x)=2x+7,  f(2)=?",          a:11,  w:[9,18,4],    h:"4+7"},
+      {q:"Pente de f(x)=x-4 ?",          a:1,   w:[-4,4,0],    h:"coefficient de x"},
+      {q:"f(x)=5x, f(x)=-10, x=?",      a:-2,  w:[2,-50,10],  h:"5x=-10"}
+    ],
+    medium:[
+      {q:"f(x)=2x+1, f(x)=7, x=?",     a:3,   w:[4,6,2],     h:"2x+1=7, 2x=6"},
+      {q:"f(x)=3x-2, f(x)=10, x=?",    a:4,   w:[8,3,6],     h:"3x=12"},
+      {q:"f(x)=-2x+6,  f(3)=?",         a:0,   w:[12,-6,6],   h:"-2x3+6"},
+      {q:"f(x)=x/2+4,  f(6)=?",         a:7,   w:[10,13,1],   h:"3+4"},
+      {q:"f(x)=4x-3, f(x)=9, x=?",     a:3,   w:[6,2,4],     h:"4x=12"},
+      {q:"Pente de f(x)=5x-2 ?",         a:5,   w:[-2,2,3],    h:"coefficient de x"},
+      {q:"Ord.origine f(x)=3x+7 ?",      a:7,   w:[3,0,10],    h:"valeur en x=0"},
+      {q:"f(x)=2x+3, f(x)=3, x=?",     a:0,   w:[3,6,-3],    h:"2x=0"},
+      {q:"f(x)=-x+5,  f(5)=?",          a:0,   w:[10,-5,5],   h:"-5+5"},
+      {q:"f(x)=2x-4, zero de f ?",       a:2,   w:[4,-4,-2],   h:"2x=4"},
+      {q:"f(x)=-3x+9,  f(3)=?",         a:0,   w:[9,18,-9],   h:"-9+9"},
+      {q:"f(x)=x/2-1, f(x)=4, x=?",    a:10,  w:[5,3,8],     h:"x/2=5, x=10"},
+      {q:"f(x)=4x+1, f(x)=13, x=?",    a:3,   w:[4,52,12],   h:"4x=12"},
+      {q:"Pente de f(x)=-4x+3 ?",        a:-4,  w:[3,4,-3],    h:"coefficient de x"},
+      {q:"Ord.origine f(x)=-2x+5 ?",     a:5,   w:[-2,2,-5],   h:"valeur en x=0"},
+      {q:"f(x)=3x-1, f(x)=-1, x=?",    a:0,   w:[-1,1,3],    h:"3x=0"},
+      {q:"f(x)=-x+4, f(x)=0, x=?",     a:4,   w:[-4,0,1],    h:"x=4"},
+      {q:"f(x)=2x+5,  f(-2)=?",         a:1,   w:[9,-1,-4],   h:"-4+5"},
+      {q:"f(x)=3x-6, f(x)=6, x=?",     a:4,   w:[0,12,3],    h:"3x=12"},
+      {q:"Pente entre (0,1) et (2,5)?",  a:2,   w:[4,1,3],     h:"(5-1)/(2-0)"},
+      {q:"f(x)=-2x+10,  f(5)=?",        a:0,   w:[10,20,-10], h:"-10+10"},
+      {q:"Ord.origine f(x)=7x-3 ?",      a:-3,  w:[7,3,-7],    h:"valeur en x=0"},
+      {q:"f(x)=x+6,  f(-6)=?",          a:0,   w:[-12,6,12],  h:"-6+6"},
+      {q:"f(x)=4x-8, zero de f ?",       a:2,   w:[8,-2,4],    h:"4x=8"},
+      {q:"Pente de f(x)=-x+2 ?",         a:-1,  w:[1,2,-2],    h:"coefficient de x"},
+      {q:"f(x)=3x+3, f(x)=12, x=?",    a:3,   w:[4,9,5],     h:"3x=9"},
+      {q:"f(x)=x/2+0.5,  f(3)=?",       a:2,   w:[1.5,3,0.5], h:"1.5+0.5"},
+      {q:"f(x)=-5x+5,  f(1)=?",         a:0,   w:[5,-5,10],   h:"-5+5"},
+      {q:"Pente entre (1,3) et (3,7)?",  a:2,   w:[4,1,3],     h:"(7-3)/(3-1)"},
+      {q:"f(x)=3x-1,  f(4)=?",          a:11,  w:[9,13,7],    h:"12-1"}
+    ],
+    hard:[
+      {q:"f=3x+2, g=x+6, f=g, x=?",     a:2,   w:[4,1,3],     h:"3x+2=x+6, 2x=4"},
+      {q:"f par (0,3) et (2,7). a=?",    a:2,   w:[3,4,5],     h:"(7-3)/(2-0)"},
+      {q:"f(x)=ax+3, f(2)=9. a=?",      a:3,   w:[6,2,4],     h:"2a+3=9, 2a=6"},
+      {q:"f(x)=2x+b, f(1)=5. b=?",      a:3,   w:[5,1,7],     h:"2+b=5"},
+      {q:"f(x)=3x+1, f(f(1))=?",        a:13,  w:[10,7,4],    h:"f(1)=4, f(4)=13"},
+      {q:"Pente: (-1,2) et (3,10) ?",    a:2,   w:[4,3,1],     h:"(10-2)/(3+1)"},
+      {q:"f(x)=2x-3, f(x)>5, x>?",      a:4,   w:[3,2,5],     h:"2x>8"},
+      {q:"f=-2x+8, g=2x, f=g, x=?",     a:2,   w:[4,8,1],     h:"4x=8"},
+      {q:"f: f(0)=-1, f(2)=5. a=?",     a:3,   w:[2,4,6],     h:"2a=6"},
+      {q:"f: f(0)=4, f(1)=7. b=?",      a:4,   w:[3,7,1],     h:"b=f(0)"},
+      {q:"f=3x-2, g=-x+6, f=g, x=?",   a:2,   w:[1,4,3],     h:"3x-2=-x+6, 4x=8"},
+      {q:"f par (1,5) et (3,11). b=?",   a:2,   w:[3,5,8],     h:"pente=3, b=5-3"},
+      {q:"2x+1=5x-8, x=?",              a:3,   w:[1,7,9],     h:"3x=9"},
+      {q:"f(x)=ax+2, f(-1)=-1. a=?",    a:3,   w:[1,-3,2],    h:"-a+2=-1"},
+      {q:"f par (-2,0) et (0,4). a=?",   a:2,   w:[-2,4,1],    h:"(4-0)/(0+2)"},
+      {q:"f=2x-1, g=-x+5, int. x=?",   a:2,   w:[1,3,4],     h:"2x-1=-x+5"},
+      {q:"g=2x-3, f(5)=g(5), a=?",      a:2,   w:[3,5,8],     h:"5+a=7"},
+      {q:"Pente: f(-3)=0 et f(0)=6 ?",  a:2,   w:[3,-2,6],    h:"(6-0)/(0+3)"},
+      {q:"f(x)=4x+b, f(2)=12. b=?",    a:4,   w:[3,2,8],     h:"8+b=12"},
+      {q:"f(x)=3x+c, f(0)=2. c=?",     a:2,   w:[3,0,6],     h:"f(0)=c=2"},
+      {q:"2x-5=x-2, x=?",              a:3,   w:[1,5,7],     h:"2x-5=x-2"}
+    ]
+  }
+};
+
+var Q_TIMES   = {easy:18, medium:36, hard:54};
+var TOTAL_TIME = 120;
+var MAX_FAILS  = 5;
+
+var state = {
+  score:0, timeLeft:TOTAL_TIME, questionCount:0, correctCount:0,
+  streak:0, maxStreak:0, difficulty:'easy', mode:'priorites',
+  answered:false, timerInterval:null, qTimerInterval:null,
+  qTimeLeft:18, qTimeMax:18, level:1, history:[], byType:{},
+  currentType:'', failCount:0, endReason:null, playerName:'',
+  currentOpts:[]
+};
+
+function g(id){ return document.getElementById(id); }
+function ansBtns(){ return [g('ans0'),g('ans1'),g('ans2'),g('ans3')]; }
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.mode-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.mode-btn').forEach(function(b){ b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      state.mode = btn.dataset.mode;
+    });
+  });
+  document.querySelectorAll('.diff-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.diff-btn').forEach(function(b){ b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      state.difficulty = btn.dataset.diff;
+    });
+  });
+  g('btn-start').addEventListener('click', startGame);
+  g('player-name').addEventListener('keydown', function(e){ if(e.key==='Enter') startGame(); });
+  ansBtns().forEach(function(btn,idx){ btn.addEventListener('click', function(){ checkAnswer(idx); }); });
+  g('btn-skip').addEventListener('click', skipQuestion);
+  g('btn-menu').addEventListener('click', showStart);
+  g('btn-menu2').addEventListener('click', showStart);
+  g('btn-replay').addEventListener('click', restartGame);
+  document.addEventListener('keydown', function(e){
+    if(g('start-screen').style.display !== 'none') return;
+    var map = {a:0,z:1,q:2,s:3,'1':0,'2':1,'3':2,'4':3};
+    var k = e.key.toLowerCase();
+    if(map[k] !== undefined){ checkAnswer(map[k]); return; }
+    if(e.key === ' '){ e.preventDefault(); skipQuestion(); }
+  });
+});
+
+function showStart(){
+  clearAllTimers();
+  g('start-screen').style.display='flex';
+  g('game-over').classList.remove('show');
+}
+
+function startGame(){
+  var n = g('player-name').value.trim();
+  state.playerName = n || 'Anonyme';
+  g('start-screen').style.display='none';
+  g('game-over').classList.remove('show');
+  var mn={priorites:'PRIORITES',puissances:'PUISSANCES x10',equations:'EQUATIONS',fonctions:'FONCTIONS AFFINES',mixte:'MIXTE'};
+  var dl={easy:'FACILE',medium:'NORMAL',hard:'EXPERT'};
+  g('mi-name').textContent = mn[state.mode]||state.mode;
+  var md=g('mi-diff'); md.textContent=dl[state.difficulty]; md.className='mi-diff '+state.difficulty;
+  g('mi-player').textContent = '> ' + state.playerName;
+  resetState(); updateUI(); nextQuestion(); startMainTimer();
+}
+
+function restartGame(){
+  g('game-over').classList.remove('show');
+  resetState(); updateUI(); nextQuestion(); startMainTimer();
+}
+
+function resetState(){
+  clearAllTimers();
+  state.score=0; state.timeLeft=TOTAL_TIME; state.questionCount=0; state.correctCount=0;
+  state.streak=0; state.maxStreak=0; state.level=1; state.history=[];
+  state.byType={}; state.failCount=0; state.endReason=null; state.currentOpts=[];
+  g('fail-val').textContent='0/5'; g('level-badge').textContent='LV 1';
+  g('history-line').textContent=''; g('feedback').className='feedback';
+  updateStreak();
+}
+
+function clearAllTimers(){
+  clearInterval(state.timerInterval);
+  clearInterval(state.qTimerInterval);
+}
+
+function startMainTimer(){
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(function(){
+    state.timeLeft--;
+    var tv=g('timer-val');
+    tv.textContent=state.timeLeft;
+    tv.className='value'+(state.timeLeft<=15?' danger':'');
+    if(state.timeLeft<=0){ clearAllTimers(); showGameOver(); }
+  },1000);
+}
+
+function startQTimer(){
+  clearInterval(state.qTimerInterval);
+  state.qTimeMax=Q_TIMES[state.difficulty];
+  state.qTimeLeft=state.qTimeMax;
+  updateQTimerBar();
+  var dl={easy:'FACILE',medium:'NORMAL',hard:'EXPERT'};
+  g('time-info').textContent='Temps : '+state.qTimeMax+'s | '+dl[state.difficulty];
+  state.qTimerInterval=setInterval(function(){
+    state.qTimeLeft-=0.1; updateQTimerBar();
+    if(state.qTimeLeft<=0){ clearInterval(state.qTimerInterval); if(!state.answered) timeoutQ(); }
+  },100);
+}
+
+function updateQTimerBar(){
+  var pct=Math.max(0,(state.qTimeLeft/state.qTimeMax)*100);
+  var bar=g('q-timer-bar'); bar.style.width=pct+'%';
+  var r=pct>50?0:Math.round((1-pct/50)*255);
+  var gr=pct<50?Math.round((pct/50)*255):255;
+  bar.style.background='rgb('+r+','+gr+',80)';
+}
+
+function pickMode(){
+  if(state.mode!=='mixte') return state.mode;
+  var m=['priorites','puissances','equations','fonctions'];
+  return m[Math.floor(Math.random()*m.length)];
+}
+
+function nextQuestion(){
+  state.answered=false;
+  state.questionCount++;
+  g('q-val').textContent=state.questionCount;
+  if(state.questionCount%6===0){ state.level=Math.min(10,state.level+1); g('level-badge').textContent='LV '+state.level; }
+
+  var mode=pickMode();
+  var bank=BANKS[mode];
+  var pool=bank[state.difficulty]||bank.easy;
+  var q=pool[Math.floor(Math.random()*pool.length)];
+
+  state.currentType=bank.label;
+  if(!state.byType[bank.label]) state.byType[bank.label]={ok:0,total:0};
+
+  g('q-type-label').textContent=bank.prompt;
+  g('type-badge').textContent=bank.label;
+  g('question-text').textContent=q.q;
+  g('question-hint').textContent=q.h?'Indice: '+q.h:'';
+
+  var opts=[{val:q.a,ok:true}];
+  var used={}; used[''+q.a]=1;
+  for(var i=0;i<q.w.length&&opts.length<4;i++){
+    if(!used[''+q.w[i]]){ opts.push({val:q.w[i],ok:false}); used[''+q.w[i]]=1; }
+  }
+  var tries=0;
+  while(opts.length<4&&tries++<100){
+    var fake=Math.round((q.a+(Math.floor(Math.random()*8)-4))*100)/100;
+    if(!used[''+fake]){ opts.push({val:fake,ok:false}); used[''+fake]=1; }
+  }
+  opts.sort(function(){ return Math.random()-.5; });
+  state.currentOpts=opts;
+
+  var btns=ansBtns();
+  var keys=['A','B','C','D'];
+  for(var j=0;j<4;j++){
+    btns[j].textContent=fmt(opts[j].val);
+    btns[j].dataset.key=keys[j];
+    btns[j].className='answer-btn';
+    btns[j].disabled=false;
+  }
+  g('feedback').className='feedback';
+  g('qzone').className='question-zone';
+  startQTimer();
+}
+
+function fmt(n){
+  if(typeof n!=='number') return ''+n;
+  if(Number.isInteger(n)) return n.toLocaleString('fr-FR');
+  return n.toLocaleString('fr-FR',{maximumFractionDigits:4});
+}
+
+function regFail(reason){
+  state.failCount++;
+  g('fail-val').textContent=state.failCount+'/5';
+  if(state.failCount>=MAX_FAILS){ clearAllTimers(); state.endReason=reason; setTimeout(showGameOver,1000); return true; }
+  return false;
+}
+
+function checkAnswer(idx){
+  if(state.answered) return;
+  state.answered=true;
+  clearInterval(state.qTimerInterval);
+  var btns=ansBtns();
+  var ok=state.currentOpts[idx]&&state.currentOpts[idx].ok;
+  btns.forEach(function(b){ b.disabled=true; });
+  state.byType[state.currentType].total++;
+  if(ok){
+    btns[idx].classList.add('correct');
+    var m=state.streak>=2?2:1;
+    var pts=10*m;
+    state.score+=pts; state.correctCount++; state.streak++;
+    state.maxStreak=Math.max(state.maxStreak,state.streak);
+    state.byType[state.currentType].ok++;
+    showFB(true,'+'+pts+(m>1?' x COMBO':''));
+    flashQ(true); pushH('V');
+    if(state.streak===3||state.streak===5||state.streak===10) showCombo('SERIE x'+state.streak+'!');
+    updateUI(); updateStreak();
+    setTimeout(nextQuestion,1000);
+  } else {
+    btns[idx].classList.add('wrong');
+    btns.forEach(function(b,i){ if(state.currentOpts[i]&&state.currentOpts[i].ok) b.classList.add('correct'); });
+    state.streak=0;
+    showFB(false,'INCORRECT'); flashQ(false); pushH('X');
+    updateUI(); updateStreak();
+    if(regFail('erreur')) return;
+    setTimeout(nextQuestion,1000);
+  }
+}
+
+function timeoutQ(){
+  if(state.answered) return;
+  state.answered=true;
+  var btns=ansBtns();
+  btns.forEach(function(b,i){ b.disabled=true; if(state.currentOpts[i]&&state.currentOpts[i].ok) b.classList.add('correct'); });
+  state.byType[state.currentType].total++;
+  state.streak=0;
+  showFB(false,'TEMPS DEPASSE'); flashQ(false); pushH('T'); updateStreak();
+  if(regFail('timeout')) return;
+  setTimeout(nextQuestion,1000);
+}
+
+function skipQuestion(){
+  if(state.answered) return;
+  clearInterval(state.qTimerInterval);
+  state.answered=true; state.streak=0; updateStreak(); pushH('-');
+  if(state.currentType){
+    if(!state.byType[state.currentType]) state.byType[state.currentType]={ok:0,total:0};
+    state.byType[state.currentType].total++;
+  }
+  showFB(false,'PASSE');
+  if(regFail('passage')) return;
+  setTimeout(nextQuestion,600);
+}
+
+function pushH(s){
+  state.history.push(s);
+  if(state.history.length>14) state.history.shift();
+  g('history-line').textContent=state.history.join('  ');
+}
+
+function showFB(ok,msg){
+  var fb=g('feedback'); fb.textContent=msg; fb.className='feedback show '+(ok?'ok':'ko');
+}
+
+function flashQ(ok){
+  g('qzone').className='question-zone '+(ok?'flash-ok':'flash-ko');
+}
+
+function showCombo(msg){
+  var c=g('combo-popup'); c.textContent=msg; c.classList.add('show');
+  setTimeout(function(){ c.classList.remove('show'); },1100);
+}
+
+function updateStreak(){
+  for(var i=0;i<5;i++) g('sd'+i).className='streak-dot'+(i<state.streak?' hit':'');
+}
+
+function updateUI(){
+  g('score-val').textContent=state.score;
+  g('timer-val').textContent=state.timeLeft;
+}
+
+function showGameOver(){
+  clearAllTimers();
+  var dl={easy:'FACILE',medium:'NORMAL',hard:'EXPERT'};
+  var ml={priorites:'Priorites',puissances:'Puissances x10',equations:'Equations',fonctions:'Fonctions affines',mixte:'Mixte'};
+  var pct=state.questionCount>0?Math.round(state.correctCount/state.questionCount*100):0;
+  var grade=pct>=90?'EXCELLENT':pct>=70?'TRES BIEN':pct>=50?'BIEN':'A RETRAVAILLER';
+  var tm={erreur:'5 ERREURS !',timeout:'5 TIMEOUTS !',passage:'5 PASSAGES !'};
+  g('go-title').textContent=(state.endReason&&tm[state.endReason])||'FIN DE PARTIE';
+  g('go-player').textContent='>> '+state.playerName;
+  var rm={erreur:'5 erreurs atteintes',timeout:'5 depassements de temps',passage:'5 passages atteints'};
+  var reason=(state.endReason&&rm[state.endReason])||'Fin du temps';
+  var dc=state.difficulty==='easy'?'var(--green)':state.difficulty==='medium'?'var(--yellow)':'var(--red)';
+
+  var rows=''; var rev=[];
+  for(var lbl in state.byType){
+    var d=state.byType[lbl];
+    if(d.total>0){
+      var p=Math.round(d.ok/d.total*100);
+      var col=p>=70?'var(--green)':p>=40?'var(--yellow)':'var(--red)';
+      if(p<70) rev.push(lbl);
+      var note=p<70?'<span class="notif-revoir">A revoir (score &lt; 70%)</span>':'<span class="notif-ok">Maitrise</span>';
+      rows+='<tr><td>'+lbl+note+'</td><td style="text-align:center">'+d.ok+'/'+d.total+'</td><td style="text-align:center;color:'+col+';font-weight:700">'+p+'%</td></tr>';
+    }
+  }
+  var tbl=rows?'<table class="breakdown"><tr><th>NOTION</th><th style="text-align:center">BON/TOT</th><th style="text-align:center">%</th></tr>'+rows+'</table>':'';
+  var conseil=rev.length>0
+    ?'<div style="margin-top:10px;padding:8px 12px;border-left:3px solid var(--red);background:rgba(255,51,102,0.08);font-size:0.63rem;text-align:left;line-height:1.7"><strong style="color:var(--red)">A REVISER : '+rev.join(' / ')+'</strong><br><span style="color:var(--dim)">Score inferieur a 70% : la notion doit etre revue.</span></div>'
+    :'<div style="margin-top:10px;padding:8px 12px;border-left:3px solid var(--green);background:rgba(0,255,136,0.07);font-size:0.63rem;text-align:left"><strong style="color:var(--green)">Toutes les notions sont maitrisees !</strong></div>';
+
+  g('go-details').innerHTML=
+    '<div style="margin-bottom:10px"><span style="color:var(--accent);font-size:0.65rem">'+ml[state.mode]+'</span> &nbsp;|&nbsp; <span style="padding:1px 8px;border:1px solid '+dc+';color:'+dc+'">'+dl[state.difficulty]+'</span></div>'+
+    '<div style="font-size:0.65rem;color:var(--accent2);margin-bottom:10px">Fin : '+reason+'</div>'+
+    '<div style="font-size:0.7rem;margin-bottom:8px;line-height:2">Q: <strong style="color:var(--text)">'+state.questionCount+'</strong> | Bonnes: <strong style="color:var(--green)">'+state.correctCount+'</strong> | Echecs: <strong style="color:var(--red)">'+state.failCount+'</strong> | Serie max: <strong style="color:var(--yellow)">'+state.maxStreak+'</strong></div>'+
+    tbl+conseil+
+    '<div style="margin-top:14px;font-family:Orbitron,sans-serif;font-size:1rem;letter-spacing:.1em;color:var(--accent)">'+grade+'</div>';
+
+  g('go-score').textContent=state.score;
+  g('game-over').classList.add('show');
+}
+</script>
+</body>
+</html>

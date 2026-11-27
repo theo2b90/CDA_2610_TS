@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier de français — ABC-I</title>
+<style>
+:root{
+  --marine:#1B296A; --marine-2:#2A3A85; --orange:#ED6941; --orange-pale:#FCE3D9;
+  --papier:#FFFFFF; --fond:#F2F4F8; --encre:#1E2433; --gris:#5B6475; --trait:#D6DBE6;
+  --vert:#1F7A4D; --vert-pale:#E3F2EA; --ambre:#9A4A12;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Verdana, "Segoe UI", Tahoma, sans-serif;
+  --echelle:1;
+}
+*{box-sizing:border-box}
+html{font-size:calc(100% * var(--echelle))}
+body{margin:0;background:var(--fond);color:var(--encre);font-family:var(--sans);font-size:1.05rem;line-height:1.6}
+a{color:var(--marine)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* ---------- En-tête ---------- */
+header.bandeau{background:var(--marine);color:#fff}
+.bandeau .int{max-width:1120px;margin:0 auto;padding:.9rem 1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.marque{display:flex;align-items:center;gap:.8rem;flex:1;min-width:240px;text-decoration:none;color:#fff}
+.marque img{height:34px;width:auto;padding-right:.8rem;border-right:1px solid rgba(255,255,255,.35)}
+.marque b{font-family:var(--serif);font-size:1.55rem;font-weight:700;letter-spacing:.01em}
+.marque span{font-size:.85rem;opacity:.8}
+.outils{display:flex;gap:.5rem;align-items:center}
+.outils button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:.3rem .65rem;font-size:.9rem}
+.outils button:hover{background:var(--marine-2)}
+main{max-width:1120px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+
+h1,h2,h3{font-family:var(--serif);color:var(--marine);line-height:1.25}
+h1{font-size:2rem;margin:.2rem 0 .6rem}
+h2{font-size:1.45rem;margin:2rem 0 .6rem}
+h3{font-size:1.15rem;margin:0 0 .4rem}
+.chapo{max-width:62ch;color:var(--gris);margin:0 0 1.2rem}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-block;border:0;border-radius:8px;padding:.7rem 1.2rem;background:var(--marine);color:#fff;text-decoration:none;font-weight:700}
+.btn:hover{background:var(--marine-2)}
+.btn.clair{background:var(--papier);color:var(--marine);border:2px solid var(--marine)}
+.btn.clair:hover{background:#E8ECF6}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- Accueil ---------- */
+.parcours{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;max-width:760px;margin:1rem 0 .5rem}
+.parcours button{text-align:left;background:var(--papier);border:2px solid var(--trait);border-radius:10px;padding:.9rem 1.1rem;color:var(--encre)}
+.parcours button b{display:block;font-family:var(--serif);font-size:1.2rem;color:var(--marine)}
+.parcours button span{font-size:.9rem;color:var(--gris)}
+.parcours button[aria-pressed="true"]{border-color:var(--marine);box-shadow:inset 0 -5px 0 var(--orange)}
+.accueil{display:grid;grid-template-columns:1fr 290px;gap:2rem;align-items:start}
+.domaine{margin-bottom:1.6rem}
+.domaine h2{margin:1.4rem 0 .5rem;font-size:1.3rem}
+.liste{list-style:none;margin:0;padding:0;background:var(--papier);border:1px solid var(--trait);border-radius:10px}
+.liste li+li{border-top:1px solid var(--trait)}
+.liste a{display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;padding:.8rem 1rem;text-decoration:none;color:var(--encre)}
+.liste a:hover{background:#F7F8FB}
+.liste .titre{font-weight:700}
+.liste .etat{font-size:.85rem;color:var(--gris);text-align:right;white-space:nowrap}
+.liste .etat.ok{color:var(--vert);font-weight:700}
+.liste .etat.revoir{color:var(--ambre);font-weight:700}
+.jauge{grid-column:1/-1;height:6px;background:#E6E9F0;border-radius:3px;overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--orange)}
+.lateral{position:sticky;top:1rem;display:flex;flex-direction:column;gap:1rem}
+.bloc{background:var(--papier);border:1px solid var(--trait);border-radius:10px;padding:1rem 1.1rem}
+.bloc p{margin:.2rem 0 .8rem;font-size:.95rem;color:var(--gris)}
+.bloc .btn{width:100%;text-align:center}
+
+/* ---------- Module ---------- */
+.fil{font-size:.9rem;margin-bottom:.3rem}
+.module{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2rem;align-items:start}
+.memo{min-width:0;background:var(--papier);border-left:6px solid var(--orange);border-radius:0 10px 10px 0;padding:1.1rem 1.3rem;position:sticky;top:1rem}
+.memo ul{margin:.3rem 0 .8rem;padding-left:1.1rem}
+.memo li{margin:.35rem 0}
+.memo ul.etapes{list-style:none;padding-left:0}
+.memo .ex{font-family:var(--serif);font-size:1.08rem;background:#F7F8FB;border-radius:8px;padding:.6rem .8rem;margin:.6rem 0}
+.memo .ex div+div{margin-top:.35rem}
+.memo .astuce{border-top:1px dashed var(--trait);padding-top:.7rem;margin-top:.8rem;font-size:.95rem}
+.memo .astuce b{color:var(--orange)}
+table.conj{border-collapse:collapse;font-size:.88rem;margin:.4rem 0;display:block;max-width:100%;overflow-x:auto}
+table.conj th,table.conj td{border:1px solid var(--trait);padding:.25rem .4rem;text-align:left}
+table.conj th{background:#EEF1F7;color:var(--marine)}
+.texte-support{background:var(--papier);border:1px solid var(--trait);border-radius:10px;padding:1rem 1.2rem;font-family:var(--serif);font-size:1.05rem;margin-bottom:1rem;max-width:68ch}
+
+.exo{background:var(--papier);border:1px solid var(--trait);border-radius:10px;padding:1.2rem 1.3rem}
+.avance{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--gris);margin-bottom:.6rem}
+.avance .jauge{width:40%;grid-column:auto}
+.consigne{font-weight:700;margin:.2rem 0 .8rem}
+.phrase{font-family:var(--serif);font-size:1.4rem;line-height:1.5;margin:.2rem 0 1.1rem}
+.trou{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--marine);margin:0 .12em}
+.choix{display:flex;flex-wrap:wrap;gap:.6rem}
+.choix button{background:var(--papier);border:2px solid var(--trait);border-radius:8px;padding:.65rem 1rem;color:var(--encre);font-size:1.02rem;text-align:left}
+.choix button:hover:not([disabled]){border-color:var(--marine)}
+.choix button.juste{border-color:var(--vert);background:var(--vert-pale)}
+.choix button.faux{border-color:var(--trait);color:var(--gris);text-decoration:line-through}
+.choix.vertical{flex-direction:column}
+.saisie{display:flex;gap:.6rem;flex-wrap:wrap}
+.saisie input{flex:1;min-width:12rem;font:inherit;font-size:1.1rem;padding:.6rem .8rem;border:2px solid var(--trait);border-radius:8px}
+.saisie input:focus{border-color:var(--marine);outline:none}
+textarea{width:100%;min-height:11rem;font:inherit;font-size:1.02rem;padding:.7rem .8rem;border:2px solid var(--trait);border-radius:8px;resize:vertical}
+textarea:focus{border-color:var(--marine);outline:none}
+
+/* ---------- Correction : le marqueur ---------- */
+.retour{margin-top:1.1rem;border-top:1px solid var(--trait);padding-top:1rem}
+.verdict{font-weight:700;margin:0 0 .5rem}
+.verdict.ok{color:var(--vert)} .verdict.non{color:var(--ambre)}
+.phrase-corrigee{font-family:var(--serif);font-size:1.3rem;margin:.3rem 0 .7rem}
+mark.surligne{color:inherit;padding:0 .15em;border-radius:3px;
+  background:linear-gradient(transparent 35%, rgba(237,105,65,.55) 35%, rgba(237,105,65,.55) 88%, transparent 88%) no-repeat;
+  background-size:100% 100%;animation:marqueur .55s ease-out both}
+@keyframes marqueur{from{background-size:0 100%}to{background-size:100% 100%}}
+.explication{background:#F7F8FB;border-radius:8px;padding:.6rem .8rem;margin:.4rem 0 1rem}
+.modele{white-space:pre-wrap;font-family:var(--serif);background:#F7F8FB;border-radius:8px;padding:.8rem 1rem;margin:.5rem 0}
+.criteres{list-style:none;padding:0;margin:.4rem 0 1rem}
+.criteres li{margin:.35rem 0}
+.criteres label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+.criteres input{width:1.2rem;height:1.2rem;margin-top:.25rem;accent-color:var(--vert)}
+
+.fin{text-align:left}
+.score{font-family:var(--serif);font-size:3rem;color:var(--marine);line-height:1;margin:.4rem 0}
+.actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem}
+details.rappel{background:var(--papier);border:1px solid var(--trait);border-radius:10px;padding:.6rem 1rem;margin-bottom:1rem}
+details.rappel summary{cursor:pointer;font-weight:700;color:var(--marine)}
+
+/* ---------- Bilan & profil ---------- */
+table.bilan{width:100%;border-collapse:collapse;background:var(--papier);border:1px solid var(--trait);margin:.5rem 0 1.5rem}
+table.bilan th,table.bilan td{padding:.55rem .8rem;border-bottom:1px solid var(--trait);text-align:left;vertical-align:top}
+table.bilan th{background:#EEF1F7;color:var(--marine);font-weight:700}
+.profils{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0 1.2rem}
+.carte-profil{max-width:560px;background:var(--papier);border:1px solid var(--trait);border-radius:10px;padding:1.3rem 1.4rem}
+.carte-profil input{font:inherit;font-size:1.1rem;padding:.6rem .8rem;border:2px solid var(--trait);border-radius:8px;width:100%;margin:.4rem 0 .9rem}
+.note{font-size:.88rem;color:var(--gris)}
+.entete-bilan{display:flex;justify-content:space-between;align-items:center;gap:1.5rem}
+.entete-bilan img{height:78px;width:auto;flex:none}
+
+@media (max-width:860px){
+  .accueil,.module{grid-template-columns:1fr}
+  .memo,.lateral{position:static}
+  .parcours{grid-template-columns:1fr}
+  h1{font-size:1.6rem}
+  .marque{flex-wrap:wrap;gap:.2rem .7rem}
+  .marque span{flex-basis:100%}
+  .marque b{font-size:1.35rem}
+  .phrase{font-size:1.2rem}
+}
+@media (prefers-reduced-motion:reduce){ mark.surligne{animation:none} }
+@media print{
+  header.bandeau,.noprint{display:none!important}
+  body{background:#fff} main{padding:0}
+}
+</style>
+</head>
+<body>
+<header class="bandeau">
+  <div class="int">
+    <a class="marque" href="#/"><img src="data:image/png;base64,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" alt="CRM Mulhouse"><b>Atelier de français</b><span>Programme ABC-I</span></a>
+    <div class="outils">
+      <button type="button" id="moins" aria-label="Réduire la taille du texte">A−</button>
+      <button type="button" id="plus" aria-label="Agrandir la taille du texte">A+</button>
+      <button type="button" id="profil"></button>
+    </div>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+
+<script>
+/* ===================== CONTENU (parcours niveaux 3-4) ===================== */
+/* =====================================================================
+   PARCOURS « CONSOLIDER MES BASES » — niveaux 3-4
+   ---------------------------------------------------------------------
+   Format d'un module :
+   { id, parcours: "base", domaine, titre,
+     memo: { regle: [...], exemples: [...], astuce: "..." },
+     texte: "..." (facultatif : texte support affiché au-dessus des exercices),
+     ex: [ exercices ] }
+   Types d'exercice :
+     { t:"choix",  q:"consigne", p:"phrase avec ___", c:[propositions], ok:index, e:"explication" }
+     { t:"saisie", q:"consigne", p:"phrase avec ___", r:[réponses acceptées], e:"explication" }
+     { t:"prod",   q:"consigne", modele:"exemple de réponse", criteres:[critères d'autocorrection] }
+   Les propositions sont mélangées à l'affichage : l'index "ok" désigne la
+   bonne réponse dans la liste telle qu'elle est écrite ici.
+   ===================================================================== */
+window.MODULES = (window.MODULES || []).concat([
+
+/* ============================ ORTHOGRAPHE ============================ */
+{ id:"b-a", parcours:"base", domaine:"Orthographe", titre:"a ou à",
+  memo:{ regle:[
+    "<b>a</b> est le verbe <b>avoir</b>. On peut le remplacer par <b>avait</b>.",
+    "<b>à</b> est un petit mot qui relie (préposition). On ne peut pas le remplacer par « avait »."],
+    exemples:["Le technicien <b>a</b> changé le disque. → il <i>avait</i> changé ✔",
+              "Il travaille <b>à</b> Mulhouse. → il travaille <i>avait</i> Mulhouse ✘"],
+    astuce:"Dites la phrase avec « avait » : si elle a du sens, écrivez « a » sans accent." },
+  ex:[
+    {t:"choix", p:"Le serveur ___ redémarré cette nuit.", c:["a","à"], ok:0,
+     e:"On peut dire « le serveur avait redémarré » : c'est le verbe avoir, sans accent."},
+    {t:"choix", p:"Je quitte la salle ___ 17 h.", c:["a","à"], ok:1,
+     e:"« Je quitte la salle avait 17 h » n'a pas de sens : c'est la préposition « à »."},
+    {t:"choix", p:"Elle ___ oublié son mot de passe.", c:["a","à"], ok:0,
+     e:"« Elle avait oublié » : verbe avoir."},
+    {t:"choix", p:"Nous avons reçu un ordinateur ___ écran tactile.", c:["a","à"], ok:1,
+     e:"« À écran tactile » décrit l'ordinateur : c'est la préposition."},
+    {t:"saisie", q:"Écrivez le mot manquant.", p:"Tu dois répondre ___ ce courriel avant midi.", r:["à"],
+     e:"« Répondre à quelque chose » : préposition « à », avec l'accent grave (touche à du clavier)."},
+    {t:"saisie", q:"Écrivez le mot manquant.", p:"Mon collègue ___ réparé la souris.", r:["a"],
+     e:"« Mon collègue avait réparé » : verbe avoir, sans accent."}
+  ]},
+
+{ id:"b-et", parcours:"base", domaine:"Orthographe", titre:"et ou est",
+  memo:{ regle:[
+    "<b>est</b> est le verbe <b>être</b>. On peut le remplacer par <b>était</b>.",
+    "<b>et</b> sert à ajouter. On peut le remplacer par <b>et puis</b>."],
+    exemples:["L'écran <b>est</b> allumé. → l'écran <i>était</i> allumé ✔",
+              "Le clavier <b>et</b> la souris. → le clavier <i>et puis</i> la souris ✔"],
+    astuce:"Testez « était » : si ça marche, écrivez « est »." },
+  ex:[
+    {t:"choix", p:"L'écran ___ allumé.", c:["est","et"], ok:0, e:"« L'écran était allumé » : verbe être."},
+    {t:"choix", p:"Le clavier ___ la souris sont fournis.", c:["est","et"], ok:1, e:"On ajoute un élément : « et »."},
+    {t:"choix", p:"La mise à jour ___ terminée ___ le poste redémarre.",
+     c:["est … et","et … est","est … est","et … et"], ok:0,
+     e:"« La mise à jour était terminée » (être), « et puis le poste redémarre » (ajout)."},
+    {t:"choix", p:"Ce câble ___ trop court.", c:["est","et"], ok:0, e:"« Ce câble était trop court » : verbe être."},
+    {t:"saisie", q:"Écrivez le mot manquant.", p:"Il ferme sa session ___ éteint l'ordinateur.", r:["et"],
+     e:"Deux actions qui s'ajoutent : « et »."},
+    {t:"saisie", q:"Écrivez le mot manquant.", p:"Ce logiciel ___ gratuit.", r:["est"],
+     e:"« Ce logiciel était gratuit » : verbe être."}
+  ]},
+
+{ id:"b-son", parcours:"base", domaine:"Orthographe", titre:"son, sont, ces, ses, c'est, s'est",
+  memo:{ regle:[
+    "<b>sont</b> = verbe être (on peut dire <b>étaient</b>). <b>son</b> = le sien (on peut dire <b>mon</b>).",
+    "<b>ses</b> = les siens (on peut dire <b>mes</b>). <b>ces</b> = ceux-là (on peut ajouter <b>-là</b> après le nom).",
+    "<b>c'est</b> = cela est. <b>s'est</b> se place devant un verbe : il s'est trompé (on peut dire <b>je me suis</b> trompé)."],
+    exemples:["Les stagiaires <b>sont</b> en pause. Il a perdu <b>son</b> badge.",
+              "Il range <b>ses</b> affaires. <b>Ces</b> câbles(-là) sont à jeter.",
+              "<b>C'est</b> le bon câble. Elle <b>s'est</b> connectée."],
+    astuce:"Remplacez par le mot de test (étaient, mon, mes, cela est, je me suis) et gardez celui qui fonctionne." },
+  ex:[
+    {t:"choix", p:"Les stagiaires ___ en pause.", c:["sont","son"], ok:0, e:"« Les stagiaires étaient en pause » : verbe être."},
+    {t:"choix", p:"Il a oublié ___ badge à l'accueil.", c:["son","sont"], ok:0, e:"« Il a oublié mon badge » fonctionne : c'est « son »."},
+    {t:"choix", p:"Il range ___ affaires dans ___ casier.", c:["ses … son","ces … sont","ses … sont","c'est … son"], ok:0,
+     e:"« Ses affaires » (les siennes, on peut dire « mes ») et « son casier » (le sien)."},
+    {t:"choix", p:"___ câbles(-là) sont abîmés : il faut les remplacer.", c:["Ces","Ses","C'est"], ok:0,
+     e:"On peut ajouter « -là » après le nom : c'est « ces »."},
+    {t:"choix", p:"___ le bon mot de passe.", c:["C'est","S'est","Ses"], ok:0, e:"« Cela est le bon mot de passe » : c'est."},
+    {t:"choix", p:"Elle ___ trompée de dossier.", c:["s'est","c'est","ses"], ok:0,
+     e:"Devant un verbe : « elle s'est trompée » (comme « je me suis trompée »)."}
+  ]},
+
+{ id:"b-ou", parcours:"base", domaine:"Orthographe", titre:"ou ou où",
+  memo:{ regle:[
+    "<b>ou</b> sans accent marque un choix : on peut dire <b>ou bien</b>.",
+    "<b>où</b> avec accent indique un <b>lieu</b> ou un <b>moment</b>."],
+    exemples:["Windows <b>ou</b> Linux ? → Windows ou bien Linux ✔",
+              "La salle <b>où</b> se trouve le serveur. Le jour <b>où</b> la panne est arrivée."],
+    astuce:"Si vous pouvez dire « ou bien », pas d'accent. Sinon : où." },
+  ex:[
+    {t:"choix", p:"Vous préférez un écran ___ un portable ?", c:["ou","où"], ok:0, e:"« Un écran ou bien un portable » : choix, sans accent."},
+    {t:"choix", p:"Voici la salle ___ se trouve le serveur.", c:["ou","où"], ok:1, e:"Il s'agit d'un lieu : « où »."},
+    {t:"choix", p:"Le jour ___ la panne est arrivée, j'étais absent.", c:["ou","où"], ok:1, e:"Il s'agit d'un moment : « où »."},
+    {t:"choix", p:"Envoyez le fichier par courriel ___ sur une clé USB.", c:["ou","où"], ok:0, e:"« Par courriel ou bien sur une clé » : choix."},
+    {t:"saisie", q:"Écrivez le mot manquant (sur un clavier AZERTY, la touche ù est à côté du m).",
+     p:"Dites-moi ___ vous avez rangé la clé.", r:["où"], e:"On demande un lieu : « où », avec l'accent."},
+    {t:"saisie", q:"Écrivez le mot manquant.", p:"Tu viens lundi ___ mardi ?", r:["ou"], e:"« Lundi ou bien mardi » : sans accent."}
+  ]},
+
+{ id:"b-er", parcours:"base", domaine:"Orthographe", titre:"-er, -é ou -ez ?",
+  memo:{ regle:[
+    "Après un autre verbe ou après <b>pour, de, à, sans</b> : on écrit l'infinitif <b>-er</b>.",
+    "Après <b>avoir</b> ou <b>être</b> : on écrit le participe passé <b>-é</b>.",
+    "Avec <b>vous</b> : on écrit <b>-ez</b>."],
+    exemples:["Il faut <b>installer</b> le logiciel. → il faut <i>vendre</i> ✔",
+              "J'ai <b>installé</b> le logiciel. → j'ai <i>vendu</i> ✔",
+              "Vous <b>installez</b> le logiciel."],
+    astuce:"Remplacez par « vendre » ou « vendu » : si « vendre » convient → -er ; si « vendu » convient → -é." },
+  ex:[
+    {t:"choix", p:"Il faut ___ la mise à jour.", c:["installer","installé","installez"], ok:0,
+     e:"« Il faut vendre » : après « il faut », l'infinitif -er."},
+    {t:"choix", p:"J'ai ___ le logiciel hier.", c:["installer","installé","installez"], ok:1,
+     e:"« J'ai vendu » : après « avoir », le participe -é."},
+    {t:"choix", p:"Vous ___ l'imprimante dans la salle B12.", c:["installer","installé","installez"], ok:2,
+     e:"Avec « vous » : -ez."},
+    {t:"choix", p:"Pensez à ___ votre travail.", c:["enregistrer","enregistré","enregistrez"], ok:0,
+     e:"Après « à » : infinitif. « Pensez à vendre »."},
+    {t:"saisie", q:"Écrivez le verbe entre parenthèses correctement.", p:"Le fichier a été ___ (supprimer).", r:["supprimé"],
+     e:"« A été vendu » : participe passé -é."},
+    {t:"saisie", q:"Écrivez le verbe entre parenthèses correctement.", p:"Avant de ___ (quitter) la salle, éteignez l'écran.", r:["quitter"],
+     e:"Après « de » : infinitif. « Avant de vendre »."}
+  ]},
+
+{ id:"b-pluriel", parcours:"base", domaine:"Orthographe", titre:"Le pluriel des noms",
+  memo:{ regle:[
+    "En général, on ajoute <b>-s</b> : un câble, des câble<b>s</b>.",
+    "Les noms en <b>-al</b> font souvent <b>-aux</b> : un journal, des journ<b>aux</b> (sauf quelques-uns : des festivals, des bals).",
+    "Les noms en <b>-eau</b> et <b>-eu</b> prennent <b>-x</b> : des bureau<b>x</b>, des jeu<b>x</b> (sauf des pneus, des bleus).",
+    "Les noms déjà terminés par <b>-s, -x, -z</b> ne changent pas : une souris, des souris."],
+    exemples:["un écran → des écrans", "un canal → des canaux", "un tuyau → des tuyaux", "un prix → des prix"],
+    astuce:"Au pluriel, pensez d'abord au -s, puis vérifiez la fin du mot (-al, -eau, -eu, -s, -x, -z)." },
+  ex:[
+    {t:"choix", q:"Quel est le pluriel ?", p:"un journal → des ___", c:["journaux","journals","journeaux"], ok:0, e:"Les noms en -al font -aux : des journaux."},
+    {t:"choix", q:"Quel est le pluriel ?", p:"un bureau → des ___", c:["bureaux","bureaus","bureau"], ok:0, e:"Les noms en -eau prennent -x : des bureaux."},
+    {t:"choix", q:"Quel est le pluriel ?", p:"une souris → des ___", c:["souris","sourix","souriss"], ok:0, e:"Un nom terminé par -s ne change pas."},
+    {t:"choix", q:"Quel est le pluriel ?", p:"un clavier → des ___", c:["claviers","claviex","clavier"], ok:0, e:"Cas général : on ajoute -s."},
+    {t:"saisie", q:"Écrivez le pluriel.", p:"un canal → des ___", r:["canaux"], e:"-al devient -aux : des canaux."},
+    {t:"saisie", q:"Écrivez le pluriel.", p:"un jeu → des ___", r:["jeux"], e:"-eu prend -x : des jeux."}
+  ]},
+
+{ id:"b-etre", parcours:"base", domaine:"Orthographe", titre:"Le participe passé avec être",
+  memo:{ regle:[
+    "Avec le verbe <b>être</b>, le participe passé s'accorde avec le <b>sujet</b>, comme un adjectif.",
+    "Féminin : on ajoute <b>-e</b>. Pluriel : on ajoute <b>-s</b>. Féminin pluriel : <b>-es</b>."],
+    exemples:["Le poste est branch<b>é</b>. La prise est branch<b>ée</b>.",
+              "Les écrans sont branch<b>és</b>. Les imprimantes sont branch<b>ées</b>."],
+    astuce:"Demandez-vous « qui est-ce qui est… ? » : la réponse est le sujet, accordez avec lui." },
+  ex:[
+    {t:"choix", p:"Les stagiaires sont ___ à 8 h.", c:["arrivés","arrivé","arrivée"], ok:0, e:"Sujet « les stagiaires » : masculin pluriel → -és."},
+    {t:"choix", p:"La mise à jour est ___.", c:["terminée","terminé","terminés"], ok:0, e:"Sujet « la mise à jour » : féminin singulier → -ée."},
+    {t:"choix", p:"Les fenêtres sont ___.", c:["fermées","fermés","fermé"], ok:0, e:"Sujet « les fenêtres » : féminin pluriel → -ées."},
+    {t:"choix", p:"Julie et Sarah sont ___ en formation.", c:["parties","partis","parti"], ok:0, e:"Deux personnes au féminin : féminin pluriel → parties."},
+    {t:"saisie", q:"Écrivez le verbe entre parenthèses correctement.", p:"Les ordinateurs sont ___ (réparer).", r:["réparés"],
+     e:"Sujet « les ordinateurs » : masculin pluriel → réparés."},
+    {t:"saisie", q:"Écrivez le verbe entre parenthèses correctement.", p:"La salle est ___ (réserver) pour lundi.", r:["réservée"],
+     e:"Sujet « la salle » : féminin singulier → réservée."}
+  ]},
+
+/* ======================= GRAMMAIRE & CONJUGAISON ======================= */
+{ id:"b-present", parcours:"base", domaine:"Grammaire & conjugaison", titre:"Le présent des verbes courants",
+  memo:{ regle:[
+    "Six verbes reviennent sans cesse au travail. Il faut les connaître par cœur :",
+    "<table class='conj'><tr><th></th><th>être</th><th>avoir</th><th>aller</th><th>faire</th><th>pouvoir</th></tr>"+
+    "<tr><td>je</td><td>suis</td><td>ai</td><td>vais</td><td>fais</td><td>peux</td></tr>"+
+    "<tr><td>tu</td><td>es</td><td>as</td><td>vas</td><td>fais</td><td>peux</td></tr>"+
+    "<tr><td>il, elle, on</td><td>est</td><td>a</td><td>va</td><td>fait</td><td>peut</td></tr>"+
+    "<tr><td>nous</td><td>sommes</td><td>avons</td><td>allons</td><td>faisons</td><td>pouvons</td></tr>"+
+    "<tr><td>vous</td><td>êtes</td><td>avez</td><td>allez</td><td>faites</td><td>pouvez</td></tr>"+
+    "<tr><td>ils, elles</td><td>sont</td><td>ont</td><td>vont</td><td>font</td><td>peuvent</td></tr></table>"],
+    exemples:["Nous <b>sommes</b> en réunion. Vous <b>faites</b> la sauvegarde. Ils <b>vont</b> à l'atelier."],
+    astuce:"Attention à « vous faites » et « vous êtes » : jamais « vous faisez » ni « vous êtez »." },
+  ex:[
+    {t:"choix", p:"Nous ___ en réunion jusqu'à 11 h.", c:["sommes","somme","êtes"], ok:0, e:"Être avec « nous » : nous sommes."},
+    {t:"choix", p:"Ils ___ un problème de connexion.", c:["ont","on","a"], ok:0, e:"Avoir avec « ils » : ils ont (« on » est un pronom)."},
+    {t:"choix", p:"Vous ___ la sauvegarde chaque soir.", c:["faites","faisez","fait"], ok:0, e:"Faire avec « vous » : vous faites."},
+    {t:"choix", p:"Elles ___ à l'atelier.", c:["vont","allent","va"], ok:0, e:"Aller avec « elles » : elles vont."},
+    {t:"saisie", q:"Conjuguez le verbe entre parenthèses au présent.", p:"Je ___ (pouvoir) vous aider.", r:["peux"], e:"Pouvoir avec « je » : je peux."},
+    {t:"saisie", q:"Conjuguez le verbe entre parenthèses au présent.", p:"Ils ___ (vouloir) un nouveau clavier.", r:["veulent"], e:"Vouloir avec « ils » : ils veulent."}
+  ]},
+
+{ id:"b-pc", parcours:"base", domaine:"Grammaire & conjugaison", titre:"Le passé composé : être ou avoir ?",
+  memo:{ regle:[
+    "Le passé composé = <b>avoir</b> ou <b>être</b> au présent + participe passé.",
+    "La plupart des verbes utilisent <b>avoir</b> : j'ai installé, il a pris.",
+    "Les verbes de déplacement ou de changement d'état utilisent <b>être</b> : aller, venir, partir, arriver, entrer, sortir, rester, tomber, monter, descendre, devenir.",
+    "Participes à connaître : pris, fait, mis, dit, écrit, vu, eu, été, lu, pu, voulu."],
+    exemples:["Hier, j'<b>ai pris</b> le bus. Elle <b>est arrivée</b> à 9 h. Nous <b>sommes partis</b> tôt."],
+    astuce:"Avec être, pensez à accorder : elle est arrivé<b>e</b>, ils sont parti<b>s</b>." },
+  ex:[
+    {t:"choix", p:"Hier, ils ___ le train.", c:["ont pris","ont prit","sont pris","ont prendu"], ok:0, e:"« Prendre » se conjugue avec avoir ; participe : pris."},
+    {t:"choix", p:"Ce matin, elle ___ à 9 h.", c:["est arrivée","a arrivé","est arrivé","a arrivée"], ok:0, e:"« Arriver » utilise être ; accord avec « elle » : arrivée."},
+    {t:"choix", p:"J'___ un courriel au service client.", c:["ai écrit","ai écris","suis écrit","ai écrie"], ok:0, e:"« Écrire » : avoir + écrit."},
+    {t:"choix", p:"Nous ___ tard hier soir.", c:["sommes partis","avons parti","sommes parti","avons partis"], ok:0, e:"« Partir » utilise être ; accord avec « nous » : partis."},
+    {t:"saisie", q:"Écrivez le participe passé du verbe entre parenthèses.", p:"Il a ___ (mettre) le câble dans le tiroir.", r:["mis"], e:"Le participe de « mettre » est « mis »."},
+    {t:"saisie", q:"Écrivez le participe passé du verbe entre parenthèses.", p:"Tu as ___ (faire) une sauvegarde ?", r:["fait"], e:"Le participe de « faire » est « fait »."}
+  ]},
+
+{ id:"b-futur", parcours:"base", domaine:"Grammaire & conjugaison", titre:"Futur ou conditionnel ?",
+  memo:{ regle:[
+    "<b>Futur</b> (-rai) : une action certaine, à venir. Je finir<b>ai</b> demain.",
+    "<b>Conditionnel</b> (-rais) : une action soumise à une condition, ou une demande polie. Je finir<b>ais</b> si j'avais le temps. Je voudr<b>ais</b> un rendez-vous."],
+    exemples:["Lundi, je <b>serai</b> en entreprise. (futur)", "Je <b>voudrais</b> parler au responsable. (conditionnel de politesse)"],
+    astuce:"Remplacez par « nous » : nous finir<b>ons</b> → futur (-rai) ; nous finir<b>ions</b> → conditionnel (-rais)." },
+  ex:[
+    {t:"choix", p:"Demain, je ___ le rapport.", c:["finirai","finirais"], ok:0, e:"Action certaine à venir : futur. « Demain, nous finirons »."},
+    {t:"choix", p:"Je ___ un rendez-vous avec le formateur, s'il vous plaît.", c:["voudrais","voudrai"], ok:0, e:"Demande polie : conditionnel. « Nous voudrions »."},
+    {t:"choix", p:"Si j'avais le temps, je ___ ce module.", c:["ferais","ferai"], ok:0, e:"Condition (« si j'avais ») : conditionnel."},
+    {t:"choix", p:"Lundi prochain, je ___ au centre à 8 h.", c:["serai","serais"], ok:0, e:"Action prévue : futur. « Nous serons »."},
+    {t:"saisie", q:"Conjuguez au futur.", p:"La semaine prochaine, j'___ (aller) en stage.", r:["irai"], e:"Futur d'« aller » : j'irai."},
+    {t:"saisie", q:"Conjuguez au conditionnel.", p:"Si c'était possible, j'___ (aimer) changer d'écran.", r:["aimerais"], e:"Condition : conditionnel, j'aimerais."}
+  ]},
+
+{ id:"b-accord", parcours:"base", domaine:"Grammaire & conjugaison", titre:"Accorder le verbe avec son sujet",
+  memo:{ regle:[
+    "Le verbe s'accorde avec son <b>sujet</b>. Pour le trouver, demandez : « qui est-ce qui… ? ».",
+    "Attention aux mots placés entre le sujet et le verbe : ils ne comptent pas.",
+    "<b>Chaque</b>, <b>tout le monde</b> et <b>on</b> se conjuguent au singulier.",
+    "Deux sujets reliés par « et » → verbe au pluriel."],
+    exemples:["Les câbles de l'imprimante <b>sont</b> débranchés. (qui est-ce qui est débranché ? les câbles)",
+              "Chaque stagiaire <b>a</b> un badge. Le technicien et son collègue <b>sont</b> en intervention."],
+    astuce:"Supprimez mentalement les mots entre le sujet et le verbe : « Les câbles … sont »." },
+  ex:[
+    {t:"choix", p:"Les câbles de l'imprimante ___ débranchés.", c:["sont","est"], ok:0, e:"Le sujet est « les câbles » (pluriel), pas « l'imprimante »."},
+    {t:"choix", p:"Chaque stagiaire ___ un badge.", c:["a","ont"], ok:0, e:"« Chaque » : singulier."},
+    {t:"choix", p:"On ___ en pause à 10 h.", c:["part","partent","pars"], ok:0, e:"« On » se conjugue comme « il » : on part."},
+    {t:"choix", p:"Le technicien et son collègue ___ en intervention.", c:["sont","est"], ok:0, e:"Deux sujets reliés par « et » : pluriel."},
+    {t:"saisie", q:"Conjuguez le verbe « être » au présent.", p:"Les clés USB que tu m'as prêtées ___ pleines.", r:["sont"], e:"Sujet : « les clés USB » → pluriel."},
+    {t:"saisie", q:"Conjuguez le verbe « avoir » au présent.", p:"Tout le monde ___ reçu le message.", r:["a"], e:"« Tout le monde » : singulier."}
+  ]},
+
+{ id:"b-subj", parcours:"base", domaine:"Grammaire & conjugaison", titre:"Il faut que… (le subjonctif)",
+  memo:{ regle:[
+    "Après <b>il faut que</b>, <b>je veux que</b>, <b>pour que</b>, <b>avant que</b>, on emploie le <b>subjonctif</b>.",
+    "Formes à retenir : que je <b>sois</b>, que tu <b>aies</b>, qu'il <b>fasse</b>, qu'il <b>aille</b>, qu'il <b>puisse</b>, que nous <b>soyons</b>, que vous <b>lisiez</b>."],
+    exemples:["Il faut que tu <b>fasses</b> une sauvegarde.", "Il faut que nous <b>soyons</b> à l'heure."],
+    astuce:"Comparez avec « il faut que je vienne » : ce « vienne » n'est pas « viens » ; c'est le signe du subjonctif." },
+  ex:[
+    {t:"choix", p:"Il faut que tu ___ une sauvegarde.", c:["fasses","fais","feras"], ok:0, e:"Après « il faut que » : subjonctif, que tu fasses."},
+    {t:"choix", p:"Il faut que nous ___ à l'heure.", c:["soyons","sommes","serons"], ok:0, e:"Subjonctif d'« être » : que nous soyons."},
+    {t:"choix", p:"Je veux que vous ___ ce document.", c:["lisiez","lisez","lirez"], ok:0, e:"Après « je veux que » : subjonctif, que vous lisiez."},
+    {t:"choix", p:"Il faut qu'il ___ au service informatique.", c:["aille","va","ira"], ok:0, e:"Subjonctif d'« aller » : qu'il aille."},
+    {t:"saisie", q:"Conjuguez « être » au subjonctif.", p:"Il faut que tu ___ prêt à 9 h.", r:["sois"], e:"Que tu sois."},
+    {t:"saisie", q:"Conjuguez « pouvoir » au subjonctif.", p:"Branchez l'écran pour qu'il ___ s'allumer.", r:["puisse"], e:"Après « pour que » : subjonctif, qu'il puisse."}
+  ]},
+
+{ id:"b-phrase", parcours:"base", domaine:"Grammaire & conjugaison", titre:"Ponctuer et poser une question",
+  memo:{ regle:[
+    "Une phrase commence par une <b>majuscule</b> et se termine par un point <b>. ? !</b>",
+    "Une virgule sépare les éléments d'une liste : un clavier<b>,</b> une souris et un écran.",
+    "Pour poser une question : « <b>Est-ce que</b> vous avez fini ? » ou inversion avec trait d'union : « <b>Avez-vous</b> fini ? »",
+    "Devant il, elle, on, on ajoute <b>-t-</b> si le verbe finit par une voyelle : « A<b>-t-</b>il redémarré ? »"],
+    exemples:["As-tu sauvegardé ton travail ?", "A-t-elle reçu le courriel ?", "Est-ce que la salle est libre ?"],
+    astuce:"À l'écrit professionnel, préférez « Est-ce que… ? » ou l'inversion à la question à l'oral (« Vous avez fini ? »)." },
+  ex:[
+    {t:"choix", q:"Quelle question est correctement écrite ?", c:["As-tu sauvegardé ton travail ?","As tu sauvegardé ton travail ?","A-tu sauvegardé ton travail ?"], ok:0,
+     e:"Inversion avec trait d'union, et « tu as » devient « as-tu »."},
+    {t:"choix", q:"Quelle question est correctement écrite ?", c:["A-t-il redémarré le poste ?","A-il redémarré le poste ?","As-t-il redémarré le poste ?"], ok:0,
+     e:"« A » finit par une voyelle : on ajoute -t- devant « il »."},
+    {t:"choix", q:"Quelle phrase est correctement ponctuée ?", c:["Il faut un clavier, une souris et un écran.","Il faut un clavier une souris, et un écran","il faut un clavier, une souris et un écran."], ok:0,
+     e:"Majuscule au début, virgule entre les éléments, point final."},
+    {t:"saisie", q:"Transformez en question avec « Est-ce que ».", p:"Vous avez fini. → ___", r:["Est-ce que vous avez fini ?"],
+     e:"« Est-ce que » + phrase + point d'interrogation."}
+  ]},
+
+/* ============================ VOCABULAIRE ============================ */
+{ id:"b-verbes", parcours:"base", domaine:"Vocabulaire", titre:"Choisir le verbe précis",
+  memo:{ regle:[
+    "Les verbes <b>faire, mettre, dire, avoir</b> sont vagues. À l'écrit professionnel, choisissez un verbe précis."],
+    exemples:["faire un rapport → <b>rédiger</b> un rapport", "faire une sauvegarde → <b>effectuer</b> une sauvegarde",
+              "mettre un logiciel → <b>installer</b> un logiciel", "dire un problème → <b>signaler</b> un problème",
+              "faire un appel → <b>appeler</b>, <b>contacter</b>"],
+    astuce:"Relisez vos écrits en cherchant « faire » et « mettre » : chaque fois, demandez-vous s'il existe un verbe plus exact." },
+  ex:[
+    {t:"choix", q:"Quel verbe remplace « fais » ?", p:"Je ___ un rapport sur l'intervention.", c:["rédige","mange","pose","range"], ok:0, e:"On rédige un rapport."},
+    {t:"choix", q:"Quel verbe remplace « met » ?", p:"Il ___ le nouveau logiciel sur le poste.", c:["installe","range","jette","lit"], ok:0, e:"On installe un logiciel."},
+    {t:"choix", q:"Quel verbe remplace « dit » ?", p:"Elle ___ la panne au technicien.", c:["signale","cache","vend","oublie"], ok:0, e:"On signale une panne."},
+    {t:"choix", q:"Quel verbe remplace « faisons » ?", p:"Nous ___ une sauvegarde chaque soir.", c:["effectuons","dessinons","lisons","oublions"], ok:0, e:"On effectue une sauvegarde."},
+    {t:"prod", q:"Réécrivez la phrase en remplaçant chaque « fais » par un verbe précis : « Je fais un appel au client puis je fais un devis. »",
+     modele:"J'appelle le client, puis j'établis un devis. (Autres possibilités : je contacte le client ; je rédige un devis.)",
+     criteres:["Les deux « fais » ont disparu","Les verbes choisis sont précis (appeler, contacter, établir, rédiger…)","La phrase est correcte et se termine par un point"]}
+  ]},
+
+{ id:"b-registres", parcours:"base", domaine:"Vocabulaire", titre:"Les registres de langue",
+  memo:{ regle:[
+    "<b>Familier</b> : à l'oral, entre proches. « Je bosse sur le PC, il a planté. »",
+    "<b>Courant</b> : langue de tous les jours, correcte. « Je travaille sur l'ordinateur, il est tombé en panne. »",
+    "<b>Soutenu</b> : écrits officiels, soignés. « L'ordinateur présente un dysfonctionnement. »",
+    "Au travail, à l'écrit : registre <b>courant</b> ou <b>soutenu</b>."],
+    exemples:["bosser → travailler", "un truc → un objet, un élément", "c'est nul → ce n'est pas satisfaisant"],
+    astuce:"Demandez-vous : « Est-ce que j'écrirais ça à mon responsable ? »" },
+  ex:[
+    {t:"choix", q:"Dans quel registre est cette phrase ?", p:"Le PC a planté.", c:["familier","courant","soutenu"], ok:0, e:"« Planté » est familier. Courant : « l'ordinateur est tombé en panne »."},
+    {t:"choix", q:"Dans quel registre est cette phrase ?", p:"Je vous prie de bien vouloir me transmettre le devis.", c:["soutenu","courant","familier"], ok:0, e:"« Je vous prie de bien vouloir » : registre soutenu."},
+    {t:"choix", q:"Dans quel registre est cette phrase ?", p:"L'ordinateur est en panne.", c:["courant","familier","soutenu"], ok:0, e:"Phrase correcte et simple : registre courant."},
+    {t:"choix", q:"Quelle phrase est en registre courant ?", c:["Je travaille demain.","Je bosse demain.","Je taffe demain."], ok:0, e:"« Bosser » et « taffer » sont familiers."},
+    {t:"choix", q:"Quelle formule convient pour terminer un courriel professionnel ?", c:["Cordialement,","Bisous !","À plus,","Ciao"], ok:0, e:"« Cordialement » est la formule professionnelle courante."}
+  ]},
+
+{ id:"b-mots", parcours:"base", domaine:"Vocabulaire", titre:"Synonymes, contraires, familles de mots",
+  memo:{ regle:[
+    "Un <b>synonyme</b> a le même sens : réparer = dépanner.",
+    "Un <b>contraire</b> a le sens opposé : allumer ≠ éteindre.",
+    "Une <b>famille de mots</b> partage le même radical : connecter, connexion, connecteur, déconnecter."],
+    exemples:["problème → souci, panne, difficulté", "fiable ≠ peu sûr", "brancher ≠ débrancher"],
+    astuce:"Varier les mots évite les répétitions : un texte devient plus agréable à lire." },
+  ex:[
+    {t:"choix", q:"Quel est le synonyme de « réparer » ?", c:["dépanner","démonter","débrancher","déplacer"], ok:0, e:"Réparer = dépanner, remettre en état."},
+    {t:"choix", q:"Quel est le contraire d'« allumer » ?", c:["éteindre","brancher","démarrer","ouvrir"], ok:0, e:"Allumer ≠ éteindre."},
+    {t:"choix", q:"Quel est le contraire de « fiable » ?", c:["peu sûr","efficace","rapide","récent"], ok:0, e:"Fiable = sûr ; son contraire : peu sûr."},
+    {t:"choix", q:"Quel mot n'est PAS de la famille de « connecter » ?", c:["collection","connexion","connecteur","déconnecter"], ok:0, e:"« Collection » ne partage pas le radical « connect- »."},
+    {t:"saisie", q:"Écrivez le contraire.", p:"brancher ≠ ___", r:["débrancher"], e:"Le préfixe dé- exprime le contraire : débrancher."}
+  ]},
+
+/* ======================== COMPRÉHENSION ÉCRITE ======================== */
+{ id:"b-lire", parcours:"base", domaine:"Compréhension écrite", titre:"Trouver l'essentiel d'un message",
+  memo:{ regle:[
+    "Lisez d'abord le <b>titre</b> ou l'<b>objet</b> : il annonce le sujet.",
+    "Cherchez les réponses à <b>qui ? quoi ? quand ? où ? pourquoi ?</b>",
+    "Repérez les <b>dates</b>, les <b>lieux</b> et ce qu'on vous <b>demande de faire</b>."],
+    exemples:["Quoi : fermeture de la salle. Quand : jeudi. Pourquoi : travaux. Que faire : aller en B08."],
+    astuce:"Lisez une première fois en entier, puis une seconde fois avec la question en tête." },
+  texte:"<b>Objet : fermeture de la salle informatique B12</b><br><br>Bonjour à tous,<br><br>La salle informatique B12 sera fermée le jeudi 14 novembre toute la journée pour le remplacement des câbles réseau. Les cours prévus ce jour-là auront lieu en salle B08. Merci d'y apporter vos casques audio, car la salle B08 n'en est pas équipée.<br><br>Pour toute question, adressez-vous à l'accueil.<br><br><i>Le secrétariat pédagogique</i>",
+  ex:[
+    {t:"choix", q:"De quoi parle ce message ?", c:["De la fermeture d'une salle","D'un changement d'horaire","D'une panne d'ordinateur","D'une réunion"], ok:0, e:"L'objet l'annonce : fermeture de la salle B12."},
+    {t:"choix", q:"Quel jour la salle est-elle fermée ?", c:["Le jeudi 14 novembre","Le lundi 14 novembre","Toute la semaine","Le jeudi matin seulement"], ok:0, e:"« Le jeudi 14 novembre toute la journée »."},
+    {t:"choix", q:"Pourquoi la salle est-elle fermée ?", c:["Pour remplacer les câbles réseau","Pour un nettoyage","Pour un examen","Pour une réunion"], ok:0, e:"« Pour le remplacement des câbles réseau »."},
+    {t:"choix", q:"Que doivent apporter les stagiaires ?", c:["Leur casque audio","Leur ordinateur portable","Un câble réseau","Rien"], ok:0, e:"La salle B08 n'a pas de casques."},
+    {t:"saisie", q:"Dans quelle salle auront lieu les cours ce jour-là ? (écrivez le nom de la salle)", r:["B08","salle B08"], e:"Les cours ont lieu en salle B08."}
+  ]},
+
+{ id:"b-liens", parcours:"base", domaine:"Compréhension écrite", titre:"Les mots de liaison",
+  memo:{ regle:[
+    "Les mots de liaison indiquent le lien entre les idées :",
+    "<b>Cause</b> : car, parce que. <b>Conséquence</b> : donc, c'est pourquoi.",
+    "<b>Opposition</b> : mais, cependant, en revanche. <b>But</b> : pour, afin de.",
+    "<b>Ordre</b> : d'abord, ensuite, enfin. <b>Ajout</b> : et, de plus."],
+    exemples:["L'écran reste noir <b>car</b> il n'est pas branché.", "Le câble est abîmé, <b>donc</b> il faut le changer."],
+    astuce:"Comprendre ces petits mots, c'est comprendre le raisonnement de l'auteur." },
+  ex:[
+    {t:"choix", p:"L'écran reste noir ___ il n'est pas branché.", c:["car","donc","mais","ensuite"], ok:0, e:"On explique la cause : « car »."},
+    {t:"choix", p:"Le câble est abîmé, ___ il faut le changer.", c:["donc","car","cependant","d'abord"], ok:0, e:"On annonce la conséquence : « donc »."},
+    {t:"choix", p:"Ce PC est ancien ; ___, il fonctionne bien.", c:["cependant","donc","car","enfin"], ok:0, e:"On oppose deux idées : « cependant »."},
+    {t:"choix", p:"___, ouvrez le logiciel ; ensuite, créez un fichier.", c:["D'abord","Car","Donc","Cependant"], ok:0, e:"Début d'une suite d'étapes : « D'abord »."},
+    {t:"choix", q:"Que marque « en revanche » ?", c:["une opposition","une cause","un ajout","un but"], ok:0, e:"« En revanche » oppose deux idées."},
+    {t:"choix", q:"Que marque « afin de » ?", c:["un but","une cause","une opposition","une conséquence"], ok:0, e:"« Afin de » = pour : il indique le but."}
+  ]},
+
+/* ========================= EXPRESSION ÉCRITE ========================= */
+{ id:"b-courriel", parcours:"base", domaine:"Expression écrite", titre:"Écrire un courriel professionnel",
+  memo:{ regle:[
+    "<b>Objet</b> : court et précis (« Absence mardi 12 mars, matin »).",
+    "<b>Formule d'appel</b> : « Bonjour Madame Martin, » ou « Madame, Monsieur, ».",
+    "<b>Message</b> : ce qui se passe, quand, et ce que vous attendez.",
+    "<b>Formule de politesse</b> : « Cordialement, » puis votre <b>prénom et nom</b>.",
+    "On vouvoie, on n'écrit pas en langage SMS."],
+    exemples:["Objet : Demande de badge de remplacement<br>Bonjour,<br>J'ai perdu mon badge d'accès hier. Pourriez-vous m'en fournir un nouveau ?<br>Cordialement,<br>Karim Benali"],
+    astuce:"Avant d'envoyer, relisez en vous mettant à la place du destinataire : comprend-il tout sans vous poser de question ?" },
+  ex:[
+    {t:"choix", q:"Quel objet de courriel est le plus clair ?", c:["Absence mardi 12 mars (matin)","Coucou","Info","Message important !!!"], ok:0, e:"Un bon objet dit précisément de quoi il s'agit."},
+    {t:"choix", q:"Vous écrivez à un responsable que vous ne connaissez pas. Quelle formule d'appel ?", c:["Madame, Monsieur,","Salut,","Coucou !","Hello"], ok:0, e:"Formule neutre et polie : « Madame, Monsieur, »."},
+    {t:"choix", q:"Quelle phrase est adaptée à un courriel professionnel ?", c:["Je vous informe que je serai absent mardi matin.","Jserai pa la mardi.","Je vais pas venir mardi hein."], ok:0, e:"Phrase complète, orthographe correcte, pas d'oral ni de SMS."},
+    {t:"prod", q:"Écrivez un courriel court à l'accueil pour demander un badge de remplacement (objet, formule d'appel, message, formule de politesse, signature).",
+     modele:"Objet : Demande de badge de remplacement\n\nBonjour,\n\nJ'ai perdu mon badge d'accès hier après-midi. Pourriez-vous m'en fournir un nouveau ? Je peux passer à l'accueil demain matin.\n\nCordialement,\nPrénom Nom",
+     criteres:["Il y a un objet précis","Il y a une formule d'appel","Le message dit ce qui s'est passé et ce que je demande","Il y a une formule de politesse et ma signature","J'ai vouvoyé et relu l'orthographe"]}
+  ]},
+
+{ id:"b-decrire", parcours:"base", domaine:"Expression écrite", titre:"Décrire une situation ou une panne",
+  memo:{ regle:[
+    "Décrivez des <b>faits</b> que l'on peut vérifier : ce que vous voyez, entendez, lisez à l'écran.",
+    "Racontez dans l'<b>ordre</b> : d'abord, puis, ensuite, enfin.",
+    "Dites <b>où</b> et <b>quand</b>, ce que vous avez <b>déjà essayé</b>, et ce que vous <b>demandez</b>.",
+    "Évitez les mots vagues : truc, machin, ça marche pas."],
+    exemples:["« Depuis ce matin 9 h, l'écran du poste B12-04 reste noir. Le voyant d'alimentation est orange. J'ai vérifié le câble, sans résultat. Pouvez-vous intervenir ? »"],
+    astuce:"Le lecteur doit pouvoir comprendre la situation sans vous poser une seule question." },
+  ex:[
+    {t:"choix", q:"Quelle description est la plus utile au technicien ?",
+     c:["Depuis ce matin 9 h, l'écran du poste B12-04 reste noir ; le voyant est orange. J'ai vérifié le câble.","Mon ordi marche pas.","Il y a un truc bizarre avec l'écran."], ok:0,
+     e:"Elle donne le moment, le lieu, ce qu'on observe et ce qui a été essayé."},
+    {t:"choix", q:"Quel mot précis remplace « un truc » ?", p:"Il y a ___ qui clignote sur la tour.", c:["un voyant","un machin","une chose","un bidule"], ok:0, e:"« Un voyant » est le mot exact."},
+    {t:"choix", q:"Quel mot ouvre le récit d'une suite d'actions ?", c:["D'abord","Donc","Car","Cependant"], ok:0, e:"« D'abord » introduit la première étape."},
+    {t:"prod", q:"L'imprimante de votre salle n'imprime plus. Rédigez un message de 4 à 6 lignes au technicien : ce que vous constatez, ce que vous avez essayé, ce que vous demandez.",
+     modele:"Bonjour,\n\nDepuis 10 h, l'imprimante de la salle B12 n'imprime plus. Un voyant rouge clignote et l'écran indique « bourrage papier ». J'ai ouvert le capot sans trouver de feuille coincée, puis j'ai redémarré l'imprimante. Le message est toujours affiché. Pourriez-vous intervenir ?\n\nCordialement,\nPrénom Nom",
+     criteres:["J'ai indiqué quand et où","J'ai décrit ce que je vois (voyant, message…)","J'ai dit ce que j'ai déjà essayé","J'ai formulé une demande claire","Je n'ai utilisé aucun mot vague (truc, machin, ça marche pas)"]}
+  ]}
+]);
+
+/* ===================== CONTENU (parcours niveaux 5-6) ===================== */
+/* =====================================================================
+   PARCOURS « ME PERFECTIONNER » — niveaux 5-6
+   Même format que contenu_base.js (voir l'en-tête de ce fichier).
+   ===================================================================== */
+window.MODULES = (window.MODULES || []).concat([
+
+/* ============================ ORTHOGRAPHE ============================ */
+{ id:"p-avoir", parcours:"perf", domaine:"Orthographe", titre:"Le participe passé avec avoir",
+  memo:{ regle:[
+    "Avec <b>avoir</b>, le participe passé ne s'accorde <b>jamais</b> avec le sujet.",
+    "Il s'accorde avec le <b>complément d'objet direct (COD)</b> seulement si celui-ci est placé <b>avant</b> le verbe (souvent : que, la, les, l').",
+    "COD placé après le verbe → pas d'accord."],
+    exemples:["Il a install<b>é</b> les mises à jour. (COD après : pas d'accord)",
+              "Les mises à jour qu'il a install<b>ées</b>… (« que » = les mises à jour, placé avant)",
+              "Ces mises à jour, il les a install<b>ées</b>."],
+    astuce:"Posez la question « a installé quoi ? ». Si la réponse est déjà écrite avant le verbe, accordez avec elle." },
+  ex:[
+    {t:"choix", p:"Les fichiers que j'ai ___ étaient en double.", c:["supprimés","supprimé","supprimées"], ok:0,
+     e:"« J'ai supprimé quoi ? » → « que », mis pour « les fichiers », placé avant : masculin pluriel."},
+    {t:"choix", p:"Elle a ___ les factures ce matin.", c:["envoyé","envoyées","envoyés"], ok:0,
+     e:"Le COD « les factures » est placé après le verbe : pas d'accord."},
+    {t:"choix", p:"Ces clés USB, je les ai ___ dans le tiroir.", c:["rangées","rangé","rangés"], ok:0,
+     e:"« Les » (= ces clés) est placé avant : féminin pluriel."},
+    {t:"choix", p:"La procédure qu'on vous a ___ est à jour.", c:["transmise","transmis","transmises"], ok:0,
+     e:"« Que » = la procédure, placé avant : féminin singulier."},
+    {t:"choix", p:"Quelles erreurs avez-vous ___ ?", c:["commises","commis","commise"], ok:0,
+     e:"Le COD « quelles erreurs » est placé avant : féminin pluriel."},
+    {t:"saisie", q:"Écrivez le participe passé du verbe « passer », correctement accordé.",
+     p:"Les heures qu'il a ___ sur ce projet ont porté leurs fruits.", r:["passées"],
+     e:"« Il a passé quoi ? » → « que » = les heures, placé avant : féminin pluriel."}
+  ]},
+
+{ id:"p-pronom", parcours:"perf", domaine:"Orthographe", titre:"Le participe passé des verbes pronominaux",
+  memo:{ regle:[
+    "En général, le participe s'accorde avec le sujet : elle s'est connect<b>ée</b>, ils se sont dépêch<b>és</b>.",
+    "Pas d'accord si un COD est placé <b>après</b> le verbe : ils se sont envoy<b>é</b> des messages.",
+    "Pas d'accord quand « se » signifie « à soi / l'un à l'autre » : se parler, se téléphoner, se succéder, se plaire, se nuire, se mentir → elles se sont parl<b>é</b>.",
+    "« Se rendre compte » : participe invariable → ils se sont rend<b>u</b> compte."],
+    exemples:["Elles se sont connectées. / Elles se sont envoyé les fichiers. / Elles se sont téléphoné."],
+    astuce:"Remplacez « être » par « avoir » : « ils ont envoyé des messages à eux-mêmes » → le COD vient après, pas d'accord." },
+  ex:[
+    {t:"choix", p:"Elle s'est ___ au réseau sans difficulté.", c:["connectée","connecté","connectés"], ok:0, e:"Cas général : accord avec le sujet « elle »."},
+    {t:"choix", p:"Ils se sont ___ des courriels toute la matinée.", c:["envoyé","envoyés","envoyées"], ok:0, e:"COD « des courriels » placé après : pas d'accord."},
+    {t:"choix", p:"Les deux responsables se sont ___ au téléphone.", c:["parlé","parlés","parlées"], ok:0, e:"On parle À quelqu'un : « se » n'est pas COD, pas d'accord."},
+    {t:"choix", p:"Nous nous sommes ___ compte de l'erreur trop tard.", c:["rendu","rendus","rendues"], ok:0, e:"« Se rendre compte » : participe invariable."},
+    {t:"choix", p:"Les techniciens se sont ___ pour finir avant midi.", c:["dépêchés","dépêché","dépêchées"], ok:0, e:"Cas général : accord avec le sujet."},
+    {t:"saisie", q:"Écrivez le participe passé de « succéder », correctement accordé.",
+     p:"Les deux équipes se sont ___ toute la nuit.", r:["succédé"],
+     e:"On succède À quelqu'un : « se » n'est pas COD, pas d'accord."}
+  ]},
+
+{ id:"p-quel", parcours:"perf", domaine:"Orthographe", titre:"Quel que, quelque, tout, couleurs",
+  memo:{ regle:[
+    "<b>Quel que</b> + être : s'accorde avec le sujet → quel<b>les</b> que soient les difficultés.",
+    "<b>Quelques</b> + nom = plusieurs → quelques minutes. <b>Quelque</b> devant un nombre = environ, invariable → quelque 200 postes.",
+    "<b>Tout</b> devant un adjectif = entièrement, invariable… sauf devant un adjectif féminin commençant par une consonne : elles sont <b>toutes</b> neuves.",
+    "Couleurs : adjectif simple → accord (des écrans noir<b>s</b>). Nom utilisé comme couleur (orange, marron) → invariable. Couleur composée → invariable (des écrans <b>bleu clair</b>)."],
+    exemples:["Quels que soient les délais. Il reste quelques minutes. Des câbles orange. Des housses gris foncé."],
+    astuce:"Pour « quel que », repérez le nom après « soient » : c'est lui qui donne l'accord." },
+  ex:[
+    {t:"choix", p:"___ soient les délais, nous livrerons le projet.", c:["Quels que","Quelques","Quel que","Quelle que"], ok:0, e:"Accord avec « les délais » : masculin pluriel."},
+    {t:"choix", p:"Il reste ___ minutes avant la fin.", c:["quelques","quelque","quels que"], ok:0, e:"= plusieurs minutes : quelques."},
+    {t:"choix", p:"L'entreprise compte ___ 200 postes.", c:["quelque","quelques","quels que"], ok:0, e:"Devant un nombre, = environ : invariable."},
+    {t:"choix", p:"Nous avons commandé des câbles ___.", c:["orange","oranges"], ok:0, e:"« Orange » est un nom (le fruit) employé comme couleur : invariable."},
+    {t:"choix", p:"Les housses sont ___.", c:["gris foncé","grises foncées","gris foncés"], ok:0, e:"Couleur composée : invariable."},
+    {t:"choix", p:"Les salles sont ___ neuves.", c:["toutes","tout"], ok:0, e:"Devant un adjectif féminin commençant par une consonne, « tout » s'accorde."}
+  ]},
+
+/* ======================= GRAMMAIRE & CONJUGAISON ======================= */
+{ id:"p-temps", parcours:"perf", domaine:"Grammaire & conjugaison", titre:"Concordance des temps et hypothèse",
+  memo:{ regle:[
+    "<b>Si</b> + présent → futur : s'il pleut, nous resterons.",
+    "<b>Si</b> + imparfait → conditionnel présent : si tu redémarrais, le problème disparaîtrait.",
+    "<b>Si</b> + plus-que-parfait → conditionnel passé : si j'avais su, je serais venu.",
+    "Jamais de conditionnel juste après <b>si</b> (« si j'aurais » est fautif).",
+    "Discours rapporté au passé : présent → imparfait, futur → conditionnel, passé composé → plus-que-parfait."],
+    exemples:["Il dit : « Je viendrai. » → Il a dit qu'il <b>viendrait</b>.", "Elle dit : « J'ai envoyé le rapport. » → Elle a dit qu'elle <b>avait envoyé</b> le rapport."],
+    astuce:"« Les si n'aiment pas les -rais » : après si, jamais de terminaison du conditionnel." },
+  ex:[
+    {t:"choix", p:"Si j'avais su, je ___ plus tôt.", c:["serais venu","viendrais","serai venu"], ok:0, e:"Si + plus-que-parfait → conditionnel passé."},
+    {t:"choix", p:"Si tu redémarrais le poste, le problème ___.", c:["disparaîtrait","disparaîtra","disparaissait"], ok:0, e:"Si + imparfait → conditionnel présent."},
+    {t:"choix", p:"Si le serveur ___ en panne, nous perdrions les données.", c:["tombait","tomberait","tombe"], ok:0, e:"Jamais de conditionnel après si : imparfait."},
+    {t:"choix", p:"Il m'a dit hier qu'il ___ le lendemain.", c:["viendrait","viendra","vient"], ok:0, e:"Futur rapporté au passé → conditionnel."},
+    {t:"choix", p:"Elle m'a expliqué qu'elle ___ déjà le rapport.", c:["avait envoyé","a envoyé","enverra"], ok:0, e:"Passé composé rapporté au passé → plus-que-parfait."},
+    {t:"saisie", q:"Conjuguez le verbe « pleuvoir ».", p:"S'il ___ demain, la réunion aura lieu en visioconférence.", r:["pleut"], e:"Si + présent → futur dans l'autre partie."}
+  ]},
+
+{ id:"p-mode", parcours:"perf", domaine:"Grammaire & conjugaison", titre:"Subjonctif ou indicatif ?",
+  memo:{ regle:[
+    "<b>Subjonctif</b> après : bien que, avant que, pour que, afin que, à moins que, sans que, il faut que, vouloir que, douter que.",
+    "<b>Indicatif</b> après : après que, pendant que, parce que, dès que, depuis que, penser que, espérer que.",
+    "Piège fréquent : « après que » demande l'<b>indicatif</b>."],
+    exemples:["Bien que le serveur <b>soit</b> récent… Après qu'il <b>est</b> parti… J'espère qu'il <b>viendra</b>."],
+    astuce:"Le subjonctif exprime souvent le doute, le souhait ou une action pas encore réalisée ; l'indicatif, un fait." },
+  ex:[
+    {t:"choix", p:"Bien que le serveur ___ récent, il tombe souvent en panne.", c:["soit","est","sera"], ok:0, e:"« Bien que » + subjonctif."},
+    {t:"choix", p:"Après qu'il ___ parti, nous avons fermé la salle.", c:["est","soit","sera"], ok:0, e:"« Après que » + indicatif (le fait est réalisé)."},
+    {t:"choix", p:"Je doute qu'il ___ à l'heure.", c:["vienne","vient","viendra"], ok:0, e:"« Douter que » + subjonctif."},
+    {t:"choix", p:"J'espère qu'il ___ à l'heure.", c:["viendra","vienne","viendrait"], ok:0, e:"« Espérer que » + indicatif."},
+    {t:"choix", p:"Sauvegarde ton travail avant que le poste ne ___.", c:["redémarre","redémarrera","redémarrait"], ok:0, e:"« Avant que » + subjonctif (redémarre = forme du subjonctif ici)."},
+    {t:"saisie", q:"Conjuguez le verbe « être ».", p:"Je pense que c'___ la bonne solution.", r:["est"], e:"« Penser que » à la forme affirmative + indicatif."}
+  ]},
+
+{ id:"p-relatifs", parcours:"perf", domaine:"Grammaire & conjugaison", titre:"Que, dont, où, auquel",
+  memo:{ regle:[
+    "<b>qui</b> : sujet. <b>que</b> : complément direct.",
+    "<b>dont</b> : remplace un complément introduit par <b>de</b> (avoir besoin de, parler de).",
+    "<b>où</b> : lieu ou moment. <b>auquel / à laquelle</b> : complément introduit par <b>à</b> (penser à).",
+    "Ne pas doubler : « C'est <b>à</b> ce projet <b>que</b> je pense » (et non « auquel »), « C'est <b>de</b> ce logiciel <b>que</b> je parle » (et non « dont »)."],
+    exemples:["L'outil dont j'ai besoin. Le projet auquel je pense. La salle où nous travaillons."],
+    astuce:"Retrouvez la construction du verbe : avoir besoin DE → dont ; penser À → auquel." },
+  ex:[
+    {t:"choix", p:"Voici l'outil ___ j'ai besoin.", c:["dont","que","auquel"], ok:0, e:"Avoir besoin DE quelque chose → dont."},
+    {t:"choix", p:"C'est le projet ___ je pense depuis des mois.", c:["auquel","dont","que"], ok:0, e:"Penser À quelque chose → auquel."},
+    {t:"choix", p:"C'est à ce projet ___ je pense.", c:["que","auquel","dont"], ok:0, e:"« À » est déjà présent : on ne le répète pas, on écrit « que »."},
+    {t:"choix", p:"La salle ___ nous travaillons est climatisée.", c:["où","dont","que"], ok:0, e:"Il s'agit d'un lieu → où."},
+    {t:"choix", p:"Le collègue ___ je t'ai parlé arrive demain.", c:["dont","que","auquel"], ok:0, e:"Parler DE quelqu'un → dont."},
+    {t:"choix", q:"Quelle phrase est correcte ?", c:["C'est de ce logiciel que je parle.","C'est de ce logiciel dont je parle.","C'est ce logiciel que je parle."], ok:0,
+     e:"« De » est déjà exprimé : « dont » ferait double emploi."}
+  ]},
+
+/* ============================ VOCABULAIRE ============================ */
+{ id:"p-paronymes", parcours:"perf", domaine:"Vocabulaire", titre:"Les paronymes",
+  memo:{ regle:[
+    "Des <b>paronymes</b> se ressemblent mais n'ont pas le même sens. Les confondre change le message."],
+    exemples:["<b>imminent</b> (qui va arriver) / <b>éminent</b> (remarquable)",
+              "<b>effraction</b> (entrer en forçant) / <b>infraction</b> (non-respect d'une règle)",
+              "<b>conjoncture</b> (situation) / <b>conjecture</b> (hypothèse)",
+              "<b>prolongation</b> (dans le temps) / <b>prolongement</b> (dans l'espace)",
+              "<b>perpétrer</b> (commettre) / <b>perpétuer</b> (faire durer)",
+              "<b>acception</b> (sens d'un mot) / <b>acceptation</b> (fait d'accepter)"],
+    astuce:"En cas de doute, cherchez le mot dans un dictionnaire : quelques secondes évitent un contresens." },
+  ex:[
+    {t:"choix", p:"Une panne générale du serveur est ___ : il faut agir vite.", c:["imminente","éminente"], ok:0, e:"Qui va se produire très bientôt : imminente."},
+    {t:"choix", p:"Le voleur est entré par ___ dans la salle serveur.", c:["effraction","infraction"], ok:0, e:"Entrer en forçant : effraction."},
+    {t:"choix", p:"Utiliser un logiciel sans licence est une ___.", c:["infraction","effraction"], ok:0, e:"Non-respect d'une règle : infraction."},
+    {t:"choix", p:"La ___ économique pousse l'entreprise à réduire ses achats.", c:["conjoncture","conjecture"], ok:0, e:"La situation économique : conjoncture."},
+    {t:"choix", p:"Nous avons obtenu une ___ de délai d'une semaine.", c:["prolongation","prolongement"], ok:0, e:"Allongement dans le temps : prolongation."},
+    {t:"choix", p:"Un ___ spécialiste de la cybersécurité interviendra.", c:["éminent","imminent"], ok:0, e:"Remarquable : éminent."}
+  ]},
+
+{ id:"p-soutenu", parcours:"perf", domaine:"Vocabulaire", titre:"Un vocabulaire soutenu et précis",
+  memo:{ regle:[
+    "Un vocabulaire précis rend un écrit professionnel plus clair et plus crédible."],
+    exemples:["<b>pérenne</b> : durable", "<b>corroborer</b> : confirmer", "<b>fallacieux</b> : trompeur",
+              "<b>exhaustif</b> : complet", "<b>pallier</b> un manque (sans « à »)", "<b>mettre en évidence</b> : montrer clairement"],
+    astuce:"« Pallier » se construit sans préposition : on pallie <b>un</b> problème, pas <b>à</b> un problème." },
+  ex:[
+    {t:"choix", q:"Que signifie « pérenne » dans « une solution pérenne » ?", c:["durable","provisoire","coûteuse","rapide"], ok:0, e:"Pérenne = qui dure longtemps."},
+    {t:"choix", q:"Que signifie « corroborer » ?", p:"Les journaux d'événements corroborent l'hypothèse d'une attaque.", c:["confirmer","contredire","corriger","collaborer"], ok:0, e:"Corroborer = confirmer, renforcer."},
+    {t:"choix", q:"Que signifie « un argument fallacieux » ?", c:["un argument trompeur","un argument convaincant","un argument récent"], ok:0, e:"Fallacieux = trompeur."},
+    {t:"choix", p:"Ce nouvel outil permet de pallier ___ manque de personnel.", c:["un","à un"], ok:0, e:"« Pallier » se construit sans « à »."},
+    {t:"choix", q:"Quel verbe est le plus précis ?", p:"Ce graphique ___ une hausse des pannes.", c:["met en évidence","dit","fait","a"], ok:0, e:"« Mettre en évidence » exprime exactement ce que fait un graphique."},
+    {t:"prod", q:"Réécrivez ce message dans un registre professionnel soutenu, adressé à votre directeur : « Salut, le serveur a encore planté, faut que vous veniez vite sinon on va perdre toutes les données. »",
+     modele:"Monsieur le Directeur,\n\nJe me permets de vous signaler une nouvelle panne du serveur. Afin d'éviter toute perte de données, votre intervention rapide serait souhaitable.\n\nJe vous prie d'agréer, Monsieur le Directeur, l'expression de mes salutations respectueuses.",
+     criteres:["Formule d'appel et formule de politesse adaptées","Plus aucun mot familier (salut, planté, faut, on)","La demande est formulée avec courtoisie","L'urgence reste compréhensible"]}
+  ]},
+
+/* ======================== COMPRÉHENSION ÉCRITE ======================== */
+{ id:"p-implicite", parcours:"perf", domaine:"Compréhension écrite", titre:"L'implicite et la position de l'auteur",
+  memo:{ regle:[
+    "L'<b>implicite</b>, c'est ce que le texte laisse comprendre sans l'écrire. On le déduit à partir d'indices.",
+    "La <b>position de l'auteur</b> se repère aux mots qui jugent (efficace, condamné, incompris…) et aux connecteurs (certes, encore faut-il, pourtant).",
+    "« <b>Encore faut-il</b> que… » introduit une condition, une réserve."],
+    exemples:["« Beaucoup notent leur mot de passe sur un papier » laisse entendre que les consignes trop complexes sont contre-productives."],
+    astuce:"Demandez-vous : « Qu'est-ce que l'auteur veut que je pense en lisant cela ? »" },
+  texte:"<b>Le mot de passe unique a-t-il encore un avenir ?</b><br><br>Depuis des années, on répète aux utilisateurs de choisir des mots de passe longs et complexes. Le résultat est connu : faute de pouvoir tous les retenir, beaucoup les notent sur un papier collé à l'écran. La double authentification, qui ajoute un code envoyé sur le téléphone, réduit nettement les intrusions. Encore faut-il que les entreprises prennent le temps d'en expliquer l'intérêt, plutôt que de l'imposer sans un mot : une sécurité incomprise est une sécurité contournée.",
+  ex:[
+    {t:"choix", q:"Quelle est l'idée principale du texte ?", c:["La double authentification est plus efficace, à condition d'être expliquée","Les mots de passe doivent être plus longs","Il faut supprimer les téléphones au travail","Les papiers collés à l'écran sont interdits"], ok:0,
+     e:"Le texte oppose le mot de passe seul à la double authentification, et pose une condition."},
+    {t:"choix", q:"Que laisse entendre l'auteur, sans le dire directement ?", c:["Les consignes de complexité poussent à des pratiques risquées","Les utilisateurs sont incompétents","La double authentification est inutile","Les entreprises expliquent déjà très bien la sécurité"], ok:0,
+     e:"Noter son mot de passe sur un papier est une conséquence négative des consignes : c'est l'implicite."},
+    {t:"choix", q:"Quelle est la position de l'auteur ?", c:["Favorable à la double authentification, sous réserve de l'expliquer","Opposé à toute mesure de sécurité","Neutre, il ne donne pas d'avis","Favorable au mot de passe unique"], ok:0,
+     e:"Il reconnaît l'efficacité (« réduit nettement ») et pose une réserve (« encore faut-il »)."},
+    {t:"choix", q:"Que signifie « Encore faut-il que » dans le texte ?", c:["À condition que","Parce que","Une nouvelle fois","Par conséquent"], ok:0, e:"L'expression introduit une condition, une réserve."},
+    {t:"choix", q:"Que veut dire « une sécurité incomprise est une sécurité contournée » ?", c:["Si les utilisateurs ne comprennent pas une règle, ils trouvent un moyen de l'éviter","La sécurité est toujours contournée","Il ne faut pas expliquer la sécurité","Les pirates comprennent mieux la sécurité que les salariés"], ok:0,
+     e:"C'est la conclusion du raisonnement : l'explication est une condition de l'efficacité."}
+  ]},
+
+{ id:"p-resume", parcours:"perf", domaine:"Compréhension écrite", titre:"Résumer un texte",
+  memo:{ regle:[
+    "<b>1.</b> Repérez l'idée principale de chaque paragraphe.",
+    "<b>2.</b> Supprimez les exemples et les détails.",
+    "<b>3.</b> Reformulez avec vos propres mots.",
+    "<b>4.</b> Gardez l'ordre des idées et le point de vue de l'auteur, sans ajouter votre avis.",
+    "<b>5.</b> Respectez le nombre de mots demandé."],
+    exemples:["Détail : « un papier collé à l'écran ». Idée : « les utilisateurs contournent des consignes trop lourdes »."],
+    astuce:"Un bon résumé se comprend seul, sans avoir lu le texte d'origine." },
+  texte:"<b>Le mot de passe unique a-t-il encore un avenir ?</b><br><br>Depuis des années, on répète aux utilisateurs de choisir des mots de passe longs et complexes. Le résultat est connu : faute de pouvoir tous les retenir, beaucoup les notent sur un papier collé à l'écran. La double authentification, qui ajoute un code envoyé sur le téléphone, réduit nettement les intrusions. Encore faut-il que les entreprises prennent le temps d'en expliquer l'intérêt, plutôt que de l'imposer sans un mot : une sécurité incomprise est une sécurité contournée.",
+  ex:[
+    {t:"choix", q:"Lequel de ces éléments est un détail à supprimer dans un résumé ?", c:["un papier collé à l'écran","la double authentification réduit les intrusions","il faut expliquer les mesures de sécurité"], ok:0,
+     e:"C'est un exemple concret : il illustre l'idée mais n'est pas essentiel."},
+    {t:"choix", q:"Qu'est-ce qu'il ne faut PAS faire dans un résumé ?", c:["Ajouter son avis personnel","Reformuler avec ses mots","Garder l'ordre des idées"], ok:0, e:"Le résumé restitue la pensée de l'auteur, pas la vôtre."},
+    {t:"choix", q:"Quel est le meilleur résumé du texte ?",
+     c:["Les mots de passe complexes poussent à de mauvaises pratiques ; la double authentification est plus sûre, si l'on explique son intérêt.",
+        "Les gens collent leurs mots de passe sur l'écran, c'est grave.",
+        "Je pense que la double authentification est une très bonne idée."], ok:0,
+     e:"Il reprend toutes les idées, sans détail ni avis personnel."},
+    {t:"prod", q:"Résumez le texte en 30 mots maximum, avec vos propres mots.",
+     modele:"Imposer des mots de passe complexes conduit les utilisateurs à les noter. La double authentification protège mieux, mais seulement si l'entreprise explique son intérêt. (24 mots)",
+     criteres:["Les trois idées sont présentes (effet pervers, meilleure solution, condition)","30 mots maximum","Je n'ai pas recopié les phrases du texte","Je n'ai pas donné mon avis"]}
+  ]},
+
+/* ========================= EXPRESSION ÉCRITE ========================= */
+{ id:"p-procedure", parcours:"perf", domaine:"Expression écrite", titre:"Rédiger une procédure technique",
+  memo:{ regle:[
+    "Un <b>titre</b> qui dit ce que l'on va faire.",
+    "Les <b>prérequis</b> : ce qu'il faut avoir avant de commencer.",
+    "Des <b>étapes numérotées</b>, une seule action par étape, dans l'ordre.",
+    "Des verbes <b>tous à l'infinitif</b> (Cliquer…) <b>ou tous à l'impératif</b> (Cliquez…), sans mélanger.",
+    "Le <b>résultat attendu</b> et les points de vigilance."],
+    exemples:["1. Brancher la clé USB. 2. Ouvrir l'Explorateur de fichiers. 3. Sélectionner les documents…"],
+    astuce:"Faites tester votre procédure par quelqu'un qui ne connaît pas la tâche : là où il hésite, précisez." },
+  ex:[
+    {t:"choix", q:"Quelle étape est bien rédigée ?", c:["Cliquer sur « Enregistrer sous ».","Alors là tu vas cliquer sur enregistrer et ça va ouvrir un truc.","Enregistrement."], ok:0,
+     e:"Une action précise, un verbe à l'infinitif, le nom exact du bouton."},
+    {t:"choix", q:"Quelle suite d'étapes est cohérente ?", c:["Ouvrir… Sélectionner… Copier…","Ouvrez… Sélectionner… Tu copies…","Ouverture… Sélectionnez… Copier…"], ok:0,
+     e:"Tous les verbes sont au même mode (infinitif)."},
+    {t:"choix", q:"Où indique-t-on « Disposer d'une clé USB de 8 Go minimum » ?", c:["Dans les prérequis","À la dernière étape","Dans le titre"], ok:0,
+     e:"C'est une condition à remplir avant de commencer : un prérequis."},
+    {t:"prod", q:"Rédigez une procédure de 5 à 8 étapes numérotées pour expliquer à un collègue débutant comment enregistrer un document Word au format PDF. Ajoutez un titre et le résultat attendu.",
+     modele:"Enregistrer un document Word au format PDF\n\nPrérequis : avoir un document Word ouvert.\n\n1. Cliquer sur l'onglet « Fichier ».\n2. Choisir « Enregistrer sous ».\n3. Sélectionner le dossier de destination.\n4. Saisir le nom du fichier.\n5. Dans « Type », choisir « PDF (*.pdf) ».\n6. Cliquer sur « Enregistrer ».\n\nRésultat attendu : un fichier PDF portant le même nom apparaît dans le dossier choisi.",
+     criteres:["Il y a un titre et un résultat attendu","Les étapes sont numérotées et dans l'ordre","Une seule action par étape","Tous les verbes sont au même mode","Un débutant peut suivre la procédure sans aide"]}
+  ]},
+
+{ id:"p-argumenter", parcours:"perf", domaine:"Expression écrite", titre:"Argumenter et nuancer",
+  memo:{ regle:[
+    "<b>Introduction</b> : présentez le sujet et la question posée.",
+    "<b>Arguments</b> : une idée + une explication + un exemple.",
+    "<b>Concession</b> : reconnaissez le point de vue opposé (« Certes…, mais… »).",
+    "<b>Conclusion</b> : un avis nuancé et personnel.",
+    "Connecteurs : tout d'abord, de plus, en outre, en effet, certes, toutefois, néanmoins, par conséquent, en définitive.",
+    "Pour nuancer : il semble que, dans la plupart des cas, sans doute, à condition que."],
+    exemples:["« Certes, le télétravail limite les interventions matérielles ; néanmoins, la prise en main à distance permet de résoudre la plupart des incidents. »"],
+    astuce:"Un avis nuancé est plus convaincant qu'un avis tranché : il montre que vous avez examiné les deux côtés." },
+  ex:[
+    {t:"choix", q:"Quel connecteur introduit une concession ?", c:["Certes","Donc","En effet","De plus"], ok:0, e:"« Certes » reconnaît un point avant de le nuancer."},
+    {t:"choix", q:"Que signifie « néanmoins » ?", c:["cependant","ensuite","parce que","par exemple"], ok:0, e:"« Néanmoins » marque une opposition, comme « cependant »."},
+    {t:"choix", q:"Quelle phrase est nuancée ?", c:["Dans la plupart des cas, le télétravail améliore la concentration.","Le télétravail, c'est toujours mieux.","Le télétravail ne sert à rien."], ok:0,
+     e:"« Dans la plupart des cas » évite la généralisation."},
+    {t:"choix", q:"Que contient un argument complet ?", c:["Une idée, une explication et un exemple","Une opinion seule","Une question","Un titre"], ok:0,
+     e:"L'explication et l'exemple rendent l'idée convaincante."},
+    {t:"prod", q:"En 10 à 15 lignes, répondez à la question : « Faut-il privilégier le matériel informatique reconditionné en entreprise ? » Donnez au moins un argument pour, un argument contre, puis un avis nuancé.",
+     modele:"De plus en plus d'entreprises s'interrogent sur l'achat de matériel reconditionné. Faut-il le privilégier ?\n\nTout d'abord, ce choix réduit l'impact environnemental, puisque la fabrication d'un ordinateur est la phase la plus polluante. En outre, il permet des économies importantes : un portable reconditionné coûte souvent deux fois moins cher qu'un neuf.\n\nCertes, ces appareils ne conviennent pas à tous les usages : un poste de montage vidéo exige une puissance récente. De plus, leur garantie est parfois plus courte.\n\nEn définitive, le reconditionné semble pertinent pour les postes de bureautique, à condition de choisir un fournisseur sérieux et de réserver le matériel neuf aux usages exigeants.",
+     criteres:["J'ai présenté la question en introduction","J'ai donné au moins un argument pour, expliqué et illustré","J'ai donné au moins un argument contre (concession)","Ma conclusion est nuancée","J'ai utilisé des connecteurs variés"]}
+  ]}
+]);
+
+</script>
+<script>
+/* =========================================================================
+   MOTEUR DE L'APPLICATION — il n'est pas nécessaire de le modifier pour
+   ajouter des modules : complétez simplement les blocs de CONTENU ci-dessus.
+   ========================================================================= */
+(function(){
+"use strict";
+var MODULES = window.MODULES || [];
+var DOMAINES = ["Orthographe","Grammaire & conjugaison","Vocabulaire","Compréhension écrite","Expression écrite"];
+var PARCOURS = {
+  base:{titre:"Consolider mes bases", sous:"Remédiation, niveaux 3 et 4"},
+  perf:{titre:"Me perfectionner", sous:"Entraînement, niveaux 5 et 6"}
+};
+var CLE = "atelierFR.v1";
+var LOGO_CRM = "data:image/png;base64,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";
+var app = document.getElementById("app");
+
+/* ---------- Stockage (sur ce poste uniquement) ---------- */
+var memoire = {profils:{}, courant:"", taille:1, parcours:"base"};
+function charger(){ try{ var s = localStorage.getItem(CLE); if(s) memoire = Object.assign(memoire, JSON.parse(s)); }catch(e){} }
+function sauver(){ try{ localStorage.setItem(CLE, JSON.stringify(memoire)); }catch(e){} }
+function profil(){
+  var p = memoire.profils[memoire.courant];
+  if(!p){ p = memoire.profils[memoire.courant] = {mods:{}, erreurs:{}, prods:{}}; }
+  return p;
+}
+charger();
+
+/* ---------- Outils ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function norm(s){
+  return String(s).normalize("NFC").replace(/[’‘`´]/g,"'").replace(/\u00a0/g," ")
+    .replace(/\s+/g," ").trim().replace(/\s*([?!:;,])/g,"$1").replace(/[.?!]+$/,"").trim().toLowerCase();
+}
+function melanger(n){ var t=[]; for(var i=0;i<n;i++) t.push(i); for(i=n-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=t[i]; t[i]=t[j]; t[j]=x; } return t; }
+function mod(id){ for(var i=0;i<MODULES.length;i++) if(MODULES[i].id===id) return MODULES[i]; return null; }
+function notes(m){ return m.ex.filter(function(e){ return e.t!=="prod"; }).length; }
+function statut(m){
+  var r = profil().mods[m.id];
+  if(!r) return {cls:"", txt:"À faire", pct:0};
+  if(r.best>=80) return {cls:"ok", txt:"Maîtrisé · "+r.best+" %", pct:r.best};
+  return {cls:"revoir", txt:"À revoir · "+r.best+" %", pct:r.best};
+}
+function phraseAvec(p, rempl){
+  var parts = String(rempl).split(/\s*…\s*/), n = (p.match(/___/g)||[]).length, k = 0;
+  return p.replace(/___/g, function(){
+    var v = (n>1 && parts.length===n) ? parts[k++] : rempl;
+    return '<mark class="surligne">'+esc(v)+'</mark>';
+  });
+}
+function trous(p){ return p.replace(/___/g,'<span class="trou" aria-label="mot manquant">&nbsp;</span>'); }
+function memoHTML(m){
+  var etapes = m.memo.regle.every(function(r){ return /^<b>\d+\.<\/b>/.test(r); });
+  var h = '<h3>Le mémo</h3><ul'+(etapes?' class="etapes"':'')+'>'+m.memo.regle.map(function(r){ return "<li>"+r+"</li>"; }).join("")+"</ul>";
+  if(m.memo.exemples && m.memo.exemples.length)
+    h += '<div class="ex">'+m.memo.exemples.map(function(x){ return "<div>"+x+"</div>"; }).join("")+"</div>";
+  if(m.memo.astuce) h += '<p class="astuce"><b>Astuce :</b> '+m.memo.astuce+"</p>";
+  return h;
+}
+function aller(h){ location.hash = h; }
+function focusApp(){ app.focus({preventScroll:true}); window.scrollTo(0,0); }
+
+/* ---------- Taille du texte & profil ---------- */
+function appliquerTaille(){ document.documentElement.style.setProperty("--echelle", memoire.taille); }
+document.getElementById("plus").onclick = function(){ memoire.taille = Math.min(1.5, +(memoire.taille+0.1).toFixed(1)); appliquerTaille(); sauver(); };
+document.getElementById("moins").onclick = function(){ memoire.taille = Math.max(0.9, +(memoire.taille-0.1).toFixed(1)); appliquerTaille(); sauver(); };
+document.getElementById("profil").onclick = function(){ aller("#/profil"); };
+function majBoutonProfil(){ document.getElementById("profil").textContent = memoire.courant ? "Stagiaire : "+memoire.courant : "Choisir mon prénom"; }
+appliquerTaille();
+
+/* ======================= VUES ======================= */
+function vueProfil(){
+  var noms = Object.keys(memoire.profils).sort();
+  app.innerHTML =
+    '<h1>Qui êtes-vous ?</h1>'+
+    '<p class="chapo">Indiquez votre prénom pour enregistrer votre progression. Plusieurs stagiaires peuvent utiliser le même ordinateur : chacun retrouve ses propres résultats.</p>'+
+    (noms.length ? '<p>Continuer avec :</p><div class="profils">'+noms.map(function(n){ return '<button class="btn clair" data-nom="'+esc(n)+'">'+esc(n)+'</button>'; }).join("")+'</div>' : "")+
+    '<div class="carte-profil"><label for="nom"><b>Nouveau prénom</b></label>'+
+    '<input id="nom" autocomplete="off" maxlength="40" placeholder="Par exemple : Karim">'+
+    '<button class="btn" id="go">Commencer</button>'+
+    '<p class="note">La progression est enregistrée sur cet ordinateur uniquement, dans ce navigateur.</p></div>';
+  app.querySelectorAll("[data-nom]").forEach(function(b){ b.onclick = function(){ memoire.courant = b.dataset.nom; sauver(); majBoutonProfil(); aller("#/"); }; });
+  var inp = document.getElementById("nom");
+  function valider(){ var v = inp.value.trim(); if(!v){ inp.focus(); return; } memoire.courant = v; profil(); sauver(); majBoutonProfil(); aller("#/"); }
+  document.getElementById("go").onclick = valider;
+  inp.onkeydown = function(e){ if(e.key==="Enter") valider(); };
+  inp.focus();
+}
+
+function vueAccueil(){
+  var p = profil(), par = memoire.parcours;
+  var nbErr = Object.keys(p.erreurs).length;
+  var h = '<h1>Bonjour '+esc(memoire.courant)+'.</h1>'+
+    '<p class="chapo">Choisissez un parcours, puis un module. Chaque module commence par un mémo de la règle, suivi d\'exercices corrigés et expliqués. Si votre fiche de positionnement indique un domaine « Non acquis » ou « En cours », commencez par celui-là.</p>'+
+    '<div class="parcours" role="group" aria-label="Parcours">'+
+    Object.keys(PARCOURS).map(function(k){
+      return '<button type="button" data-par="'+k+'" aria-pressed="'+(k===par)+'"><b>'+PARCOURS[k].titre+'</b><span>'+PARCOURS[k].sous+'</span></button>';
+    }).join("")+'</div>'+
+    '<div class="accueil"><div>';
+  DOMAINES.forEach(function(d){
+    var ms = MODULES.filter(function(m){ return m.parcours===par && m.domaine===d; });
+    if(!ms.length) return;
+    h += '<section class="domaine"><h2>'+d+'</h2><ul class="liste">'+ms.map(function(m){
+      var s = statut(m);
+      return '<li><a href="#/m/'+m.id+'"><span class="titre">'+m.titre+'</span><span class="etat '+s.cls+'">'+s.txt+'</span>'+
+             '<span class="jauge" aria-hidden="true"><i style="width:'+s.pct+'%"></i></span></a></li>';
+    }).join("")+'</ul></section>';
+  });
+  h += '</div><aside class="lateral">'+
+    '<div class="bloc"><h3>Revoir mes erreurs</h3><p>'+(nbErr ? nbErr+' exercice'+(nbErr>1?'s':'')+' à reprendre, tous modules confondus.' : 'Aucune erreur en attente pour le moment.')+'</p>'+
+    '<a class="btn'+(nbErr?'':' clair')+'" href="#/revoir">'+(nbErr?'Revoir mes erreurs':'Ouvrir')+'</a></div>'+
+    '<div class="bloc"><h3>Mon bilan</h3><p>Vos résultats par domaine et par module, à imprimer ou à montrer au formateur.</p><a class="btn clair" href="#/bilan">Voir mon bilan</a></div>'+
+    '</aside></div>';
+  app.innerHTML = h;
+  app.querySelectorAll("[data-par]").forEach(function(b){ b.onclick = function(){ memoire.parcours = b.dataset.par; sauver(); vueAccueil(); }; });
+}
+
+/* ---------- Déroulé d'une série d'exercices (module ou révision) ---------- */
+function serie(items, opts){
+  // items : [{m, i}] ; opts : {titre, fil, memo (module ou null), texte, fin(resultats)}
+  var pos = 0, res = [];
+  var zoneMemo = opts.memo ? '<aside class="memo">'+memoHTML(opts.memo)+'</aside>' : '';
+  app.innerHTML = '<p class="fil noprint">'+opts.fil+'</p><h1>'+opts.titre+'</h1>'+
+    (opts.memo ? '<div class="module">'+zoneMemo+'<div id="droite"></div></div>' : '<div id="droite"></div>');
+  var droite = document.getElementById("droite");
+  function suivant(){
+    if(pos>=items.length){ opts.fin(res); return; }
+    var it = items[pos];
+    var html = '';
+    if(!opts.memo) html += '<details class="rappel"><summary>Relire le mémo : '+it.m.titre+'</summary>'+memoHTML(it.m)+'</details>';
+    if(it.m.texte) html += '<div class="texte-support">'+it.m.texte+'</div>';
+    html += '<div class="exo" id="exo"></div>';
+    droite.innerHTML = html;
+    exercice(document.getElementById("exo"), it, pos, items.length, function(juste){
+      res.push({it:it, juste:juste}); pos++; suivant();
+    });
+  }
+  suivant();
+  focusApp();
+}
+
+function exercice(box, it, pos, total, fini){
+  var e = it.m.ex[it.i], cle = it.m.id+"#"+it.i, p = profil();
+  var defaut = {choix:"Choisissez la bonne réponse.", saisie:"Écrivez la réponse.", prod:"Rédigez votre réponse."}[e.t];
+  var h = '<div class="avance"><span>Exercice '+(pos+1)+' sur '+total+'</span><span class="jauge" aria-hidden="true"><i style="width:'+Math.round(pos/total*100)+'%"></i></span></div>'+
+          '<p class="consigne">'+(e.q||defaut)+'</p>'+
+          (e.p ? '<p class="phrase">'+trous(e.p)+'</p>' : '');
+  if(e.t==="choix"){
+    var ordre = melanger(e.c.length), longs = e.c.some(function(c){ return c.length>28; });
+    h += '<div class="choix'+(longs?' vertical':'')+'">'+ordre.map(function(k){ return '<button type="button" data-k="'+k+'">'+esc(e.c[k])+'</button>'; }).join("")+'</div>';
+  } else if(e.t==="saisie"){
+    h += '<div class="saisie"><input id="rep" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Votre réponse"><button class="btn" id="verif">Vérifier</button></div>';
+  } else {
+    h += '<textarea id="prod" aria-label="Votre texte" aria-describedby="compteur">'+esc(p.prods[cle]||"")+'</textarea>'+
+         '<p class="note" id="compteur"></p>'+
+         '<div class="actions"><button class="btn" id="voir">Voir le modèle et me corriger</button></div>';
+  }
+  h += '<div class="retour" id="retour" role="status" aria-live="polite" hidden></div>';
+  box.innerHTML = h;
+  var retour = document.getElementById("retour");
+
+  function conclure(juste, bonne, donnee){
+    if(juste){ delete p.erreurs[cle]; } else { p.erreurs[cle] = true; }
+    sauver();
+    var r = '<p class="verdict '+(juste?'ok':'non')+'">'+(juste ? 'Bonne réponse.' : 'Ce n\'est pas la bonne réponse.')+'</p>';
+    if(e.p) r += '<p class="phrase-corrigee">'+phraseAvec(e.p, bonne)+'</p>';
+    else r += '<p class="phrase-corrigee">Réponse attendue : <mark class="surligne">'+esc(bonne)+'</mark></p>';
+    if(!juste && donnee!==undefined && donnee!=="") r += '<p class="note">Votre réponse : « '+esc(donnee)+' »</p>';
+    r += '<div class="explication">'+esc(e.e||"")+'</div>'+
+         '<button class="btn" id="suite">'+(pos+1<total ? 'Exercice suivant' : 'Voir mon résultat')+'</button>';
+    retour.innerHTML = r; retour.hidden = false;
+    var s = document.getElementById("suite"); s.onclick = function(){ fini(juste); }; s.focus();
+  }
+
+  if(e.t==="choix"){
+    box.querySelectorAll(".choix button").forEach(function(b){
+      b.onclick = function(){
+        var k = +b.dataset.k, juste = (k===e.ok);
+        box.querySelectorAll(".choix button").forEach(function(x){
+          x.disabled = true;
+          if(+x.dataset.k===e.ok) x.classList.add("juste"); else if(x===b) x.classList.add("faux");
+        });
+        conclure(juste, e.c[e.ok], juste ? undefined : e.c[k]);
+      };
+    });
+  } else if(e.t==="saisie"){
+    var inp = document.getElementById("rep"), btn = document.getElementById("verif");
+    function verifier(){
+      var v = inp.value; if(!v.trim()){ inp.focus(); return; }
+      var juste = e.r.some(function(a){ return norm(a)===norm(v); });
+      inp.disabled = true; btn.disabled = true;
+      conclure(juste, e.r[0], juste ? undefined : v);
+    }
+    btn.onclick = verifier; inp.onkeydown = function(ev){ if(ev.key==="Enter") verifier(); };
+    inp.focus();
+  } else {
+    var ta = document.getElementById("prod");
+    var cpt = document.getElementById("compteur");
+    function compter(){ var n = (ta.value.match(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*/g)||[]).length; cpt.textContent = n+" mot"+(n>1?"s":""); }
+    ta.oninput = function(){ p.prods[cle] = ta.value; sauver(); compter(); };
+    compter();
+    document.getElementById("voir").onclick = function(){
+      if(!ta.value.trim()){ ta.focus(); return; }
+      this.disabled = true;
+      retour.innerHTML = '<p class="verdict">Comparez votre texte avec ce modèle.</p><div class="modele">'+esc(e.modele)+'</div>'+
+        '<p><b>Cochez ce qui est présent dans votre texte :</b></p><ul class="criteres">'+
+        e.criteres.map(function(c,k){ return '<li><label><input type="checkbox" id="cr'+k+'"> '+esc(c)+'</label></li>'; }).join("")+'</ul>'+
+        '<p class="note">Ce texte n\'est pas noté automatiquement. Vous pouvez l\'améliorer dans la zone de saisie, puis le montrer au formateur.</p>'+
+        '<button class="btn" id="suite">'+(pos+1<total ? 'Exercice suivant' : 'Voir mon résultat')+'</button>';
+      retour.hidden = false;
+      var s = document.getElementById("suite"); s.onclick = function(){ fini(null); }; s.focus();
+    };
+    ta.focus();
+  }
+}
+
+function vueModule(id){
+  var m = mod(id); if(!m){ aller("#/"); return; }
+  memoire.parcours = m.parcours; sauver();
+  var items = m.ex.map(function(_,i){ return {m:m, i:i}; });
+  serie(items, {
+    titre:m.titre, memo:m,
+    fil:'<a href="#/">Accueil</a> › '+PARCOURS[m.parcours].titre+' › '+m.domaine,
+    fin:function(res){ finModule(m, res); }
+  });
+}
+
+function finModule(m, res){
+  var notes_ = res.filter(function(r){ return r.juste!==null; });
+  var bons = notes_.filter(function(r){ return r.juste; }).length;
+  var pct = notes_.length ? Math.round(bons/notes_.length*100) : 100;
+  var p = profil(), r = p.mods[m.id] || {best:0, essais:0};
+  r.essais++; r.best = Math.max(r.best, pct); r.dernier = pct; r.date = new Date().toLocaleDateString("fr-FR");
+  p.mods[m.id] = r; sauver();
+  var msg = pct>=80 ? "Module maîtrisé. Vous pouvez passer au suivant."
+          : pct>=50 ? "Vous y êtes presque. Relisez le mémo, puis refaites le module."
+          : "Reprenez le mémo pas à pas, puis refaites le module : la règle va se mettre en place.";
+  var memes = MODULES.filter(function(x){ return x.parcours===m.parcours; });
+  var idx = memes.indexOf(m), apres = memes[idx+1];
+  var droite = document.getElementById("droite");
+  droite.innerHTML = '<div class="exo fin"><h2 style="margin-top:0">Votre résultat</h2>'+
+    '<p class="score">'+bons+' / '+notes_.length+'</p><p>'+msg+'</p>'+
+    (Object.keys(p.erreurs).length ? '<p class="note">Les exercices manqués sont ajoutés à « Revoir mes erreurs ».</p>' : '')+
+    '<div class="actions"><button class="btn" id="refaire">Refaire ce module</button>'+
+    (apres ? '<a class="btn clair" href="#/m/'+apres.id+'">Module suivant : '+apres.titre+'</a>' : '')+
+    '<a class="btn clair" href="#/">Retour à l\'accueil</a></div></div>';
+  document.getElementById("refaire").onclick = function(){ vueModule(m.id); };
+  focusApp();
+}
+
+function vueRevoir(){
+  var p = profil(), items = [];
+  Object.keys(p.erreurs).forEach(function(k){
+    var t = k.split("#"), m = mod(t[0]), i = +t[1];
+    if(m && m.ex[i]) items.push({m:m, i:i}); else delete p.erreurs[k];
+  });
+  sauver();
+  if(!items.length){
+    app.innerHTML = '<p class="fil"><a href="#/">Accueil</a></p><h1>Revoir mes erreurs</h1>'+
+      '<p class="chapo">Aucune erreur à revoir. Chaque exercice manqué dans un module apparaîtra ici, pour que vous puissiez le reprendre plus tard.</p>'+
+      '<a class="btn" href="#/">Continuer mes modules</a>';
+    focusApp(); return;
+  }
+  items.sort(function(a,b){ return MODULES.indexOf(a.m)-MODULES.indexOf(b.m) || a.i-b.i; });
+  serie(items, {
+    titre:"Revoir mes erreurs", memo:null,
+    fil:'<a href="#/">Accueil</a> › Revoir mes erreurs',
+    fin:function(res){
+      var ok = res.filter(function(r){ return r.juste; }).length, reste = Object.keys(profil().erreurs).length;
+      document.getElementById("droite").innerHTML = '<div class="exo fin"><h2 style="margin-top:0">Révision terminée</h2>'+
+        '<p class="score">'+ok+' / '+res.length+'</p>'+
+        '<p>'+(reste ? reste+' exercice'+(reste>1?'s restent':' reste')+' à revoir. Relisez le mémo correspondant avant de recommencer.' : 'Toutes vos erreurs ont été corrigées.')+'</p>'+
+        '<div class="actions">'+(reste?'<button class="btn" id="encore">Revoir à nouveau</button>':'')+'<a class="btn clair" href="#/">Retour à l\'accueil</a></div></div>';
+      var b = document.getElementById("encore"); if(b) b.onclick = vueRevoir;
+      focusApp();
+    }
+  });
+}
+
+function vueBilan(){
+  var p = profil();
+  var h = '<p class="fil noprint"><a href="#/">Accueil</a> › Mon bilan</p><div class="entete-bilan"><h1>Bilan de '+esc(memoire.courant)+'</h1><img src="'+LOGO_CRM+'" alt="Centre de Réadaptation de Mulhouse"></div>'+
+          '<p class="chapo">Édité le '+new Date().toLocaleDateString("fr-FR")+'. Un module est « maîtrisé » à partir de 80 % de bonnes réponses.</p>'+
+          '<p class="noprint"><button class="btn" onclick="window.print()">Imprimer mon bilan</button></p>';
+  Object.keys(PARCOURS).forEach(function(k){
+    var ms = MODULES.filter(function(m){ return m.parcours===k; });
+    var faits = ms.filter(function(m){ return p.mods[m.id]; }).length, maitrises = ms.filter(function(m){ return p.mods[m.id] && p.mods[m.id].best>=80; }).length;
+    h += '<h2>'+PARCOURS[k].titre+' <span class="note">('+PARCOURS[k].sous+')</span></h2>'+
+         '<p>'+faits+' module'+(faits>1?'s':'')+' commencé'+(faits>1?'s':'')+' sur '+ms.length+', dont '+maitrises+' maîtrisé'+(maitrises>1?'s':'')+'.</p>'+
+         '<table class="bilan"><tr><th>Domaine</th><th>Module</th><th>Meilleur résultat</th><th>État</th></tr>';
+    DOMAINES.forEach(function(d){
+      ms.filter(function(m){ return m.domaine===d; }).forEach(function(m){
+        var r = p.mods[m.id], s = statut(m);
+        h += '<tr><td>'+d+'</td><td>'+m.titre+'</td><td>'+(r ? r.best+' % ('+r.essais+' essai'+(r.essais>1?'s':'')+', le '+r.date+')' : '—')+'</td>'+
+             '<td style="font-weight:700;color:'+(s.cls==="ok"?'var(--vert)':s.cls==="revoir"?'var(--ambre)':'var(--gris)')+'">'+s.txt.split(" · ")[0]+'</td></tr>';
+      });
+    });
+    h += '</table>';
+  });
+  var nbErr = Object.keys(p.erreurs).length;
+  h += '<p>Exercices à revoir en attente : <b>'+nbErr+'</b>.</p>';
+  app.innerHTML = h; focusApp();
+}
+
+/* ---------- Routeur ---------- */
+function router(){
+  majBoutonProfil();
+  var h = location.hash.replace(/^#/, "") || "/";
+  if(!memoire.courant && h!=="/profil"){ vueProfil(); return; }
+  if(h==="/profil") vueProfil();
+  else if(h.indexOf("/m/")===0) vueModule(h.slice(3));
+  else if(h==="/revoir") vueRevoir();
+  else if(h==="/bilan") vueBilan();
+  else vueAccueil();
+}
+window.addEventListener("hashchange", router);
+router();
+})();
+</script>
+</body>
+</html>

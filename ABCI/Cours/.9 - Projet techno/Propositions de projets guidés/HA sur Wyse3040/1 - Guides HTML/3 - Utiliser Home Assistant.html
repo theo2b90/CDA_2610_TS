@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utiliser Home Assistant</title>
+</head>
+<body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#f2efe5;
+  --surface:#fffdf8;
+  --surface-alt:#e9e3d1;
+  --ink:#20262b;
+  --muted:#5c6670;
+  --line:#dcd4bd;
+  --accent:#a8501c;
+  --accent-ink:#fff8f0;
+  --ok:#2f7d67;
+  --ok-bg:#e4efe9;
+  --warn:#a3341f;
+  --warn-bg:#f5e5df;
+  --code-bg:#1b1f22;
+  --code-ink:#e6e1d3;
+  --code-accent:#e0954f;
+  --code-label:#9aa39a;
+  --shadow: 0 1px 2px rgba(30,25,15,0.06), 0 6px 20px -8px rgba(30,25,15,0.12);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171a;
+    --surface:#1b1f23;
+    --surface-alt:#22262a;
+    --ink:#e9e4d7;
+    --muted:#98a09a;
+    --line:#2b3033;
+    --accent:#e39358;
+    --accent-ink:#1b1207;
+    --ok:#5cb69c;
+    --ok-bg:#1c2925;
+    --warn:#e2735e;
+    --warn-bg:#2c1e1a;
+    --code-bg:#101315;
+    --code-ink:#e6e1d3;
+    --code-accent:#e39358;
+    --code-label:#7d867f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171a;
+  --surface:#1b1f23;
+  --surface-alt:#22262a;
+  --ink:#e9e4d7;
+  --muted:#98a09a;
+  --line:#2b3033;
+  --accent:#e39358;
+  --accent-ink:#1b1207;
+  --ok:#5cb69c;
+  --ok-bg:#1c2925;
+  --warn:#e2735e;
+  --warn-bg:#2c1e1a;
+  --code-bg:#101315;
+  --code-ink:#e6e1d3;
+  --code-accent:#e39358;
+  --code-label:#7d867f;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);}
+a:focus-visible, button:focus-visible, summary:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 20px 96px;
+}
+
+/* ---------- header ---------- */
+header.hero{
+  padding:56px 0 32px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:40px;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.78rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 14px;
+}
+h1{
+  font-size:clamp(2rem, 5vw, 2.75rem);
+  line-height:1.08;
+  margin:0 0 14px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.dek{
+  font-size:1.08rem;
+  color:var(--muted);
+  max-width:56ch;
+  margin:0 0 28px;
+  text-wrap:balance;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.chip{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.78rem;
+  color:var(--ink);
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:100px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip b{font-weight:600;}
+.chip.part{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+
+/* ---------- section scaffolding ---------- */
+section{margin-bottom:44px;}
+h2{
+  font-size:1.05rem;
+  font-weight:600;
+  margin:0 0 18px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+h2 .num{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.85rem;
+  color:var(--accent);
+  font-weight:600;
+}
+h3{font-size:1rem;font-weight:600;margin:22px 0 8px;}
+p{margin:0 0 14px;}
+ul, ol{margin:0 0 14px;padding-left:1.3em;}
+li{margin-bottom:6px;}
+.lead-block > p:last-child{margin-bottom:0;}
+
+/* ---------- part divider ---------- */
+.part-divider{
+  margin:64px 0 40px;
+  padding:28px 26px;
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-left:5px solid var(--accent);
+  border-radius:12px;
+}
+.part-divider .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:block;
+  margin-bottom:8px;
+  font-weight:600;
+}
+.part-divider h2{
+  font-size:1.5rem;
+  font-weight:700;
+  margin:0 0 10px;
+  letter-spacing:-0.01em;
+  display:block;
+}
+.part-divider p{margin:0;color:var(--muted);font-size:0.98rem;}
+
+/* ---------- step cards ---------- */
+.step{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:26px 26px 22px;
+  box-shadow:var(--shadow);
+}
+.step + .step{margin-top:18px;}
+.step-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:16px;
+}
+.step-no{
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+  font-size:0.95rem;
+  color:var(--accent-ink);
+  background:var(--accent);
+  width:34px;height:34px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.step-title{font-size:1.12rem;font-weight:700;letter-spacing:-0.005em;}
+.step-sub{font-family:"IBM Plex Mono", monospace;font-size:0.76rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* ---------- UI click path ---------- */
+.path{
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 14px;
+  margin:12px 0;
+  font-size:0.92rem;
+  line-height:1.7;
+}
+.path b{font-weight:600;}
+.path .sep{color:var(--accent);font-weight:600;padding:0 4px;}
+
+/* ---------- field list ---------- */
+.fields{
+  list-style:none;
+  margin:12px 0;
+  padding:0;
+  display:grid;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.fields li{
+  background:var(--surface);
+  padding:11px 16px;
+  margin:0;
+  display:grid;
+  grid-template-columns:minmax(120px,34%) 1fr;
+  gap:14px;
+  align-items:baseline;
+  font-size:0.94rem;
+}
+.fields .k{font-weight:600;}
+.fields .v{color:var(--muted);}
+@media (max-width:520px){
+  .fields li{grid-template-columns:1fr;gap:2px;}
+}
+
+/* ---------- callouts ---------- */
+.callout{
+  border-radius:10px;
+  padding:16px 18px;
+  margin:16px 0;
+  border:1px solid var(--line);
+  font-size:0.96rem;
+}
+.callout .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+.callout > *:last-child{margin-bottom:0;}
+.callout.warn{background:var(--warn-bg);border-color:color-mix(in srgb, var(--warn) 35%, var(--line));}
+.callout.warn .tag{color:var(--warn);}
+.callout.ok{background:var(--ok-bg);border-color:color-mix(in srgb, var(--ok) 35%, var(--line));}
+.callout.ok .tag{color:var(--ok);}
+.callout.note{background:var(--surface-alt);}
+.callout.note .tag{color:var(--muted);}
+.callout.info{background:var(--surface);}
+.callout.info .tag{color:var(--accent);}
+
+/* ---------- pros / cons ---------- */
+.duo{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin:18px 0;
+}
+@media (max-width:620px){ .duo{grid-template-columns:1fr;} }
+.duo .col{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 20px 14px;
+}
+.duo .col h4{
+  margin:0 0 12px;
+  font-size:0.95rem;
+  font-weight:700;
+}
+.duo ul{list-style:none;margin:0;padding:0;font-size:0.93rem;}
+.duo li{
+  margin-bottom:9px;
+  padding-left:20px;
+  position:relative;
+  line-height:1.5;
+}
+.duo li::before{
+  position:absolute;
+  left:0;
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+}
+.duo .pro li::before{content:"+";color:var(--ok);}
+.duo .con li::before{content:"–";color:var(--warn);}
+
+/* ---------- comparison table ---------- */
+.cmp{
+  width:100%;
+  border-collapse:collapse;
+  margin:18px 0;
+  font-size:0.93rem;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.cmp th{
+  text-align:left;
+  padding:11px 14px;
+  background:var(--surface-alt);
+  border-bottom:1px solid var(--line);
+  font-weight:600;
+  font-size:0.86rem;
+}
+.cmp td{
+  padding:11px 14px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+.cmp tr:last-child td{border-bottom:none;}
+.cmp td:first-child{font-weight:600;width:30%;}
+.table-scroll{overflow-x:auto;}
+
+/* ---------- code blocks ---------- */
+.code{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  border-radius:10px;
+  overflow:hidden;
+  margin:14px 0;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.85rem;
+}
+.code-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.code-label{color:var(--code-label);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;}
+.copy-btn{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  color:var(--code-ink);
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:6px;
+  padding:3px 9px;
+  cursor:pointer;
+}
+.copy-btn:hover{border-color:rgba(255,255,255,0.4);}
+.code pre{
+  margin:0;
+  padding:14px 16px 16px;
+  overflow-x:auto;
+  white-space:pre;
+  line-height:1.55;
+}
+.code .accent{color:var(--code-accent);}
+.code .cmt{color:var(--code-label);}
+
+.hl{
+  background:color-mix(in srgb, var(--accent) 16%, transparent);
+  padding:0.05em 0.35em;
+  border-radius:4px;
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.9em;
+}
+
+/* ---------- source list ---------- */
+.sources{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:0.92rem;
+}
+.sources li{margin-bottom:8px;}
+.sources a{text-decoration-color:color-mix(in srgb, var(--accent) 50%, transparent);}
+
+footer{
+  margin-top:56px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:0.86rem;
+}
+
+@media (max-width:520px){
+  .step{padding:20px 18px 18px;}
+  header.hero{padding:40px 0 26px;}
+  .part-divider{padding:22px 18px;}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Guide d'utilisation · Home Assistant</p>
+    <h1>Utiliser Home Assistant</h1>
+    <p class="dek">Une fois Home Assistant installé, que faire avec ? Partie 1 : tout ce qu'un Wyse 3040 sait faire — tableau de bord, Zigbee, automatisations créées à la souris puis relues en YAML. Partie 2 : ce qui devient possible sur une machine dédiée.</p>
+    <div class="meta">
+      <span class="chip part">Guide d'usage — 2 parties</span>
+      <span class="chip">Niveau <b>Débutant → intermédiaire</b></span>
+      <span class="chip">Home Assistant <b>Container</b></span>
+    </div>
+  </header>
+
+  <section class="lead-block">
+    <h2><span class="num">00</span> Avant de commencer</h2>
+    <p>Ce document suppose que Home Assistant est déjà installé et accessible sur <span class="hl">http://IP-DU-WYSE:8123</span>, avec un compte créé. Il ne revient pas sur l'installation.</p>
+    <div class="callout note">
+      <span class="tag">Les deux documents précédents</span>
+      <i>« Installer Debian sur le Wyse 3040 »</i> (le système) puis <i>« Installer Home Assistant sur le Wyse 3040 »</i> (Docker et le conteneur). Ce troisième document ne parle que de l'usage.
+    </div>
+    <h3>Cinq mots pour se repérer dans l'interface</h3>
+    <ul class="fields">
+      <li><span class="k">Intégration</span><span class="v">Le module qui fait le lien entre Home Assistant et une marque, un protocole ou un service (ZHA pour le Zigbee, Nmap pour le réseau…).</span></li>
+      <li><span class="k">Appareil</span><span class="v">Un objet physique reconnu par une intégration : un capteur, un interrupteur, une clé USB.</span></li>
+      <li><span class="k">Entité</span><span class="v">Une information ou une commande précise fournie par un appareil. Un même capteur peut donner plusieurs entités : présence, luminosité, niveau de pile.</span></li>
+      <li><span class="k">Tableau de bord</span><span class="v">La page d'accueil, composée de cartes. C'est de la mise en forme : elle ne change rien au fonctionnement.</span></li>
+      <li><span class="k">Automatisation</span><span class="v">Une règle « quand ceci se produit → si telle condition → alors fais cela ».</span></li>
+    </ul>
+    <div class="callout info">
+      <span class="tag">Le nom des entités</span>
+      Chaque entité porte un identifiant du type <span class="hl">binary_sensor.capteur_presence_occupancy</span> : d'abord le <i>domaine</i> (<span class="hl">binary_sensor</span>, <span class="hl">switch</span>, <span class="hl">light</span>, <span class="hl">person</span>…), puis un point, puis le nom. On le retrouve dans <span class="hl">Outils de développement → États</span>. C'est ce nom exact qu'il faudra écrire en YAML plus loin.
+    </div>
+  </section>
+
+  <div class="part-divider">
+    <span class="tag">Partie 1 / 2</span>
+    <h2>Ce que le Wyse 3040 sait faire</h2>
+    <p>Tout ce qui suit tourne sans problème sur 2 Go de RAM : de la configuration d'interface, une clé Zigbee, et de la logique d'automatisation. Aucun service supplémentaire n'est ajouté.</p>
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> Un tableau de bord pour visualiser</h2>
+    <p>Coût nul en ressources : uniquement de la mise en forme. C'est le bon premier exercice, avant même d'avoir du matériel à piloter — il donne un repère visuel pour la suite.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Passer le tableau de bord en mode modification</div>
+          <div class="step-sub">Une seule fois</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Aperçu</b><span class="sep">→</span>menu <b>⋮</b> en haut à droite<span class="sep">→</span><b>Modifier le tableau de bord</b>
+      </div>
+      <p>Au premier passage, Home Assistant prévient qu'il va cesser de mettre à jour ce tableau de bord automatiquement : acceptez. Vous reprenez la main sur la présentation, mais les nouveaux appareils ne s'ajouteront plus tout seuls — il faudra les placer à la main.</p>
+      <div class="callout note">
+        <span class="tag">Astuce pédagogique</span>
+        Pour ne pas casser la page d'accueil pendant les essais, créez plutôt un second tableau de bord : <span class="hl">Paramètres → Tableaux de bord → + Ajouter un tableau de bord</span>. On peut le supprimer sans conséquence.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Ajouter une carte « Entités »</div>
+          <div class="step-sub">La carte la plus polyvalente</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>+ Ajouter une carte</b><span class="sep">→</span>chercher <b>Entités</b><span class="sep">→</span>ajouter les entités une par une
+      </div>
+      <p>Donnez un titre à la carte, par exemple « Démo Zigbee », puis <b>Enregistrer</b>. Chaque ligne affiche l'état en direct, et un interrupteur y devient cliquable.</p>
+      <p>Trois autres cartes utiles à connaître, sans rien installer :</p>
+      <ul>
+        <li><b>Historique</b> — le graphique des changements d'état d'une entité dans le temps. Idéal pour montrer qu'un capteur « voit » vraiment quelque chose.</li>
+        <li><b>Bouton</b> — une grosse tuile cliquable pour une seule commande.</li>
+        <li><b>Jauge</b> — pour une valeur numérique (température, humidité, niveau de pile).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Brancher du vrai matériel — Zigbee avec une clé Sonoff</h2>
+    <p>Home Assistant tourne, mais il n'y a encore rien à piloter. Une clé Zigbee Sonoff, un capteur de présence et un interrupteur connecté suffisent pour avoir un système complet à manipuler.</p>
+    <div class="callout note">
+      <span class="tag">Pourquoi ça reste léger</span>
+      L'intégration <span class="hl">ZHA</span> (Zigbee Home Automation) fait partie du cœur de Home Assistant : pas besoin du Supervisor, ni d'un broker MQTT séparé comme le demanderait Zigbee2MQTT. Cohérent avec l'installation « Container » choisie pour économiser RAM et stockage.
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Brancher la clé et repérer son port</div>
+          <div class="step-sub">En SSH sur le Wyse</div>
+        </div>
+      </div>
+      <p>Branchez la clé sur un port <span class="hl">USB 2.0</span> plutôt que sur l'unique port USB 3.0 : ce dernier génère des interférences radio sur la même bande 2,4 GHz que le Zigbee. Une petite rallonge USB, pour éloigner la clé du boîtier, améliore encore la réception.</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>dmesg | tail</pre>
+      </div>
+      <p>Une ligne du type <span class="hl">cp210x ... attached to ttyUSB0</span> confirme le chemin exact — le plus souvent <span class="hl">/dev/ttyUSB0</span>.</p>
+      <div class="callout info">
+        <span class="tag">À savoir</span>
+        Deux versions de la clé Sonoff Zigbee 3.0 existent : la <span class="hl">ZBDongle-P</span> (puce Texas Instruments, type de radio <span class="hl">znp</span>) et la <span class="hl">ZBDongle-E</span> (puce Silicon Labs, type de radio <span class="hl">ezsp</span>). La référence est imprimée sur la clé — utile si la détection automatique échoue.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Donner l'accès de la clé au conteneur</div>
+          <div class="step-sub">Modifier docker-compose.yml</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">~/homeassistant/docker-compose.yml</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>    devices:
+      - <span class="accent">/dev/ttyUSB0</span>:/dev/ttyUSB0</pre>
+      </div>
+      <div class="callout warn">
+        <span class="tag">Pas de /dev/serial/by-id ici</span>
+        Le chemin stable <span class="hl">/dev/serial/by-id/...</span>, habituellement recommandé, ne fonctionne pas comme périphérique Docker : ce symlink est créé par udev, absent à l'intérieur d'un conteneur. Utilisez le chemin réel — stable tant que vous ne changez pas la clé de port.
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker compose down
+docker compose up -d</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Ajouter l'intégration ZHA</div>
+          <div class="step-sub">Dans l'interface</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span><b>+ Ajouter une intégration</b><span class="sep">→</span>chercher <b>ZHA</b>
+      </div>
+      <ul>
+        <li>Sélectionnez le port série détecté (<span class="hl">/dev/ttyUSB0</span>)</li>
+        <li>Laissez Home Assistant détecter le type de radio ; en cas d'échec, choisissez-le à la main (<span class="hl">znp</span> ou <span class="hl">ezsp</span>)</li>
+        <li>Le réseau Zigbee se crée : c'est votre Wyse qui devient le coordinateur</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">4</div>
+        <div>
+          <div class="step-title">Appairer le capteur et l'interrupteur</div>
+          <div class="step-sub">Un appareil à la fois</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span>carte <b>ZHA</b><span class="sep">→</span><b>Ajouter un appareil</b>
+      </div>
+      <ul>
+        <li>Mettez le capteur en mode appairage (souvent un appui long d'environ 5 secondes sur son bouton, jusqu'au clignotement rapide — la manipulation varie, vérifiez la notice)</li>
+        <li>Il apparaît en quelques secondes : nommez-le et associez-le à une pièce</li>
+        <li>Répétez pour l'interrupteur connecté</li>
+      </ul>
+      <div class="callout info">
+        <span class="tag">À savoir</span>
+        Un interrupteur ou une prise Zigbee alimenté sur secteur agit aussi comme <i>routeur</i> Zigbee : il relaie le signal pour les appareils à pile plus éloignés. Plus il y en a, plus le réseau maillé devient robuste.
+      </div>
+      <p>Notez les identifiants exacts des deux entités créées — c'est ce qu'il faudra manipuler ensuite :</p>
+      <div class="path">
+        <b>Outils de développement</b><span class="sep">→</span><b>États</b><span class="sep">→</span>filtrer sur <b>binary_sensor</b> puis <b>switch</b>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> Créer une automatisation — la méthode graphique</h2>
+    <p>L'objectif de cette section et de la suivante : construire <b>exactement la même</b> automatisation de deux façons, pour pouvoir les comparer. Énoncé : <i>quand le capteur détecte quelqu'un, allumer l'interrupteur</i>.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Ouvrir l'éditeur</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Automatisations et scènes</b><span class="sep">→</span><b>+ Créer une automatisation</b> (bouton en bas à droite)<span class="sep">→</span><b>Créer une nouvelle automatisation</b>
+      </div>
+      <p>L'éditeur s'ouvre sur une page vide organisée en trois blocs, dans cet ordre :</p>
+      <ul class="fields">
+        <li><span class="k">Quand</span><span class="v">Le déclencheur. L'événement qui réveille l'automatisation. Sans lui, rien ne se passe jamais.</span></li>
+        <li><span class="k">Et si</span><span class="v">Les conditions. Facultatives. Vérifiées seulement au moment où le déclencheur se produit.</span></li>
+        <li><span class="k">Alors</span><span class="v">Les actions. Ce qui est exécuté si le déclencheur s'est produit et que les conditions sont remplies.</span></li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Le déclencheur — bloc « Quand »</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>+ Ajouter un déclencheur</b><span class="sep">→</span><b>Entité</b><span class="sep">→</span><b>État</b>
+      </div>
+      <p>Une petite fiche apparaît, à remplir :</p>
+      <ul class="fields">
+        <li><span class="k">Entité</span><span class="v">Commencez à taper le nom du capteur : la liste se filtre toute seule. Choisissez l'entité de présence (domaine <span class="hl">binary_sensor</span>).</span></li>
+        <li><span class="k">Depuis</span><span class="v">Laissez vide. Sinon l'automatisation ne partirait que depuis un état précis.</span></li>
+        <li><span class="k">Vers</span><span class="v">Choisissez <b>Détecté</b> dans la liste.</span></li>
+        <li><span class="k">Durée</span><span class="v">Laissez vide pour un déclenchement immédiat.</span></li>
+      </ul>
+      <div class="callout info">
+        <span class="tag">Pourquoi « Vers » et pas juste l'entité</span>
+        Sans le champ <b>Vers</b>, l'automatisation se déclencherait à <i>chaque</i> changement d'état du capteur — donc aussi quand la présence disparaît. On veut ici seulement le passage à « Détecté ».
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">L'action — bloc « Alors »</div>
+        </div>
+      </div>
+      <p>Le bloc « Et si » reste vide pour cette première version : aucune condition.</p>
+      <div class="path">
+        <b>+ Ajouter une action</b><span class="sep">→</span><b>Autres actions</b><span class="sep">→</span>chercher <b>Interrupteur : Allumer</b>
+      </div>
+      <p>Puis, dans le champ <b>Cible</b>, cliquez sur <b>+ Choisir une entité</b> et sélectionnez votre interrupteur.</p>
+      <div class="callout note">
+        <span class="tag">Cibler une entité, un appareil ou une zone</span>
+        Home Assistant propose les trois. Une <b>entité</b> est le choix le plus précis et le plus lisible. Cibler un <b>appareil</b> revient au même ici, mais casse l'automatisation si l'appareil est remplacé. Cibler une <b>zone</b> (une pièce) est pratique pour agir sur tout ce qu'elle contient d'un coup.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">4</div>
+        <div>
+          <div class="step-title">Nommer, enregistrer, tester</div>
+        </div>
+      </div>
+      <p>Cliquez sur <b>Enregistrer</b> : Home Assistant demande un nom. Donnez-en un explicite, par exemple <i>« Présence couloir → allumer »</i>. Ce nom est ce que vous relirez dans six mois.</p>
+      <p>Pour vérifier sans attendre un vrai passage devant le capteur :</p>
+      <div class="path">
+        menu <b>⋮</b> en haut à droite<span class="sep">→</span><b>Exécuter</b>
+      </div>
+      <p>Cette commande lance les actions <i>en ignorant le déclencheur et les conditions</i>. Elle prouve que l'action fonctionne, pas que le déclencheur est correct. Pour vérifier l'enchaînement complet, il faut passer devant le capteur — et regarder ensuite :</p>
+      <div class="path">
+        menu <b>⋮</b><span class="sep">→</span><b>Traces</b>
+      </div>
+      <p>La trace montre le chemin réellement suivi lors de la dernière exécution : quel déclencheur a parlé, quelle condition a bloqué, quelle action a été lancée. C'est l'outil de diagnostic n° 1 quand « ça ne marche pas ».</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">5</div>
+        <div>
+          <div class="step-title">L'automatisation symétrique</div>
+          <div class="step-sub">Pour éteindre</div>
+        </div>
+      </div>
+      <p>Refaites la même chose, avec deux changements : <b>Vers</b> = « Non détecté », <b>Durée</b> = 5 minutes, et l'action <b>Interrupteur : Éteindre</b>.</p>
+      <div class="callout info">
+        <span class="tag">Le champ « Durée » compte double ici</span>
+        Sans lui, la lumière s'éteindrait dès que le capteur perd la présence une fraction de seconde — un mouvement immobile suffit à le faire retomber. Les 5 minutes lissent ces trous.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> La même automatisation en YAML</h2>
+    <p>Le point de bascule pédagogique : plutôt que de partir d'une page blanche, on demande à Home Assistant de <b>montrer</b> le YAML de ce qui vient d'être construit à la souris.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Afficher le YAML de l'automatisation existante</div>
+          <div class="step-sub">Le meilleur point d'entrée</div>
+        </div>
+      </div>
+      <div class="path">
+        Ouvrir l'automatisation<span class="sep">→</span>menu <b>⋮</b> en haut à droite<span class="sep">→</span><b>Modifier en YAML</b>
+      </div>
+      <p>L'éditeur graphique laisse place à du texte. C'est la <i>même</i> automatisation, écrite autrement :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML de l'automatisation</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Présence couloir → allumer
+description: ""
+triggers:
+  - trigger: state
+    entity_id: <span class="accent">binary_sensor.capteur_presence_occupancy</span>
+    to: "on"
+conditions: []
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: <span class="accent">switch.interrupteur_connecte</span>
+mode: single</pre>
+      </div>
+      <p>Le basculement fonctionne dans les deux sens : tant que le YAML reste dans ce que l'éditeur graphique sait représenter, on peut revenir à la vue visuelle par le même menu.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Lire ce YAML ligne par ligne</div>
+        </div>
+      </div>
+      <ul class="fields">
+        <li><span class="k">alias</span><span class="v">Le nom affiché. C'est le champ rempli au moment de l'enregistrement.</span></li>
+        <li><span class="k">triggers</span><span class="v">La liste des déclencheurs — le bloc « Quand ». Le tiret indique un élément de liste : il peut y en avoir plusieurs.</span></li>
+        <li><span class="k">trigger: state</span><span class="v">Le type de déclencheur : un changement d'état. Il en existe d'autres : <span class="hl">time</span>, <span class="hl">sun</span>, <span class="hl">numeric_state</span>, <span class="hl">time_pattern</span>…</span></li>
+        <li><span class="k">to: "on"</span><span class="v">L'état visé. L'interface affiche « Détecté », le YAML écrit la valeur technique <span class="hl">"on"</span>. Les guillemets sont indispensables : sans eux, YAML interpréterait <span class="hl">on</span> comme le booléen « vrai ».</span></li>
+        <li><span class="k">conditions: []</span><span class="v">Une liste vide : aucune condition. Les crochets sont la façon d'écrire « rien » sur une seule ligne.</span></li>
+        <li><span class="k">actions</span><span class="v">Le bloc « Alors ».</span></li>
+        <li><span class="k">action: switch.turn_on</span><span class="v">Le service appelé : domaine <span class="hl">switch</span>, service <span class="hl">turn_on</span>. On les retrouve tous dans <span class="hl">Outils de développement → Actions</span>.</span></li>
+        <li><span class="k">target</span><span class="v">Sur quoi agir. Ici une entité ; on pourrait mettre <span class="hl">device_id</span> ou <span class="hl">area_id</span> à la place.</span></li>
+        <li><span class="k">mode: single</span><span class="v">Le comportement si l'automatisation se redéclenche alors qu'elle tourne encore. Voir l'encadré ci-dessous.</span></li>
+      </ul>
+      <div class="callout info">
+        <span class="tag">Le champ mode, souvent négligé</span>
+        <span class="hl">single</span> (défaut) ignore un nouveau déclenchement tant que le précédent n'est pas fini — et écrit un avertissement dans le journal. <span class="hl">restart</span> repart de zéro : c'est ce qu'on veut pour une minuterie qu'un nouveau passage doit relancer. <span class="hl">queued</span> met en file d'attente, <span class="hl">parallel</span> exécute en même temps.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Modifier directement le texte</div>
+        </div>
+      </div>
+      <p>Voici la version symétrique — celle qui éteint — écrite d'un bloc, avec ses trois déclencheurs. La construire à la souris demanderait une bonne vingtaine de clics :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Éteindre — absence, 23h, ou personne partie
+triggers:
+  <span class="cmt"># 1. plus personne pendant 5 minutes</span>
+  - trigger: state
+    entity_id: binary_sensor.capteur_presence_occupancy
+    to: "off"
+    for: "00:05:00"
+  <span class="cmt"># 2. garde-fou horaire</span>
+  - trigger: time
+    at: "23:00:00"
+  <span class="cmt"># 3. la personne quitte le domicile</span>
+  - trigger: state
+    entity_id: person.stagiaire
+    to: "not_home"
+conditions: []
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.interrupteur_connecte
+mode: single</pre>
+      </div>
+      <p>Un seul de ces trois déclencheurs suffit à lancer l'automatisation : ils fonctionnent en « ou ». Les conditions, à l'inverse, fonctionnent en « et » — toutes doivent être vraies.</p>
+      <div class="callout warn">
+        <span class="tag">Les trois erreurs YAML du débutant</span>
+        <b>1. L'indentation.</b> Uniquement des espaces, jamais de tabulation, et un décalage constant (2 espaces). <b>2. Les guillemets manquants</b> autour de <span class="hl">"on"</span>, <span class="hl">"off"</span>, <span class="hl">"23:00:00"</span> : sans eux, YAML lit un booléen ou un nombre. <b>3. Le nom d'entité approximatif</b> : <span class="hl">switch.interrupteur</span> au lieu de <span class="hl">switch.interrupteur_connecte</span> ne produit aucune erreur à l'enregistrement — l'automatisation ne fera simplement rien.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">4</div>
+        <div>
+          <div class="step-title">Où ce YAML est-il stocké ?</div>
+          <div class="step-sub">Utile pour la sauvegarde</div>
+        </div>
+      </div>
+      <p>Toutes les automatisations créées par l'interface — graphiques comme YAML — sont écrites dans un seul fichier :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal — sur le Wyse</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>cat ~/homeassistant/config/automations.yaml</pre>
+      </div>
+      <p>Ce fichier se sauvegarde, se versionne, se copie sur une autre installation. C'est l'argument le plus concret en faveur du YAML : <b>votre travail est un fichier texte</b>.</p>
+      <div class="callout warn">
+        <span class="tag">Si vous éditez ce fichier à la main</span>
+        Home Assistant ne relit pas <span class="hl">automations.yaml</span> tout seul. Après une modification en SSH : <span class="hl">Outils de développement → onglet YAML → Recharger les automatisations</span>. Et surtout, ne modifiez pas le fichier pendant que l'interface est ouverte sur une automatisation : le prochain enregistrement depuis l'interface réécrirait tout le fichier et écraserait vos lignes.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> Graphique ou YAML — avantages et inconvénients</h2>
+    <p>Les deux méthodes produisent strictement le même résultat : ce sont deux vues sur la même donnée. Le choix est une question de contexte, pas de niveau.</p>
+
+    <h3>L'éditeur graphique</h3>
+    <div class="duo">
+      <div class="col">
+        <h4>Avantages</h4>
+        <ul class="pro">
+          <li>Aucune syntaxe à connaître : impossible de se tromper d'indentation</li>
+          <li>Les entités se choisissent dans une liste déroulante — donc jamais de nom mal orthographié</li>
+          <li>L'interface est traduite : « Détecté » plutôt que <span class="hl">"on"</span></li>
+          <li>Fait découvrir les possibilités : on voit les types de déclencheurs disponibles sans les connaître à l'avance</li>
+          <li>Validation immédiate : un champ obligatoire vide est signalé avant l'enregistrement</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>Inconvénients</h4>
+        <ul class="con">
+          <li>Très verbeux à l'écran : une logique simple occupe plusieurs écrans de défilement</li>
+          <li>Ne se copie pas, ne se colle pas, ne se partage pas sur un forum</li>
+          <li>Comparer deux automatisations proches est fastidieux</li>
+          <li>Les possibilités avancées (modèles Jinja, variables, boucles) n'y sont pas exposées</li>
+          <li>Une modification en série — remplacer une entité dans dix automatisations — demande dix passages</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>L'éditeur YAML</h3>
+    <div class="duo">
+      <div class="col">
+        <h4>Avantages</h4>
+        <ul class="pro">
+          <li>Compact : toute la logique tient sous les yeux d'un seul coup</li>
+          <li>Se copie, se colle, se partage, se sauvegarde, se met dans un dépôt de versions</li>
+          <li>Donne accès à tout, y compris ce que l'interface n'expose pas</li>
+          <li>Modification en masse rapide par chercher-remplacer</li>
+          <li>Les exemples trouvés en ligne sont presque toujours en YAML : savoir le lire rend la documentation utilisable</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>Inconvénients</h4>
+        <ul class="con">
+          <li>Indentation stricte : deux espaces de trop et le fichier est refusé</li>
+          <li>Il faut connaître les noms exacts des entités et des services</li>
+          <li>Aucun garde-fou : un nom d'entité inexistant passe l'enregistrement sans un mot</li>
+          <li>Les messages d'erreur sont en anglais et parfois peu explicites</li>
+          <li>Éditer le fichier en SSH pendant que l'interface est ouverte peut faire perdre le travail</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout ok">
+      <span class="tag">La bonne méthode en formation</span>
+      Construire à la souris, puis basculer en YAML pour <b>relire</b> ce qu'on vient de faire. L'éditeur graphique sert de traducteur : chaque champ rempli devient une ligne identifiable. Après trois ou quatre automatisations construites ainsi, le YAML se lit sans effort — et c'est à ce moment-là seulement qu'il devient plus rapide de l'écrire directement.
+    </div>
+
+    <h3>Quand choisir quoi</h3>
+    <div class="table-scroll">
+      <table class="cmp">
+        <tr>
+          <th>Situation</th>
+          <th>Plutôt…</th>
+        </tr>
+        <tr>
+          <td>Première automatisation, découverte</td>
+          <td>Graphique — on ne peut pas se tromper</td>
+        </tr>
+        <tr>
+          <td>Reproduire un exemple trouvé sur un forum</td>
+          <td>YAML — copier-coller direct</td>
+        </tr>
+        <tr>
+          <td>Plusieurs déclencheurs ou conditions</td>
+          <td>YAML — beaucoup moins de défilement</td>
+        </tr>
+        <tr>
+          <td>Sauvegarder ou documenter son travail</td>
+          <td>YAML — c'est un fichier texte</td>
+        </tr>
+        <tr>
+          <td>Explorer ce qui est possible</td>
+          <td>Graphique — les listes montrent les options</td>
+        </tr>
+        <tr>
+          <td>Comprendre pourquoi ça ne marche pas</td>
+          <td>Ni l'un ni l'autre : les <b>Traces</b></td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> Détection réseau — repérer un téléphone sur le Wi-Fi</h2>
+    <p>Une autre façon de détecter une présence : scanner le réseau local pour voir si un appareil connu y est connecté. Aucune application à installer sur le téléphone, mais une fiabilité différente — bon sujet de comparaison avec le capteur Zigbee.</p>
+    <div class="callout warn">
+      <span class="tag">Un détail qui a son importance</span>
+      L'image Docker officielle de Home Assistant est basée sur Alpine Linux et <b>n'embarque pas <span class="hl">nmap</span> par défaut</b>. Il faut construire une petite image personnalisée qui l'ajoute — l'occasion d'introduire la notion d'image Docker « étendue ».
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Construire une image Home Assistant avec nmap</div>
+        </div>
+      </div>
+      <p>À côté de <span class="hl">docker-compose.yml</span>, créez un fichier <span class="hl">Dockerfile</span> :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">~/homeassistant/Dockerfile</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>FROM ghcr.io/home-assistant/home-assistant:stable
+RUN apk add --no-cache nmap</pre>
+      </div>
+      <p>Puis, dans <span class="hl">docker-compose.yml</span>, remplacez la ligne <span class="hl">image:</span> par une construction locale :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">~/homeassistant/docker-compose.yml</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>    build: .
+    image: <span class="accent">homeassistant-nmap:local</span></pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker compose build
+docker compose up -d</pre>
+      </div>
+      <div class="callout info">
+        <span class="tag">Conséquence sur les mises à jour</span>
+        À partir de maintenant, pour mettre Home Assistant à jour, utilisez <span class="hl">docker compose build --pull</span> à la place de <span class="hl">docker compose pull</span> — sinon la nouvelle version de base ne sera jamais récupérée.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Trouver la plage d'adresses à scanner</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>ip a</pre>
+      </div>
+      <p>Repérez l'adresse du Wyse, par exemple <span class="hl">192.168.1.42/24</span>. Remplacez le dernier nombre par 0 pour obtenir la plage de votre réseau : <span class="hl">192.168.1.0/24</span>.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Ajouter l'intégration Nmap Tracker</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span><b>+ Ajouter une intégration</b><span class="sep">→</span>chercher <b>Nmap Tracker</b>
+      </div>
+      <ul>
+        <li>Adresses réseau : la plage trouvée à l'étape précédente</li>
+        <li>Intervalle de scan : 2 à 5 minutes suffisent pour une démonstration</li>
+        <li>Validez — les appareils détectés apparaissent comme des entités <span class="hl">device_tracker</span></li>
+      </ul>
+      <div class="callout warn">
+        <span class="tag">Attention à la fiabilité</span>
+        Beaucoup de smartphones coupent le Wi-Fi en veille pour économiser la batterie : un téléphone peut apparaître « absent » alors qu'il est simplement au repos dans une poche. Bon point de comparaison avec le capteur de présence Zigbee, bien plus réactif.
+      </div>
+      <p>Pour un indicateur plus lisible qu'une adresse MAC, rattachez ce <span class="hl">device_tracker</span> à une personne :</p>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Personnes</b><span class="sep">→</span><b>Ajouter une personne</b><span class="sep">→</span>associer le <b>device_tracker</b>
+      </div>
+      <p>L'entité <span class="hl">person.xxx</span> ainsi créée vaut <span class="hl">home</span> ou <span class="hl">not_home</span> — c'est elle qu'on utilise dans les automatisations, jamais le <span class="hl">device_tracker</span> brut.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span> Un scénario complet : horaire + présence</h2>
+    <p>De quoi combiner tout ce qui précède — capteur Zigbee, entité Personne, horloge interne — dans un scénario réaliste : la lumière du soir. Zéro coût matériel supplémentaire : uniquement de la logique.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Allumer, seulement le soir et si quelqu'un est là</div>
+          <div class="step-sub">Version graphique</div>
+        </div>
+      </div>
+      <ul>
+        <li><b>Quand</b> — Entité → État : le capteur de présence, <b>Vers</b> « Détecté »</li>
+        <li><b>Et si</b> — <b>+ Ajouter une condition</b> → <b>Autres conditions</b> → <b>Soleil</b> → « Après le coucher du soleil ». S'adapte automatiquement aux saisons, contrairement à une heure fixe.</li>
+        <li><b>Et si</b> — <b>+ Ajouter une condition</b> → <b>Entité</b> → <b>État</b> : votre entité Personne, <b>Vers</b> « Domicile »</li>
+        <li><b>Alors</b> — Interrupteur : Allumer</li>
+      </ul>
+      <div class="callout info">
+        <span class="tag">Déclencheur et condition : la distinction clé</span>
+        Une condition ne déclenche rien par elle-même : elle bloque ou laisse passer l'automatisation <i>au moment</i> où le déclencheur se produit. Ici, une présence détectée en plein après-midi ne fera rien — la condition « après le coucher du soleil » n'est pas remplie. Et une automatisation ne se déclenchera <b>pas</b> au coucher du soleil : ce n'est qu'une condition, pas un déclencheur.
+      </div>
+      <p>Le YAML correspondant, à comparer avec ce qui a été cliqué :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Lumière du soir sur présence
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.capteur_presence_occupancy
+    to: "on"
+conditions:
+  - condition: sun
+    after: sunset
+  - condition: state
+    entity_id: person.stagiaire
+    state: "home"
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.interrupteur_connecte
+mode: single</pre>
+      </div>
+      <p>Notez la différence de vocabulaire entre les deux blocs : un déclencheur d'état s'écrit <span class="hl">to:</span> (le passage <i>vers</i> un état), une condition d'état s'écrit <span class="hl">state:</span> (l'état <i>actuel</i>). C'est la confusion la plus fréquente au début.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Éteindre, sur plusieurs cas de figure</div>
+        </div>
+      </div>
+      <p>Une automatisation accepte plusieurs déclencheurs : il suffit qu'un seul se produise. C'est le YAML déjà vu à la section 04 — trois déclencheurs, une seule action.</p>
+      <ul>
+        <li><b>Déclencheur 1</b> : le capteur passe à « Non détecté », pendant 5 minutes</li>
+        <li><b>Déclencheur 2</b> : il est 23:00:00 — garde-fou, jamais allumé après cette heure</li>
+        <li><b>Déclencheur 3</b> : l'entité Personne passe à « Absent »</li>
+        <li><b>Action</b> : éteindre l'interrupteur</li>
+      </ul>
+      <div class="callout note">
+        <span class="tag">Pistes de discussion en séance</span>
+        Que change-t-on pour que la lumière reste allumée plus tard le week-end ? Pour n'éteindre que si <i>deux</i> personnes sont absentes ? Pour que chaque nouveau passage relance les 5 minutes au lieu de les ignorer (indice : le champ <span class="hl">mode</span>) ?
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">08</span> Où s'arrête le Wyse 3040</h2>
+    <p>Tout ce qui précède tourne confortablement. Ce qui suit, en revanche, dépasse ce que 2 Go de RAM et 8 Go de stockage peuvent absorber :</p>
+    <ul>
+      <li><b>Les modules complémentaires (add-ons)</b> — ils n'existent tout simplement pas ici : ils supposent Home Assistant OS et son Supervisor. Sur une installation « Container », chaque service supplémentaire est un conteneur à gérer à la main.</li>
+      <li><b>Node-RED, InfluxDB, Grafana</b> — chacun ajoute plusieurs centaines de Mo de RAM et un volume d'écriture disque important.</li>
+      <li><b>L'assistant vocal local</b> — la reconnaissance et la synthèse vocale demandent bien plus de puissance de calcul.</li>
+      <li><b>Un historique long</b> — la base de données grossit vite ; sur 8 Go, il faut purger régulièrement (<span class="hl">recorder: purge_keep_days</span>).</li>
+      <li><b>Beaucoup d'intégrations personnalisées</b> — chacune est du code Python chargé au démarrage, en RAM en permanence.</li>
+    </ul>
+    <div class="callout note">
+      <span class="tag">Ce n'est pas une limite bloquante</span>
+      Le Wyse reste parfaitement adapté à ce qui a été fait jusqu'ici : une dizaine d'appareils Zigbee, un tableau de bord, une poignée d'automatisations. La partie 2 décrit ce qu'on gagne à passer sur une machine dédiée — pas ce qui manque au Wyse pour fonctionner.
+    </div>
+  </section>
+
+  <div class="part-divider">
+    <span class="tag">Partie 2 / 2</span>
+    <h2>Sur une machine dédiée</h2>
+    <p>Ce qui devient accessible avec un mini-PC ou un Raspberry Pi correctement équipé — et pourquoi ces outils ne tiendraient pas sur le Wyse.</p>
+  </div>
+
+  <section>
+    <h2><span class="num">09</span> Quelle machine, et quelle installation</h2>
+    <p>Le vrai changement n'est pas la puissance brute : c'est le passage à <b>Home Assistant OS</b>, qui débloque le Supervisor et donc les modules complémentaires installables en un clic.</p>
+    <div class="table-scroll">
+      <table class="cmp">
+        <tr>
+          <th></th>
+          <th>Wyse 3040</th>
+          <th>Machine dédiée</th>
+        </tr>
+        <tr>
+          <td>Installation</td>
+          <td>Debian + Docker + HA Container</td>
+          <td>Home Assistant OS, directement sur le disque</td>
+        </tr>
+        <tr>
+          <td>RAM</td>
+          <td>2 Go, soudés</td>
+          <td>8 à 16 Go</td>
+        </tr>
+        <tr>
+          <td>Stockage</td>
+          <td>~7,8 Go eMMC, soudé</td>
+          <td>SSD 128 Go et plus</td>
+        </tr>
+        <tr>
+          <td>Modules complémentaires</td>
+          <td>Aucun — chaque service est un conteneur à écrire à la main</td>
+          <td>Boutique intégrée, installation en un clic</td>
+        </tr>
+        <tr>
+          <td>Sauvegardes</td>
+          <td>À organiser soi-même</td>
+          <td>Intégrées, complètes, restaurables</td>
+        </tr>
+        <tr>
+          <td>Mises à jour</td>
+          <td>En ligne de commande</td>
+          <td>Un bouton dans l'interface</td>
+        </tr>
+      </table>
+    </div>
+    <p>En pratique, deux options courantes : un mini-PC à processeur Intel N100 avec 8 ou 16 Go de RAM et un SSD, ou un Raspberry Pi 5 démarrant sur SSD plutôt que sur carte micro-SD — les cartes SD s'usent vite avec les écritures constantes de la base de données.</p>
+    <div class="callout ok">
+      <span class="tag">Intérêt pédagogique du contraste</span>
+      Avoir fait l'installation « à la dure » sur le Wyse rend visible ce que Home Assistant OS automatise. Un stagiaire qui a écrit son <span class="hl">docker-compose.yml</span> à la main comprend ce qu'est un module complémentaire ; l'inverse est beaucoup moins vrai.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">10</span> Node-RED — l'automatisation par schéma</h2>
+    <p>Node-RED est un outil d'automatisation visuel : on relie des <i>nœuds</i> par des fils pour dessiner un flux. Il ne remplace pas Home Assistant, il s'y branche.</p>
+
+    <h3>Ce que ça change concrètement</h3>
+    <p>Sur une machine dédiée, l'installation est immédiate :</p>
+    <div class="path">
+      <b>Paramètres</b><span class="sep">→</span><b>Modules complémentaires</b><span class="sep">→</span><b>Boutique</b><span class="sep">→</span><b>Node-RED</b><span class="sep">→</span><b>Installer</b>
+    </div>
+    <p>Le module se connecte tout seul à Home Assistant. Un flux typique se lit de gauche à droite : un nœud <span class="hl">events: state</span> (le capteur change) → un nœud <span class="hl">time range</span> (est-on le soir ?) → un nœud <span class="hl">call service</span> (allumer). Les fils rendent le cheminement visible, et un nœud <span class="hl">debug</span> affiche en direct ce qui circule à chaque étape.</p>
+
+    <div class="duo">
+      <div class="col">
+        <h4>Ce que Node-RED apporte</h4>
+        <ul class="pro">
+          <li>La logique devient un schéma : on voit les branches, les boucles et les temporisations d'un coup d'œil</li>
+          <li>Le débogage en direct — on regarde la valeur passer dans chaque fil</li>
+          <li>Les enchaînements longs (attendre, vérifier, réessayer) sont beaucoup plus lisibles qu'en YAML</li>
+          <li>Il parle à autre chose que Home Assistant : MQTT, requêtes web, courriel, fichiers</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>Ce que ça coûte</h4>
+        <ul class="con">
+          <li>Un second environnement Node.js à faire tourner : de l'ordre de 200 à 300 Mo de RAM en plus</li>
+          <li>Un deuxième endroit où chercher quand une automatisation ne se déclenche pas</li>
+          <li>Sur une installation Container, il faut l'ajouter comme conteneur séparé et créer un jeton d'accès à la main</li>
+          <li>Inutilement complexe pour une automatisation simple : trois nœuds pour ce que le YAML fait en six lignes</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout note">
+      <span class="tag">À quel moment ça vaut le coup</span>
+      Quand la logique commence à ressembler à un organigramme — plusieurs branches, des attentes, des cas particuliers. Pour « présence → allumer », les automatisations natives restent plus simples et plus rapides à écrire. Le parallèle avec l'ISO 5807 vu en séance est direct : Node-RED, c'est un organigramme exécutable.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">11</span> HACS — les intégrations de la communauté</h2>
+    <p>HACS (<i>Home Assistant Community Store</i>) est une boutique non officielle qui donne accès à des intégrations et des cartes de tableau de bord développées par la communauté, absentes du catalogue officiel.</p>
+
+    <h3>Ce qu'on y trouve</h3>
+    <ul>
+      <li><b>Des cartes de tableau de bord</b> — <span class="hl">Mushroom</span> pour des tuiles compactes et lisibles, <span class="hl">card-mod</span> pour modifier l'apparence, <span class="hl">mini-graph-card</span> pour des courbes plus denses.</li>
+      <li><b>Des intégrations pour du matériel non officiellement pris en charge</b> — des marques de volets, de chaudières, d'onduleurs, souvent maintenues par une seule personne.</li>
+      <li><b>Des thèmes</b> pour changer l'apparence générale de l'interface.</li>
+    </ul>
+    <p>L'installation se fait une fois, puis HACS apparaît comme une entrée dans le menu latéral, avec ses propres mises à jour.</p>
+
+    <div class="duo">
+      <div class="col">
+        <h4>Avantages</h4>
+        <ul class="pro">
+          <li>Ouvre la porte à du matériel que Home Assistant ne gère pas officiellement</li>
+          <li>Les cartes communautaires rendent les tableaux de bord nettement plus lisibles</li>
+          <li>Installation et mise à jour depuis l'interface, sans ligne de commande</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>Précautions</h4>
+        <ul class="con">
+          <li>Code non vérifié par l'équipe Home Assistant — on installe ce qu'un inconnu a écrit</li>
+          <li>Une intégration abandonnée peut casser à la mise à jour suivante de Home Assistant</li>
+          <li>Chaque intégration personnalisée est chargée en RAM au démarrage : c'est précisément ce que le Wyse ne peut pas se permettre</li>
+          <li>Un compte GitHub est nécessaire pour l'installation initiale</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn">
+      <span class="tag">Règle de prudence</span>
+      Avant d'installer une intégration HACS : regardez la date du dernier commit et le nombre d'utilisateurs. Un projet sans activité depuis un an est un futur problème lors de la prochaine mise à jour de Home Assistant. Et gardez une sauvegarde récente — sur Home Assistant OS, une restauration prend deux minutes.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">12</span> En résumé</h2>
+    <div class="table-scroll">
+      <table class="cmp">
+        <tr>
+          <th>Ce qu'on veut faire</th>
+          <th>Sur le Wyse 3040</th>
+          <th>Sur une machine dédiée</th>
+        </tr>
+        <tr>
+          <td>Tableau de bord, cartes</td>
+          <td>Oui, sans réserve</td>
+          <td>Oui, plus les cartes HACS</td>
+        </tr>
+        <tr>
+          <td>Zigbee (ZHA), une dizaine d'appareils</td>
+          <td>Oui</td>
+          <td>Oui, sans limite pratique</td>
+        </tr>
+        <tr>
+          <td>Automatisations graphiques et YAML</td>
+          <td>Oui, à l'identique</td>
+          <td>Oui, à l'identique</td>
+        </tr>
+        <tr>
+          <td>Détection réseau (Nmap)</td>
+          <td>Oui, avec une image Docker étendue</td>
+          <td>Oui, directement</td>
+        </tr>
+        <tr>
+          <td>Node-RED</td>
+          <td>Déconseillé — RAM insuffisante</td>
+          <td>Un clic dans la boutique</td>
+        </tr>
+        <tr>
+          <td>HACS et intégrations tierces</td>
+          <td>Techniquement possible, à éviter</td>
+          <td>Oui, avec prudence</td>
+        </tr>
+        <tr>
+          <td>Historique long, graphiques</td>
+          <td>Non — purger régulièrement</td>
+          <td>Oui</td>
+        </tr>
+        <tr>
+          <td>Sauvegardes intégrées</td>
+          <td>À organiser soi-même</td>
+          <td>Intégrées et restaurables</td>
+        </tr>
+      </table>
+    </div>
+    <p>Le Wyse 3040 n'est pas une machine au rabais pour ce projet : c'est celle qui oblige à comprendre ce qu'on installe. La machine dédiée vient après, quand la logique est acquise et que ce sont les outils qui manquent.</p>
+  </section>
+
+  <footer>
+    <p><b>Sources</b></p>
+    <ul class="sources">
+      <li><a href="https://www.home-assistant.io/docs/automation/" target="_blank" rel="noopener">Home Assistant — Automation (documentation officielle)</a></li>
+      <li><a href="https://www.home-assistant.io/docs/automation/editor/" target="_blank" rel="noopener">Home Assistant — Automation editor (interface graphique)</a></li>
+      <li><a href="https://www.home-assistant.io/docs/automation/yaml/" target="_blank" rel="noopener">Home Assistant — Automation YAML</a></li>
+      <li><a href="https://www.home-assistant.io/docs/automation/trigger/" target="_blank" rel="noopener">Home Assistant — Déclencheurs (triggers)</a></li>
+      <li><a href="https://www.home-assistant.io/docs/automation/condition/" target="_blank" rel="noopener">Home Assistant — Conditions</a></li>
+      <li><a href="https://www.home-assistant.io/docs/automation/modes/" target="_blank" rel="noopener">Home Assistant — Automation modes (single, restart, queued, parallel)</a></li>
+      <li><a href="https://www.home-assistant.io/dashboards/" target="_blank" rel="noopener">Home Assistant — Tableaux de bord et cartes</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/zha/" target="_blank" rel="noopener">Home Assistant — Intégration ZHA (Zigbee Home Automation)</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/nmap_tracker/" target="_blank" rel="noopener">Home Assistant — Intégration Nmap Tracker</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/person/" target="_blank" rel="noopener">Home Assistant — Intégration Person</a></li>
+      <li><a href="https://nodered.org/docs/" target="_blank" rel="noopener">Node-RED — Documentation officielle</a></li>
+      <li><a href="https://hacs.xyz/" target="_blank" rel="noopener">HACS — Home Assistant Community Store</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.textContent;
+    function done(ok){
+      var original = btn.textContent;
+      btn.textContent = ok ? 'Copié' : 'Sélectionnez le texte';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  });
+});
+</script>
+</body>
+</html>

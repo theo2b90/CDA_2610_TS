@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABC-i · Ateliers Bibliothèques & Systèmes</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0e13; --surface:#14181f; --surface2:#1c212c; --surface3:#252b39;
+  --border:#2b3242; --border-bright:#3a4358;
+  --accent:#36e0c0; --accent2:#8b6dff; --accent3:#ffab40; --ok:#4ade80; --warn:#fbbf24; --err:#fb7185;
+  --text:#e9edf5; --dim:#8893a8; --code-bg:#090b10;
+  --mono:'JetBrains Mono',monospace; --sans:'Syne',sans-serif;
+  --fs:16px;
+}
+body.contrast{ --dim:#c4cce0; --text:#ffffff; --border:#48526a; --border-bright:#5b6580; }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--fs)}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.65}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:12px 22px;background:rgba(20,24,31,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .py{font-size:1.4rem}
+.brand h1{font-size:1rem;font-weight:800}.brand h1 span{color:var(--accent)}
+.brand .sub{font-family:var(--mono);font-size:.6rem;color:var(--dim);letter-spacing:.1em}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.a11y{display:flex;align-items:center;gap:6px}
+.a11y button{font-family:var(--mono);font-size:.66rem;font-weight:700;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);width:30px;height:30px;border-radius:7px;cursor:pointer;transition:.15s}
+.a11y button:hover{border-color:var(--accent)}
+.a11y button.on{background:var(--accent);color:#04201b;border-color:var(--accent)}
+.a11y .lab{font-size:.62rem;color:var(--dim);font-family:var(--mono)}
+.py-status{font-family:var(--mono);font-size:.64rem;display:flex;align-items:center;gap:7px;color:var(--dim)}
+.py-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);animation:pulse 1.2s infinite}
+.py-dot.ready{background:var(--ok);animation:none}.py-dot.fail{background:var(--err);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 58px)}
+.sidebar{border-right:1px solid var(--border);background:var(--surface);padding:16px 0;position:sticky;top:58px;
+  height:calc(100vh - 58px);overflow-y:auto}
+.nav-group-title{font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);padding:10px 22px 6px}
+.nav-link{display:flex;align-items:center;gap:11px;padding:9px 22px;font-size:.84rem;color:var(--dim);cursor:pointer;
+  border-left:3px solid transparent;transition:.15s}
+.nav-link:hover{color:var(--text);background:var(--surface2)}
+.nav-link.active{color:var(--accent);border-left-color:var(--accent);background:rgba(54,224,192,.06)}
+.nav-link .ic{width:20px;text-align:center}
+.nav-link .chk{margin-left:auto;color:var(--ok);opacity:0;font-size:.7rem}
+.nav-link.done .chk{opacity:1}
+.trade{font-family:var(--mono);font-size:.55rem;color:var(--accent2);display:block;margin-left:31px;margin-top:-3px}
+
+.content{padding:34px 46px;max-width:1000px}
+.view{display:none;animation:fade .3s ease}.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.hero{position:relative;border:1px solid var(--border);border-radius:18px;padding:40px;overflow:hidden;margin-bottom:28px}
+.hero::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(ellipse at 12% 25%,rgba(255,171,64,.14),transparent 55%),
+  radial-gradient(ellipse at 88% 75%,rgba(54,224,192,.13),transparent 55%)}
+.hero>*{position:relative}
+.hero .tag{display:inline-block;font-family:var(--mono);font-size:.66rem;color:var(--accent);background:rgba(54,224,192,.1);
+  border:1px solid rgba(54,224,192,.3);padding:4px 12px;border-radius:5px;margin-bottom:16px}
+.hero h2{font-size:2.1rem;font-weight:800;line-height:1.15;margin-bottom:12px}.hero h2 b{color:var(--accent)}
+.hero p{color:var(--dim);max-width:640px;margin-bottom:18px}
+
+.shead{margin-bottom:24px}
+.shead .kicker{font-family:var(--mono);font-size:.64rem;letter-spacing:.13em;color:var(--accent2);margin-bottom:6px}
+.shead h3{font-size:1.55rem;font-weight:800;margin-bottom:8px}.shead h3 em{font-style:normal;color:var(--accent)}
+.shead p{color:var(--dim);font-size:.9rem;max-width:700px}
+.trade-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.64rem;color:var(--accent3);
+  background:rgba(255,171,64,.1);border:1px solid rgba(255,171,64,.3);padding:5px 12px;border-radius:20px;margin-top:12px}
+
+.theory{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 26px;margin-bottom:22px}
+.theory h4{font-size:1rem;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.theory p{color:var(--dim);font-size:.9rem;margin-bottom:10px}
+.theory ul{color:var(--dim);font-size:.88rem;padding-left:20px;margin-bottom:10px}.theory li{margin-bottom:5px}
+.theory code,.inline-code{font-family:var(--mono);font-size:.84em;background:var(--surface3);padding:2px 6px;border-radius:4px;color:var(--accent)}
+.theory strong{color:var(--text)}
+.algo-link{background:linear-gradient(135deg,rgba(139,109,255,.1),rgba(54,224,192,.06));border:1px solid var(--border-bright);
+  border-radius:12px;padding:14px 18px;margin:16px 0;font-size:.84rem}
+.algo-link .t{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--accent2);margin-bottom:5px}
+
+.local-note{background:rgba(255,171,64,.06);border:1px solid rgba(255,171,64,.28);border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.84rem}
+.local-note .t{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--accent3);margin-bottom:6px;font-weight:700}
+.local-note p{color:var(--dim);margin-bottom:6px}
+
+.block{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:22px;overflow:hidden}
+.block-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.block-head .badge{font-family:var(--mono);font-size:.62rem;font-weight:700;padding:3px 9px;border-radius:5px;white-space:nowrap}
+.b-ex{background:rgba(54,224,192,.12);color:var(--accent);border:1px solid rgba(54,224,192,.3)}
+.b-dbg{background:rgba(251,113,133,.12);color:var(--err);border:1px solid rgba(251,113,133,.3)}
+.b-fill{background:rgba(139,109,255,.12);color:var(--accent2);border:1px solid rgba(139,109,255,.3)}
+.block-head h4{font-size:.92rem;font-weight:700;flex:1}
+.block-body{padding:18px 20px}.block-body>p{color:var(--dim);font-size:.86rem;margin-bottom:14px}
+
+.editor-wrap{border:1px solid var(--border-bright);border-radius:10px;overflow:hidden;background:var(--code-bg)}
+.editor-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.editor-bar .fname{font-family:var(--mono);font-size:.66rem;color:var(--dim)}.editor-bar .fname b{color:var(--accent)}
+.editor-actions{display:flex;gap:7px}
+.btn{font-family:var(--mono);font-size:.66rem;font-weight:700;border:1px solid var(--border);background:var(--surface3);color:var(--text);
+  padding:6px 13px;border-radius:6px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--border-bright);background:var(--border)}
+.btn.run{background:var(--accent);color:#04201b;border-color:var(--accent)}.btn.run:hover{filter:brightness(1.05)}
+.btn.run:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:none}.btn.solve{color:var(--warn);border-color:rgba(251,191,36,.3)}
+.btn.alt{background:var(--surface3);color:var(--accent2);border-color:rgba(139,109,255,.3)}
+.code-area{width:100%;font-family:var(--mono);font-size:.85rem;line-height:1.55;color:#cdd6f4;background:var(--code-bg);
+  border:none;outline:none;resize:vertical;padding:14px 16px;display:block;min-height:90px;tab-size:4;white-space:pre;overflow-x:auto}
+.code-area:focus{box-shadow:inset 0 0 0 1px rgba(54,224,192,.3)}
+.stdin-row{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;background:var(--surface2);border-top:1px solid var(--border)}
+.stdin-row label{font-family:var(--mono);font-size:.62rem;color:var(--dim);white-space:nowrap}
+.stdin-row input,.stdin-row textarea{flex:1;font-family:var(--mono);font-size:.76rem;background:var(--code-bg);border:1px solid var(--border);color:var(--text);padding:6px 9px;border-radius:5px;outline:none;resize:vertical;line-height:1.45}
+.stdin-row textarea:focus,.stdin-row input:focus{border-color:var(--accent)}
+.console{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:#05070a;border-top:1px solid var(--border);padding:12px 16px;
+  white-space:pre-wrap;word-break:break-word;min-height:38px;max-height:300px;overflow-y:auto;color:#b9c2d6}
+.console:empty::before{content:'▸ La sortie apparaîtra ici.';color:#445}
+.console .err{color:var(--err)}.console .sys{color:#556;font-style:italic}
+
+.feedback{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:.85rem;display:none;border:1px solid}
+.feedback.show{display:block;animation:fade .25s}
+.feedback .fb-title{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-weight:700;display:flex;gap:7px;align-items:center}
+.feedback.ok{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.35)}.feedback.ok .fb-title{color:var(--ok)}
+.feedback.warn{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.3)}.feedback.warn .fb-title{color:var(--warn)}
+.feedback.err{background:rgba(251,113,133,.07);border-color:rgba(251,113,133,.3)}.feedback.err .fb-title{color:var(--err)}
+.feedback p{color:var(--dim);margin-bottom:6px}.feedback code{font-family:var(--mono);background:var(--surface3);padding:1px 5px;border-radius:4px;color:var(--accent)}
+
+.hint{background:var(--surface2);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:8px;font-size:.83rem;color:var(--dim);display:none}
+.hint.show{display:block;animation:fade .2s}.hint .hl{font-family:var(--mono);font-size:.6rem;color:var(--accent2);letter-spacing:.08em;margin-bottom:3px}
+.hint-btn{font-family:var(--mono);font-size:.66rem;color:var(--accent2);background:none;border:1px dashed var(--border-bright);padding:6px 12px;border-radius:6px;cursor:pointer;margin-top:6px}
+.hint-btn:hover{background:var(--surface2)}
+
+.tests{margin-top:14px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.tests-head{padding:9px 14px;background:var(--surface2);font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;color:var(--dim);display:flex;justify-content:space-between}
+.test-row{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--border);font-size:.8rem}
+.test-row .st{width:18px;text-align:center;font-family:var(--mono)}
+.test-row.pass .st{color:var(--ok)}.test-row.fail .st{color:var(--err)}.test-row.pending .st{color:var(--dim)}
+.test-row .desc{flex:1;color:var(--dim)}.test-row.pass .desc{color:var(--text)}
+.test-row .detail{font-family:var(--mono);font-size:.68rem;color:var(--dim)}
+
+.research{background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(139,109,255,.05));border:1px solid rgba(251,191,36,.3);border-radius:12px;padding:15px 18px;margin:14px 0}
+.research .rt{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;color:var(--warn);margin-bottom:8px;font-weight:700;display:flex;gap:7px;align-items:center}
+.research ul{padding-left:18px;font-size:.84rem;color:var(--dim)}.research li{margin-bottom:5px}.research b{color:var(--text)}
+
+/* image workshop */
+.img-lab{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+@media(max-width:780px){.img-lab{grid-template-columns:1fr}}
+.img-panel{background:var(--code-bg);border:1px solid var(--border-bright);border-radius:10px;padding:14px;text-align:center}
+.img-panel h5{font-family:var(--mono);font-size:.66rem;color:var(--dim);margin-bottom:10px;letter-spacing:.06em}
+.img-panel canvas{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--border);background:#000;image-rendering:pixelated}
+.img-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.metric-row{display:flex;justify-content:space-around;gap:10px;margin-top:12px;flex-wrap:wrap}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;min-width:90px}
+.metric .v{font-family:var(--mono);font-size:1.2rem;font-weight:700;color:var(--accent)}
+.metric .l{font-size:.66rem;color:var(--dim)}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:3px;height:160px;padding:14px;background:var(--code-bg);border:1px solid var(--border-bright);border-radius:10px;margin-top:12px}
+.bar{flex:1;background:linear-gradient(to top,var(--accent2),var(--accent));border-radius:3px 3px 0 0;min-height:2px;position:relative;transition:height .4s}
+.bar:hover::after{content:attr(data-v);position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;color:var(--accent);background:var(--surface2);padding:1px 5px;border-radius:3px;white-space:nowrap}
+
+.toast{position:fixed;bottom:22px;right:22px;background:var(--surface2);border:1px solid var(--accent);border-radius:10px;padding:14px 20px;font-size:.85rem;box-shadow:0 8px 30px rgba(0,0,0,.4);transform:translateY(140%);transition:.4s;z-index:100;max-width:330px}
+.toast.show{transform:none}.toast .tt{color:var(--accent);font-weight:700;margin-bottom:3px}.toast .tb{color:var(--dim);font-size:.8rem}
+
+.hamb{display:none}
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:58px;width:270px;transform:translateX(-285px);transition:.3s;z-index:40}
+  .sidebar.open{transform:none}.content{padding:22px 16px}.hamb{display:inline-flex}.hero{padding:26px}.hero h2{font-size:1.5rem}
+}
+
+/* ── Branding CRM / ABC-i ── */
+:root{ --crm-logo:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADKCAIAAABv8pjCAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAABZZElEQVR42u19d5gbRfJ2VXXPSNqVNu86rNc5R7CNsTFwYJuMAZNzzhmOIxzhOOJxZDgyJttEY+CAI8ORM9gY55zj5pU0M91V3x8jrdcBDptg+H6qR4+9qx2NZnrerq6ueqsKRQRykpNfVJLJJOVGISe/uIhIDlg5+eUFEXPAyklOY+XkjyM5YOUkB6yc5ICVkxywcpKTHLBy8keQnLshJzlg5eSPIzk/Vk5yNlZOchorJznJASsnOWDlJAesnOSAlZOc5ICVkz+C5BykOflVJOduyEkOWDnJLYU5yQErB6yc5HaFOckBKyc54z0nOclprJzkgJWTHLBykpMcsHKSA1ZOcsDKSU5ywMpJDlg5yQErJznJASsnOWDlJAesnOTkF5AcHysnv4rk2A05yS2FOckBKyc5yQErJzlg5SS3K8xJbleYk5zklsIWswKAAXLNFn+nov+463ju4f2ebSz9h77+X0cR5hD8C9hYfzhgCYD8vBVcfhQ3kkPV/5GlULKToOVT5xBb6zW0RtxQJa+dQy1wiYg/jhhc98yy3hmb//q/zvNrjAb+r1HaIhf2BwOWCASZoUQQYGEEAREBEaU0EQgIgmrWYWxF2AgaRERUCARgBUlEIzKggChhEWYBEARBWkcvYQAAAIqAEAEEEERQAFgQEBAEQAgBARnAADi/gVYTEUQRsAAirAQQwKIgCGUuEC0SAipE/J10j/+dAwuRNaAVYBEE0IqwGUOBQDLpeWlPOJygEovlxfK0Vg6AAyAAvmUhAgBGDPHDAIaUBqV+4BsjLX72BSwzghCiIlFAAGCyTxsB1W9otAgggiCR2mA7jxvV3zlgbXwgQ30uIsxGaUSMAEBNrT9txoJJk2bMnLto0ZIVNTVeQ4NYGyAKIiQK8ouL3cq2pd27Vm01oHuvHh1LC12GAMGGq6cIE6ply6vnzl+OToRFNEi4vCAgAAgjEebFIgWF+SWlBfGYmwWPGJNGESIXMFyIEUDhj178L2pWIohChOmzl65cVee4DgoIIKMgkg24VXm8W+eyrGMSs4sj5oC1zoOx1oYPhoUdHWvy5KOPvnnt9Y8++3zWggWrkulA0CWKgHZEKQQBtIIiS2rJgPFnIJhEvtOusmK33fr9+bzD4zGFwIJkrSXlvvDv9y+85I7Cwo6BRSbb0nJCsoSYF4vEYk55eVFVu5K+vToM2rrPoIHdi+NRAN/3hQiVgh+CjYiwcPhYiejnw0tEMoshyJzFqw89+twlS1Jax4E1cEQISEtjbd1xx4y8/abTjPWJFFH4AcwBayOOEGZ2HMfz7cQX33/44Te+/maeH6CTF43EiuJ5BIgIyMIMDICELoAgIrIGUAjEzFPn1dQ8++6pJx+aiEVEDGA49YGUq6JxnZdAi5a8UB8ICBEJCwiljUrW8MrVa779bvHEl7/Ij/y7e+c2++y1/YEHbN+pqtgyWDZKIQDiBvtTRERBUmQt/wJKSzKrPDOT0vfc99y8hV5hSefAMgKiEJBPGpUv5ER/wF3yfxlY0jyKLCAsKAiO43z02Yzrbxn/8SdTEPLz8ytiSrOkBQ1zACJEhII6XJUkXNLAQiBgABAJIrFIYVECVWbZAmAUBwAERFhbQINp4tBAyRroKAAGkZWrHYlFMV8UivGmzVkx+aZxj417/YhDdj7ltP2K87WxnsJIaM1n8cPhTsLzG5cur+3UoT1AGiT6c1YkQUFBa0lp9eEnU8c//V5BYTu2giIARgBRWNgV6wBrCG97rTtmS24Mf0chHRZrjTW+IIHP/M87njjsyL9/+PH8eEHb/IJCRt9yGljQAolS4AArYCWshElEgWiQUF0hIiNatr6xFlCyvohwdQAiJlAoGlAQMPNCRAASRUIoLOwLG7FWAg/AxPPziksq1tTxtTc+fdgRl02etkirSGCTALyOJSQMIpqce+9/Zs7cNSJobWCZf4ZVLWwZRLyAb7n9cc93iDRwQCAEpARQBBlQTPOuItRwAPh/G1jSchDIsjiOU1NjzjzrH9ddP56xoriomMUyc8Z8ARBQAsSADCBkgBqBUkBpQB/QB7SALNlFaYNvk+xMlsxSkvkDgSgQhayRNYoiIQKD6JOwYsUBShoiTrS0TdWnXy098LCr3vtkhuvEDAcCgUAAwOEWwFp23Ni06SvuvOt5xIigsAThxW7eCFnwlKOfm/jOBx9MSSSKLBvYgJMisvbsiPh72B3S72chNCza1Str6k866YaJE2YUl/W2mgNrgLP4IAZEARQABkZiItIqqpSryFXkKNJE4XIWKipcZ+xDAAEgaASXwFGoiIQIkBCRiBQREhKCQiARAeEw1C1ApIjF94LGRHHFmlp10qk3fPLVIq0iIqHD1oaPlRAFoKCw/Ikn3/ji20VKuQwYuqA2S1+JImfhsprb73zSiZSJ0HqnwbX/4Q87ireAibylgYXCYq01hhlAGpPmzHNuee+j70srWgfsITEINaMfRQSMoCUHUImRoLExVVtta6u96jWNtXWNdQ0NyWSKhZWi0FWxUYehF/gpr8nzGtNeQzKdTKaS6XQy7aXTnpcOUr61gg5SlFRUEFkJEwiyoZSA0caxxs8vzl9dF5x/4V3Va1IgxAwCIsAgGK68KooNSbnp5sc93yA6IATAsCmahNmKCDMT6YcfeWnWrLpoXiGzgT+CbNlYoWSDMyASuhX0RZfd/dqb35dXVKRNtaBGG8tqAgC0AoSiAaGhrhYkXVQc6d63TYf2lcUlRZGo43nJFStWLlxQPX/usvp6juUVaR1DUCDNNgcJWgBVkHA7dcwvKCQD0dAsCx1PIOgbvymZqq1d4/scicTiiTxjmEURGYEAxCFxBYzvNRYUFU6dvvDm25++9qpj/cBHJAQUIASDQIa9guKid96dNGHiJ0ccskNgDSndQon+uJOJBRCBbGC1q7+ePPexx15NFLZiYUH4ozCFtjCwBASQAMTV6vFn33vsifdKKtp6xgLEkCl0vQsCCAJorVWysZEDb7vBPfcZPXy7YT07dizPj+pmrWsA6hr9GdMXv/Xm16+88emkaXMrS9srIACLoEQIMDAm2H+vEXvvthNoZAEdxmkkM8+CwKypqV+wcNlX38x8842Pps5YEIu2QYoYMYSEoK32AMBBhwNIFJY+9sz7Bxy2+9a9ysQykMoCB5XVgL6OlN5592sjdxnSqliJNPu0BMBmN6obHRZGIEAiRZbh1lufqK3nRDEEGd8e54D1U1ZCLVYU4ayFy6+/YawbK1tvByWiAD2SfC2x6jWz+vQoufD8k3bdZWjMDae2gA0si4AgIBEWx9V2gzttN7jz6afufvfY515/+T0TpAHyQ/+6IiVi8vN1HN3Qmb2hldmqNN67a9s9Rgw6+6QxTz/3+g03PZHygNx8RgLiZntfRJTSNTXp559/Z+ClhzP4COHC3Wwecbwwf+qMxXf+69Vrrhhj2dMcyXjsfzR0g6AAIOC0o6IvvPzxm29/UVDY1jcGSf1R2BZb2MYSkZAEioR33z9h8TIvEi1m2zztBYBZAAG14trqJfvvO3zCkzftu9fQqOtZbmRrUABJKe1o7ZB2iBQyCqetbSwrjl9xwbH/uv2KiBu61BERCLSiCACKWBArwiIszJIRZmZma60fmHSiwD3p+H3vuv2iWCQp1iI44d4ra7cJM0eiBR988F1d2pDSILyurxuN9eNFiSfGv/7ZNws1KcM+M4gwyw9pHUZgEGSxgLKqvuHW259CVSToIiEB4h+EMLvlOe9WDGn8eurCiRM/KixsExivhQNGAJmU1RStq110zAnb/uu2c1uVJaxnULSiGJEOvdyCKOGwIyESYkxRvljxUrz1gM7FRQkABLTNGzdEhagQNaIGDLeFoTOLgAhIodKktRXwAn+3XQafdtqYxoZlBEDSkjODIuJG3EVLVk+fvTzcRbZ88CwCAo6mxmTjTbc+lgq0kDBYxB+J8yAAgQBz4FDs4Uff+GbKokh+ccACKCJ/JHLYFt8VWkB49rnXq6utIpfAW28GK411tY277T7sumtO1NoLTKAcAFAgShAEhYBRGLP/MhpBAURAIG1M4LHlLK/BhuwXASvAzeigkD4jgpktKBNYDF2uiJaDgw4Z2b59gUkn1frDJaShuq5h2vS5sBFymIAQBFRYWPDmm99NeOFrR0Uyx8gPW+6CIqK1O23u0rFjXy0oamUEhIAz8w1zwPrBfXT4EhERUEqvqml85+3v8vJKWUwYWMlsfIQQnca0adMm79orTo2RFhHtOkAqHOEW/6z9l7KMAyR0HEc7EaVDDRFyaQgBEEJPVbPPp8VJMqYxhUFAIgUStK8o3HZQF8+rh3WZ3AICBBw4K5bUQ8bvDhm9gixoGQ2j9QF1tOyOfz27vCapSTEbgNCHwutZ4szGsBewYVA33/bQitVJ7eQDBggWxWVkwSCkOYCo31Vk8PelsUQYQH3z7cz585dHYhHLJrtRyjwbQjLJ9GmnjO7UPmECdiiyMQolbuwFG+znf+j9H1qSMv+LAAh2aN+RmYHW1UmAocO2tqahhVtS1jkJkrCJxyMzZiy8/97/ICFLGDWAli665r2UYeu6zpvvffXqy18VJEqCIIXACIhM2X2D/CH01pb3vH/6+fe+UUAiZFo+fkRMpZLd21ccsO92zA0KFHG4j/vN3SIIiYIigfVNZwk3cdhMvZIWtlN4pSQSchPSBQVlDz305peTFmjlWsst7kOaXyJIymlIp26/7Sm2FUpFAI0IY+hxwS1MsfpjAEsEFFHA8sWX00nlWwgALIgCIcmSmXyvadSIrdqUxQ0HoEIGCf06F7O+tEQVAFRX14Xc5PU1VujmyAAqfPIcKioAEhBAQVFsA+1ibaO55c6nPYssxBwGnViEmW0WW9ZV7uNPvv7J5zNi8YLAWhIiUCCgiJjT1gZbnMz++9dYAqjW1DUuWVajdIzFAoZ+oFBpCYtVDg0f3gMAQOJAQWYF+c19MlZk7rwFWmvZQF8SEbMUFRWGUwUEBBgAbGBDNo6gBdFEZCRZWBp/7fWvJ770masdESPit7SxREQpmr949b33vBCNFxloAAEUjYyEyhqvtCTRs2f3dDr9h4DWbw8sBEAJN2EAq5avqV7ToCOoABRHAQMAi8SAKvBtaXF+zx7tAQCJsrFe+fl4DnVDuDfMaqWQNhPaTAIoYS6GZSB0Z8xf9tnXU2N5BWDXRzZb0Ro6VFVkXAXhThCgpBgkqCOJgWjANAIiR1l8pdw7b39h5eqAyIowsAJQSFpAWBiA7rrv2SVLamNukbACskK+RUDMq69rPOTQEQMHVPoNgSYtaP7Xs5Mta9pvGWBBlm2QakoFgRW0IICsoJm7gMoaW1wUb11RHFrAiOqXuFoBtAACQigKhQTCvZsRMIwGBAk0AokYtr4IE+qHH31pdXWg3YiIWU+ZGV9Ki/N796wCAEQKXfkCcPJJh5aXRoPAw9DgRwWoRCReUDx12ur7H3wDKY+ZRDJjYYynyPnk8xnjxr1eWFDBRqE4AmIBgZymVFPXLq1PPW53L7lKK4eAAG0OWD9oYwFAKp22RhAJJGRbrTV9WSSRKHAiWsBiSBsQ+tlOQhEQZhAWsSxshanliy1bE1gTWMOklKOdB8a9+cTjbyXyW1mzPvVFEQVpv2vnVl27lAKkkVCAEMlYHtCr80knHphsXOQoIIwYQSsBAASWYoWJsY/9+6vvV2jtGvFARDhApCDg2+94zA+iSHErGDpbBWMIZP1V552zf2nCCQKPxUhzYD63FP6AQwtMyPHEcFqjtEi5FBGlFOI6VKOfaV6IkFiFSKgINaFCIlREiihkYymtlOMoHVFOdMHiukv+/sBlV9ytnAohJRCuPs2poYKIJl07asTAiEvWCqIKCaooYqw97ujR/fpUNDWtUKRZAMgCoLDRUbOmse7m28Z5IW1dLAtrFX12wrvvvvddoqCVb1hABFnQKtKN9TV/2qH3gWOGioTsWF7PE7teZm3z5mPLZoNtmSA0YiY/LhqNOdqV5q10dscuAgiYTqVMYF2lJKPYQ0fXzwEXI2FdXWrVmgbUjqwLWcvc1OTV1zfNmbfoiy+nfvLxpAWLVyeKKlkigTQRMUpUgEUYEZVS6VS6XWVi/zF/EgGCKISEPlREFNh0RXHsgj8ffeJp1zMUAQEja3ZAdMD1iaKiN1+f9Mqr3+6/91bpwIsod+Wq+tvueEa5rSxaUSGtwyAy2HSei38+76iom6E8CIRpt+uPZ9YZItn8nC0svz2wmhMnLABFojHSYsVgRhmE3CkiFKWhvjHpeTYvqkQYUAGGrurNTxNltko5L7z0zt/+/lBBSauAM9FSBAydUl4qZa1pSqVYMD9eUFBYaawWMESMgCKAQIBWQJRS6WTt6Rcc17l9YRAYTQqyeRVI6KC2bPbefbvRew17/oXvEiWtA+sDIjKRELEiyr/55vHbbderpFAh0QMPvjB77uqCsg4+pwiZhQBQa1W3as1Jx40ePqRTymvKi+RngvMIuBZdGU+HNRz+DRERaYsnr9KWAJYACCIDcGFhYTQmltOACpEzyfKCAFY7uKambsnS1QAAYgVQgORnugcZAcAzWFOv65qkrgnrm6S+ieuabH2TbUyBwTxxChJFbYtLK7WTx4AIltCgOCAaMABMi1DEKa5esXq3Uf1POGaXwLciLGghDBZl6gFoBEKR888+qrRAi280RgStUIDioIX8eGTKjPljH3rZVfqrSTMffvSVvMIyX9IIJGAABCGaTNnKdoVnnLYXWFbihgpdQFnMErTD6DsgAiaT6fCAzGuLBha3CG2GsgxtBWArygvLyxI2CMKkQAEb2lRsQZFTX984acpMAGBhFMmG2H4GqDGz6jlaKaWUIq1V9qWVIiIgRGuNMUGmtlvoXRMF4ghQ4BjlxKqX124zoMctN5zpuogE2gmtRBbJMHBCvREEpk/3qlNO26OxfrGGPGAANABWUKyVRKLkkcde+nbaqrvufb663qhIXEQDCqBBtCRgmrwzzzy4U2WhsYaIwj1tJthOwOtGIYiw2fj7P2u8IwAiEQAVJJxOnSqs9RSSMMNay5SINDO98c4XRoCyC83P/2LI5rSENq60oGI1vxPCgte3kllRjExp9ar52w8ve+ShCypbJ0RY6+Z85/Bz2Gzaa6Utm5OO32dg/3ap+mpHaQnpC8AMqFWsIUmnnnXrfz+aGyuoCMIEVwFEpZRKNdUMG9zjqIN3smKUzmhCRGwOAEGomDIBewgTmZovYMvKFuRjIQgaw4gwdNt+NggICUhaBM6AmfPzEx9+MmPq7NUKI8ICv6ZnZr3n0Uy6AiFABgwAvfq6VdJYfcaJuz7+8MXtKmOB8ZRq3kwQtKCHYtbRysxF+fE/n3ck4gqxrCgiGTI0GxEnGp07f1k6cFE5KAGKRQDLEROgq1Lnn3dAIkIgJvTdNutcElCSdfnl3A0/9CyHDBlQkIgZYyE0SjOjh2zBdaOrVvuPPfYSIIYVjHADW22jNpz8qI8DEZEQSSEpJEJU2Z8VZh5Z9uSS1XFiSMuuu2z95ON/ueHqk4viscC3pCIiEJZUAlDrXQ4CilgFygayx27b7rvf0MaGWgAHBUUEMnxQjkRjSI6IDdc3AdEUSdan99tv1Mg/9TAmUKiyFEMgYGJQTChAImGqG4IA/O4YNFsSWERKRPr16NCvR+t0MoXoEBsSRAkTfdFYTiTKn3jqP29/PEnpSBCkwRoQm0WPlUwZmZYvK8A2TElmw4aBOZOaJczoAYCxkEo3pDxOpv2Ul0r76XTaT3tBKh0EDEJkURgtgiGRcKclQMD2vHMP22nHnn7aMhulA2RoUddlrbmc4S5L1ppHQLDnnnVUcaEyQVIphYAhXV9ECyOIn93uIZC1fm1lRfy8sw4BSAoFjBpAhcrJEAkx2QiCAmTiiAPUMgAOaJnYoOUtrdBoC6orRBT282POXnvs6Ad1QMhhXSu0QBaBAa3WIjbv0r/eP3t+revEfOtZMWFNIhSNG7pLRCMoAkQRZsssDDYM46AAiQaAgjy3c4fCjpWRzlWRzpWRTpWRTpVux7ZO16poQX7a+vUaHBBXwnQxZBHRKtbY4F35t3/V1AfkCCqLFCVF2eT8jZQSFBRSGolIoTFez67tTz31gFTjKhIAVplQzgauTqVjycam44/ftVunhDVKk5tdXAUAWDRqTQ6CdlAr0IqVQ1orV4lDDMCc2RWGyfdb8uFu2U2EcApQL1vp7b3/uYtXsuPGSYKsZsdw6F2VaKyv69e77L57/9ytY1nKJjWSJo2iBNZPMBAJfdPMAoCkUFu2RAGIiwICRoBSKWhMBaDCWiCZ4WfmSFR//vXsE0/9m+UypHyAFABnLGp2Xa3WrF584flHXPaX/QKb1hhF4h/f1Wd8lSKWPQHVlIYDDr548nfL8xKtDPggvN5nSWNTMtW/e9vnn7kiEQsIYs38eGutUurIU68a9+R7xUWtjfUABVgzsFa6vq7mwP23e/Lhv7G1hJDZ7CPQFvI4JJPJLQessEQd+MZYrWP3PPLiRZfeX1zSw7IvbBGBBEUASay4Wkea6pd1bh+/6qrTdt+5PwAY9kEsglrXY4JWAgRQSiPomsbgmSdfGbPfyPLyGIggkIDlsEzNulvU7NpqEGI33vn09f8YV1DSMbAsKIJWCQNHkBSAMem6Jx67dOTwnsayop+wBRMAFGZr2Lo68trbXxx3/D8i8fYBpFEyNXCaV09ESTWtefj+y0fv2jewdZoSKCQoiMICCPTuR9/Onb/EdaJheAIQw/yjwEt37Nhm++FbCbACpHBO0hbLwdqSwMrkv4OwFQBo9IKDj7z08y/XFBSVmCCFKCQErIUMExvgqNZBg6cwfeCBOx515B5b9a2itVRgbrE1AwBIefLOu1/d/q+nli9Z8uYbj7Qqd1kCAhJAQUKwwhYxDG1nCDmIEFYf8W3kiOOveP/D2fFEpS8WKK3FgnUFFLniNTX17tpmwpNXFhUSCCqlfsL8EcmwF9NI0TPOuWfcc58WlyeMJyhKyGYtTqqrqdl376EP3Xsmsg8KAKySGIgIWkBlLWr1P+IKASotoGALJ15sUY3VvBgyGMOuq76YNOeQQy70pRx0zIrVjJp1oNNCNsygUagVY2NdTWGhO3Tb7qNGbN2nX6fKdmWxmAMowFBXl56/cNUXn898883Pvp86P+1Jz+7tJj5/TasSV9gCWREnJBK3LEUJa7MFOTAp14lPmrp4zCHnekEp6ISRJgesEpcFmdglXbNm+QnH7XHjNcda42utEQmABTisoPQjcSwWg6hmL1g9esz5DU15ynGFGYBBAYJrjYk6TS88e0PvHhXMRlHo7tMiElbJAqGV86fSosmOG2WICXrECjAKAGxr3ZI2eV22tVoUIlIYvQDaQthqamr6HQDLgiD6Nh1zoo+Nf/O8C+7NK6y0CpHTSoCxmVOKIoBKSOkgbdPJRoR0LOYUFZfk5TlIKIyNjcmaulWpJKOKFxQUpwOvXWn0tZevqyh2hQXICLgta/wgoohtqURFmC05rn7wsVcvuuSBeHH3gA1BCpmRXCuMJAoh1bjqgXsu2XePrdn6pNxQLf2IlmgeZGMCx3Fvu+e5v/390eLyDr5lRBBQDjk11Yv/euFhF58zJumbiMOEhExAwFlUEunvH73VfefJWF6+sQjouywWCdFN+bXu4JEdjrvMRmMCoMgREQDcgsDa4skUiIRE4CjwjHfU4bv8+bxDGusWKzCgKaCWOl0QgCEIOIUOJgpLE4WVoIpXVHtzF9XPWVA3b3H9mjqrnNLCkrbxwkKLxnAaqTkB4X9UZg9jtwodR5O13rFH7rnnrkPq1yx3MAqihSxLAIgWLEMUVfGV19wzd0kdkrImLSzABGLhh5lS4fcqImv844/ZZ7vteiQb691IhElpFU83Bb26Vx13zB4s4moISynJBpfqkI670QJNxZpKHCx0MO5ioYMlWmtF4BKQRlQSUvX/b7ob1obvEBBAk3I1+CZ94QUH//mcgxtqFokPGktANGZHCZEVa8dobSzYJNgGjek8F+MRHY/oPBdjDmgGCAIK0tp6LgcEkuFwZWtJro28ZIIkYVa0AiDETEo0Ais0f7/8pA7tdOCvUaiQNIbuLUBrOZpXMG9h7dXXPyKgWNA21+j+gYod2e9CIg2iC/Lc8886WoLquuqFyfolDTWLvcYVF553ZKuiqAhrCrMas1cIa9OvLegAFCNaQSMYSMyXhBHHMRC1BsCEIddsxqVsweVoi9cgzdbmQAod2NYmL73o0DaVhX+/5qF0o43nF1j2JHSKioBowDBfHhkcyMTeFAAiMKPNliMlBSjigtCm+aSRAYgw4vmpzp3LLvzrYWeee4vr9hYhEU+BAiEG3w+8wsLSl174+Mnhw444bEja1ilyUNT/KgUjjEZQW8/svH2vR8ZeXl3XpCPaBirfjey+Sz9mT5H7Y1Y3WiGP0REio8RlBvTT2roqELSZD2bIO7xlMxC3OLCwhe5ERUKAls0JR+7Ro2fHK668+/OvZhcUtHGchAgzpAQCEALRmYq0GNaTDQtKsSCIKCQWMIgKwGVQkqmPRQD6f4515s9IWkeMMQeNGfnOe18++8z3RWVlhj0BQdaEIsAiynFLrr7u3gGDO/buVmQ47VBEhP6X/0GIBBEEzV67bbvOns6mKNRQ61xjy3paIEBo3aiVtGhlXQW+a8WCS9ZhdiGk1uRCOmsHLrtQACKRIlSe5e0H93pm/PVXXHFYSYlfvXpROpVG1EojKQ4XUEKDYMLuI4gWUEKaW5jlTqC1crTCsHwpAPwEjQKZvEUEIk1EjuDfLz29W5dEkEppSqBSqA0pJsUsQTSuV9elrrn2Cd+6iCQM8D+c3UigiUKSadTagI2feVmfyMn0xcANLIXsaS0CU4QQWBGiMg4Y7Sh0QWnWAJgJ5GRKBmzRXZm68sorf1fBy1CbE2JgbTwW2X6bvnvuObwwgSuXL6hetaahsR6AldKKHFIOkiICylYPJYWEAuKwUYHv19StKIrbo4/aMx5TmSQaQPypq4MgIlspTETL2+RPfP4dNjFj08awCYwJjDU28APtxCZPmuG6eTsM681iiOB/UdzW2ZMSakTdbORt/Ooyi7sQqbqv31ezJkXIsjHKpJkDY0RJ2qRqbZuqxOCdhKItM7N/QjuqX0WCIMDfVQOWjPmLVoQzvAGD2nUBYFVt0+efT33j7a+//Hrm0iWrGxp8Y4QlfDaZGj8MjGi0cgoSsfYdigcM7LTnLtvuOHwrV4tC2iSDI1sWBg03Ke1cc+2zr7z6bbwoYu063b9AsQ1MzPXuuevirh3LLFtF0U2xL3mDaUUbrs0MDMxEet5/nvQ+fjcvBhaMYrGogB1NQeA1RfoOqdz/JFHxlj3ScBPv+v8nP9aGg92yxo+IkAAzW62c8K2aOrtw0bK585bNmbeopro+nQqYLSIRUV5etLg4v3PX9p06tm7fvlVRvgYAG66MaxvgbGqEwACIsNPQJKg33PchCRnjRyIcjWgQRFKbOI3kJwBLKKwUYQwmDZNBCsACkEIhIUFmUNEgmqcyDcogW1Ryy5g6vwiwfuHOkdJiOBBC9yACgFhmFkJfaQBwfzSlQgB8ALRGAVoiHYZxMGTT46ahXEJ2PqRRhXsdXB8Z4UYVRDi0+zdnW7zODz8ELAAGIVYGAdGSKIuAwAZIAygWEYYM1fb/Q2DBr6R7mQUAiNhaExJQmYFUZhxDRzMAIFgJiQ2kSf0C0f0MWRnCdoG4AdEUmyN9v5IzpqVYMCiASBkqmKzdLbQwrba8JJPJn+9u+I1uJjtoipQCEQBEBdgiDzHbG06HvSrlF6JUhkUkAQhbcvpaxA1+052NqEyJGwoV0nrW/u+ldNYfqSd0Jkkh+4usHUMWaJkVFu6tflmSG67FLvx4s+Bf2zmUGQRpNvwFW47PpgDr16229fOBteG+5lccbFzrC2juwkPrcNxxvW7kP7fWQ4uziQAQbtksgfCWkLNXhZtQpnC9+7K/qod888+bNWs4s9BnjQ2Q9Xqahf7Mte0hNuXk61gaIe8PM7lbDCgAhOCsaxFxlrWX6TvQMtYGa72x67oVNpKlA9lKCCEBIeyxA9ZYUi1bAWw0t2dDcye7BVn3AFm7CQ59TrBOzbeM4m1ZvYKzbm1k+LFGl7J+ThOu5xoTDHO7ZcNl4RdZXjYdWMKMFkGhkBhrSQQUIaBiFGJGEAMYAGgEzSBASjEz+kKgJCIiiFbYgLhAZMATccKOgyIklFagQZxMW1G0iJJpByeuRUETPuVMoj2SZBcnQwAcNuJGIwBhuTMUAEyJRAREwEcbyaQVhp5MBEChTFJQtqm4xbByIJKAIAtbG0Sc2LvvTX74oadOP+OIbYf0EWYgI8DAGgRRGRQXEACZRUDCzOkwVzm0tBmAGBQiCgTMTOASokAAiCgOWwvIKBkSlpCAMIph1iAaM3sV1NnWmwgBAhMqBMWCAgaYQ9YtCIW9iIkssyV0QQgBgMRKWhhBnJDIISEyJW0hAIwp0Rm6qxhBVLTWOxOmWv66NpYAEfgiAYNDrqMz235mTiNqpaJhceIwlkdgBBiVRoha4AwFHBhVBAABAicz/5pZoE721+ZSDgzAYhxEcShMnqAWvgaWsLE9+gJISmeVYnhMklkRiYgQIYCG9fZubBi1oAWR7GcBKAAIhBlMAgFIoVaxWbNnXnr5Bbvvsd/gbfsIMEqAQiIOEQGkWFzAsCS4oxAAdTZlyAiwNVqhC8hIAYgAGk15ACDiYzi3EZTWLe0eDpgcDegS2OxQiAINIAwWBAhJgQMQAAcEBLTecwzC8ygVBRC2ARIaCTQpoDCe6FnDpFyAABE1JgwIgA2z0IlcyLhPZLOtyE12N7AIQhJRA0RmLK6eP29JIpbo37tjPA+Y/YULVzWlgLQjoAxYxwm6VlYEaTNv8crO3TtEiFEMECxa0GAst65MLFq8Sti1woKgUHPgtynPB0cvWlqrXAJ2HOV06ljkEginU412wdJacQRFEzvWBsXFunWrEhAR9BH1kqWNa+qSEVejAUc7le1LIg74nNIYratLLVq2mtwYIJAAsl9RmigtTkhGnegFC1fXNxntaJSgKBFt07oEBEDskqW1NbXe4hXLq+ubhmwzJJ2sqWpbVJCvhYFIL1hak0w3devcjtCiGAR3yZLVNfW+jjgioh3dobLU1cDWEnHot/CNzJyzoqKsrKLMBYuI1BSk5i1cBRIRRUhSVZ4ojOfV1qcWLV9DyrWGCdhVAIbKWhUkih0FauWK+traxs6d2rgOB8YuXlKbCpARkS0hAXNenlNWmpi7YGXrViVlxS4LK4qsrvOnT51vTNC1W8d2rfMDMBp8k4Y589e071wVdT0QS+gsWlLXkDI9OrVSFK63m6yxmpqaNlLX9UeFfZM0xquvN5dd8XDbzvskKvZKlI8ZuuPZr7z5jcd8wGF/KW23d3n70aXtDihss3+7bvstW1L79Zczyttsd+NdE0Qkna4RsUcccdU++1w8debSyvY7l7YdVdXjqA69T6roMsbJH3zDrQ8+9vyHhZX7l3cZXVx5cEmbI3c78NxPp8wXCd7/8Mv2XY8q63RYYdvRraoOiObvdObZt4iISVvf90TkgsvuKqo6sLzDfhVt92zTbsyfRv15wuufJkVE5Nln32ldNaZV18MLOuxX3nGfvOJBt9z5uIh4fqNlL7By+FGXVbQ9oLzqoJLKfdp1POr8C8ctq20Q4cuvfri01X5VXQ9t0/3AksoDSst3/O/7k0TEGNOU9Hbb+/wOXY6ZNHWFiHh+UsSc/9frSyp3Le94QFm7A9pUHTli1EUvvfYFiwQmHaQDEfnPm18Wlm9/2jn/ClgCzxPmSdNmd+8/pm2nMaWVBxVVHtFnm8Oef/WTia9NjpbsXNJur6rux1X1OL68at/8xA733D+RRZp8PvLYv5W1Hvn2B7NEZOmamsHDDoqX7dKq236d+h/UpvMh0YLdxhx8xcdfzW5VNeqxce+JiBV5csIHfQYfHS8fWVCxZ4fuJ1x764ur04HlYN7cuR0773Tp1eONSDpdLyJnnX/t0D8dn/ZFxGe2EvqmN0UaGxs3eSkkIFbu3264985bHz3uyINH77dTTW3yhutvn/DsC7uP2qq+3m/Xtur8Px9irYDFiMPFpXnzFhpwKm6988VhwwYN37q9gBiT3+TXFlcU/vPGSxxXj3vqiynfz73uunPYTw/dpvvHX81TmHfJxYdVlpUsWFh96+23nX/6fW++cZ1yVFOy/phTD9+qb4kNfPZM7x6dhQUJEBgAmjwvHo9cedm5iYhdtaLu0ccnHn3sJY88cOuBew3wOdWUds45+9junbQNAIL0oK17sGGCqLAgQn2ysbJju/POOwSV/fj96Xfd9XiiBK686HDPCxJ5hRdffFw07gtrZYJuXSsNe1pFPvzs68nTFnjJyITn3u1/+SFh2fqmBlNa0uqSy051MFizqnHsuOcOP+6cJ5/4194jtjaSFtFPPfsquG3efn/y1HnL+nVqDYgGdG1dsN8+o3cZ0a+pSR587NmTzrzu7juuf+jeK4nk7vteqa7xrv77ydbUDRnQA0GmTp/+2RczDbZ65vn3dhzeNRFzL7/47KQnU2bNeeCBF84687j27Yqq2pYrZmPyPKMA4JVX3zn5lOv69R/0r7uOSRTkj3v0zSsuuVMTXXj23h4rJ1p6z30vbrvdgNEjegMAc17ai2UrQKvN39z9RF0lwtYYEfnm+4WJ1iPPueju5r8tWVqzZMWawMouu14weszf1/vk+x9Pb9ft1IJ2xwwd9eflq1LM9sDDrxsx6nybPeCiy8Z2H3h0MvvrvQ+92b7TMQuXN4W/3vfovxNFY6bMXPHNpJml5ft+8MWSlic31mfjBX6TiJx6/i29tjk+aL6qZfUDtjt+yIiLrZGnJ7wUqdhjyrymdW4pSFvL1rAV2X2/c/bY9/LmWx194F+GbX8ui1xy+b19+5+47g2lfLNaRE4+5fpRu19x3iX39xt4zJo6Y7hBRE4/5ZZh25/TfOjClbX9hxw9cs+r6ppExJ8ye0HrLvv88553+21z4lW3PR0eM3nqkqK2e937yPvhl0+fW1vRcd9/3Doh/OuhR1y23YgLmm9XRC79291Ddjjpsmte6Nz9kPkLG0QyA/nBZ1+XVIz+asqy8Nevvple3G7PseM/YZGRex3Rd/BJ85cbERGxaV+OOOLaDl0PXrA6NWvBsp79jyqtOmbr7c+ev6hOhE8795bBfzotGYiItWyYjTQ3tPppsqmc90yZ0C8+/4644MjD9wPgwA+MTbdtU9S2okQRRKL58xatemD82/ePe/2usS+999E0ALBiLdcfdfQe330/68ZbHkckqyyKJgbfT1prfWMChrqGtLUeS9jH3rMmw/ctLC4TsmwDKyDKefHFD5548p2xD73x6OOvLF9Th4QAhOgAgGIXQBrSSWuDVDLZtnXi8MN2nz5jxupV6YgqQHSfefKNx59654GH/zP+mbdqGj2jtKBHwAggqDI1UEUQIC9R6vsWAUBTbcrc8+A748a9ed99r7322tfGaK0S8xfXvPr6V/vvP/LQI3eaM2/Be+99pzAGAAFS2kpDmjlgr8mvKi884tC9v5v8zcIlqwCcF57/WAL32COGDRvUeeJTH9YkBQCUDQCDwPrh/SYK8mNOrKkusJattSaQwKragAOTttbWNHgvvPDZyFHbH3fcjvV1K/7z+ocAlEpVW8upJl9ENzSmrQ2YkxbFio46sZXVDVO+X3rYoXt3aKXSftpvSkccOe6EXVZXr/r22wVuRHte8pDDRi9avODyKx8QQHY8Yy3ienUw5Ff0Y4Vel9q6xkR+UWlJiYhVmpFsEARA4ijHcWHR0uWXXz5WQKobVpx1+qE7De9Fyjallu2z99C8iH/HDQ/sMWrH/MKKlYtXAgEqUkohCohopVXYiEv5Fv3p85Z5XmrF0pqb/vlI2zZtq9pWTJ82M5KnnnjmpfFBwJ64sYa+A3u2Li00HFAm7KIcdlyIKiKtjLVcWdGWrWlKNgm6ri546KGXAm7y041tK+PDdhqaH4+g8TMKX1Fjkz9lznIU/uyzGS+/+PHRR+0GAChY3+hdd8NY4oa6eh6568ARowZqgIkvvJZW8TGH7dg6DsP/tO3Tz7247z5bKYBAG+tYcYhIiMVaLi7NM7bOihdYeHHiOwcdsnt5InL0sWNeOPCyTz6ZvseIXkJJ5cjK1Y0z562sS/r3PPDc0pXLhmzbRykCYCAGsY4iskpp/fo7r62oWXbw4Xt3blu8+34jxz/35jHH7k6OqxQRaEAmAqWcTK0oE1MijXVJ8PLatG7Fll2OAAmzKS1rnRdpW7e6wdEVqVT1jjv26tDhiIvOv2uvffaKFxQa6woDKG/zWKmb7G4IQ2PlFaV1tWsWLlreqV0H36RIxHGc0D+UTCX79unyyH1/EZu2ARcWxkREJAJ+gfXSf/3LIe+9+sGll91CZe2j+THmljFUpKxfU2EklXSOO+YKCHzrYVm70n/cdEZRgWPSrt/kXXfTOaN26JNO+1pTm7alhg0isgABgDCBtQzMbME4KjZv1iqNsURRnhGT8hseuOvvg7dq63uB62CbQkdbD9gFICMQixZ+8cmUkbseTYHjpfKH7zjo9LP3BwDyoKw4Mv7Ja0sSxjcYi0UIk35av/PGB4m86F23P+U4zLboow+nfD9jRf8erdBotEJsmD2RQKnIonlNEWpTUV7x0WffTp+zuFOfIVf88zmv0fdFP//Su3uO7MUsibzW99/z4r13jPUtC5rzzj1+5Ii+1qaVcgVYQESACFjwpZc+d3Tp+CfeezkK9dV60neLP/1y4Z+GtgNgRC+sBhgGVUEQsImhsay82HXis6YvJ0WBrWdWEcqfu3BpsilZ2bYsbHzgp+vOOeWAN15+/6rLH2zXszBWEL7t4jr92jehuummAgsBZNjQAYkC5+57xw4eeEV+JAYAn309MxZT/Xt1YdYF8byunUrXc31FtGs9vyjm/uOG84479i+rFvu7bN8LGJAIALK9QzOeT2shFsm78u8ntWsVu/WOpxtTZuSIrURYkUWArl06dO5QvtZjwx41FzNGEceP5hEBRFViyqxFDz/01LZD+peVxHzrk8IePdt07lC2lixgU0IWRQhV4KV6dOl26d/2q1nddOkl9/TbqnuPzq0BwJJSEadf/7Z5Le7os2+mT/p+RmWnjm+//oFliOa3Dnz9n39/0r/HfmBJq3jc0QDadeCbyfMfe/T57XcY0qbY/dv4fxfGS5YtWTpr2rfxiOrQoe1/P5q8bHUyGi1MNpr9Dthr1x3bWyNdu7cf0L+dSIamAUSEJAzo0MzpK7/8aEnb1lUfvv8xpyVe4EQdO/G5t3YYejyBILBa20YKEZWKoGdtYdwdtF2P8U89f+iRQ/v3aAUAK2q9O+55tKpbbOBWlbW1a1xVbH2KKLrlhrMOPOiKj99fPnBoN84w2DazG8gmAQuJ0Fqve6eyv1x47F8uuWL5yrq9dtujtnblffc+uPfeOz784DVAPGPWwkuvGmesZxUGJnnhGYdGXEp6awiNCIz4U6/zzjvpvL8+bNKBcMYJ7nte4DWhZAKrxgTMtbuM6tOxdUFpm8KRI0687pqH/3HVcRZSFoL7H3j9vbcLrLHpdG3PXu2OP2afbC8aQOLly8xfr3ja1VS9ZukrL30QdfVfLz0KAEwgaOT2O59r1SZfLKSSddtt1/eAfXa2tomIENBP1RbGi/caMQgAFi1e8rer7h85ot8eO/RJc3r5muRFl44vcH1to03J1fsfMfqxZ//rxAueevKmNmWub4AQjjjqr+OefPzsc/bFqCxYuuyia8c5jNUr61769yuxPH3pFQfPXbJq4rPvnX32iZf89bCUFySizleTFm4/8pRnJ7y/357bNdatGtC/1QH7DQsH2kgSgRBdAGTjs/HYAjhqwoSXGpNLJ7xyY7cuhYEnUQfPveC2iRNfOe/8gzq1TQQ+pdNNwBkosLXpZOD7GgDO//Phhx1y3r77nH/okQfFE2ri8+9OmTL/gQcuK0o4y1ak0mlfiRKA/v26X3bZoSedcb9p0mGawGZzRH46sJrL6aggSJ15+t5OVI8d++rtt42LOLzHbruec/axIlxZpRcsTT//0lsiyExesuakQ3fLy4u2b18ezQdECYLUKafs+/Enk5TyRQlKABApKop2qipAQCuiEAoSkaqqRJAyxvpD+na66Nzjn33hldPPGJMXz+/UsXTKlEnffBVoTXV1y0eO2ua4Y8aEfCkAKC2PlpQ5r7/6LvuilYzYafuzzztg6/5VAJCIRbq1T3z9+dRU4CntVK9ZmJevDtlnZ7YuK0VCbcoTLK6xbDh5ykmHvPvmt08/9vyuw3u2q8hrVRx59433rUkCxNLJ1VW9u86cNv3gMaM6lLvGpFwB14kdc/Sef7lwyuQpi7u1jxfmNb304n/FI4dg5O47n3nW/gN6tXv0idfaVbQas+8OGiWmrbUysH/VfqOHffr557vsNKhXx8IY+saytZ5SSpGLYeVtgNZlETYcIUilkp998cV+++7Qp0uhEeO6voOxIw7b4423P/3yy+867bNdJOZ07FiW52bWraijOlWVFsQ1AAwf3PXpcf+8/obHH3/0KYOmU6e2jzx4+YH7DhMAHYlUdczPz0cECHzvyCP3e++jr1atqNNIDAZFtYhVyk9f2TbZ8y4WjPikWGG0LmmWL6+OxaJVbQoQwLDf2OCzVVo7IMCMADYvXyxhfX2QSFBEA1iLKpZMUyqVKilEQmSI1jX5QWCLC6MaDBI0eZBMegWJmEueFTY2vrqmrqDQyXN0TZ1PbiQbm2WlIBZ1tQQIIuTUNXlpax3tggXXwYI8DWBTXtJ1Ip4H9SkT0S4yMAKCdTXmRVwRFhJArG/wRFRBXCElhaJNSdVQX1NRGvUCVZ+CiCaFwJY0MDjG9yQezYu4HqIVJEEyoqvrUgnXVWKbfFFOBFkiDsXySQAMBw31KWCnoChGGID4DILo1qcplWwqzo+kGoyb70aiqNeL3grUNaZ8Q0UFUWS/ps6L5eXFooiUqfjF6Kys9aLKFOVpz1Bdky2KRyIOgrDPUl3v5+c5iSj4QTriJnyGJUvXpE1Q1a51XEPge1o7Hvv1dTYei8UiIMxMxrOUTNriQlchg+i1IfOfbGNtdlEQEQjYilKR5oAdhPHRDCN2vbi7bWa7QJgDiCHdJdv5MmzvAWHEmbMRvdBmNQAOrs3ApCzjNsMIEBEEzhRFQtUi/s+WPQQmdEQ0EgGEK6YCCHM7FdjQAsx07wEAYAQyLAbRRaCQ9ysACH42lMkABkJKhfggDgAAWslE9Ftm9DNkSs5Ccx9oKxgaQxJyQlBR5kgNICIWNwAWIABYBqCMr9KIMGJYyBk4LBQMLFawufRN5lMmsyIJAwKzRcLmUnXMAYWDQAGABqDMyKEFDG1/BoTNIzdvHrCyT04gk/ad2S1meCCyjrknBAoABXwEt3lFDf1hzfTLMGEBUWfSNQUEspMDs/uRTE1Yu5asEgbxMVM7Lay31rzPDecYogAgC4kIAQOwRWQQEdCkUSDTBwlDzoMQaADksGYVAwIJgoFAMSA2t1JUnClWo1rUVxDOBgEybCcRAFGkARQwMNgQNwSUKfOBEB4W1vvHsJI0bjiJLYBFVABKxCI2s9Ay38RhH18J9Xh4ZEgjYxHKlJxpSRMKGz+u5SyyQFhejpoHVjAz4JtNTd4MYGW0S6YPQHPdZYQN2Pth9zZEUYAWRIVV9iHbj3ndHrfNk50zjC7MJFZgFsotLlSyRc4zTzpkziBwRoWABQwrILCAhAeEldgBBYiyxxsAnelLIAgChB6gk+lhKYyiBA2gQkEWYQqUkAgShecjyz6FtXIZw37TIjbLxoOsfrWWWZECUABGGIFVplFmJmaCWaW+sTyiFsO0lvTZTFFDFkASAgBGSxmTKLtoSDYtsQVdsZm9KCCUvXHIzBmDoLNVhmWz4zmbrbHWpbnJupRd3IAAJz/6JvzAB1t+au2/2DzvUCRkbDX6aVROVKEWDyhKYgWNZ2PpVFMi4iC5dV6To918rREMkCTT4HmSKBDhINmoXCcaiVkSDWKFIDCSapL8uCjlg8lHZRo8ZtaJPGQTaCeCiHXplJcy8Wg8L4Y+eGCNw9GkFzBBXgzBEoDyONmUUgX5WpOnKF4fBOlGTzmqNB4DAGO9pAfMqAgAlQHQwPEorm1+/mOUUNnAmsZwjuEPDt9GDPDM8RsAN5y3kskL3xyttXlljJoLVlGGL4UWwgKy4Quy/za/fvzNH/ogbvRfzuhLIRHFwprw7ruePPLwC5MpYmAxRqwQxsY9+c6YMefVN/hN6fSBB516y62Pk0JjA0Rn7CMTxhx0en2TrKpO7TX61Oeef1eRCjhtmYn0O29/vOuoE76fsoIoLowszumnXXnxxbcDKiKoT5rrbpyw8w5/GTbstBG7nHDbHc8n044VzQQnn3rpNdePJXQDDkjRMxP+s/fok+ctblAUf/aVT0btecqw7U/edtg5hx59w/TZy9IWTz7l2p13vmD74Wf/acfThw499uDDL66rZwQVptVjZpB5Yy9p8YNkfw01z3rHSIvD1vtIePw644+Z3BECUCg/qx/WZhD9MpTWjItD6LesESDIAgYhky4vNgDQDfXuyy9+//IrXx518KDABOg4NU2pBx56cenCwLeEKLNnNfTqwQDAwgC4YnVyztw1DI61zvfTVq2qSQKQoGXUAFBT602dvqIxTcxsyWPQ8xatKSxQiOAF7jnnXv30U2/svsf+fQd0/vzLjy75681zF63+5z9PRoS5CxpZ+wiZxi0N9WrK98sU0eSpC889/YbOPTqfdMLw5atSb7z2yppVozt1bDNjyhwdbbXjzkMCL+mJ37Z1oZOxvkPzCDJWxMbXRdiYHQEb8rl/4H1sSWFuoTRMs6WFCL8dsESYJRDAFmWif9tsguyqz+wjZXJJHSffjZU+8NDze+zVv8hVSPTMhDcmTZnXq0t/FhbiSKRIq0To4gUA14lHokVEpDVG4sXaiQIAoRNuAkhFI/mJaDxGpBxXMbjR/ELlxgjg5Vc+emL8f666+sxLzj8SAXwec/kVD91x5/jd99huzxF93WjCcQsAQCEBgOPEopH8/Dz90dvfBo3qwXtv7NFZAcCqv+xXlJ9nfeMob9c9e15z+ZEtGa0AFjFgEEBN4GT6wa5jK/wUYMlPGsuNpCDotex6sSCCoDaDCL8ZnHcEcIRh/sLl6bRVpBlZsrlWsoGlJD8wg/CHLKiNWWItRxSFkDmeiLZqXSxsWUQBBKaptCI+e+7yx8e/cd5Jo1eubHjwoeerqrqJNCFYDJvwggUAFd6vKBFSIBp9oCYQCwAYNkgCQCUWcdrMpa7y0inDTqS+3o3mIQD857W3uvfseuophyFw2ktGI/Hzzjvkqadef/WlT/cc0ZcxLehDNgVCxGeEAJyStvF6b82NNz940vEju/dqV14St+A1Ja0HeYtXyMz51SYdMJjS8nir4jgKCToiUp8ydXVNDukNQYI/rLtkY4fhjwCtxbMLO7yH3gnlYElpXFO2AuavGYTO7MIYwDBdcOHfp3w7Jxottusm9f3aojXX1608YP89brzxoiBQ4YYxmU51aF8ydFj/O2575oSjRj814Z2muuDoo3d+7OFnERxCQdTZ1iUegIthq0nhMN/BUtjpD2y2NxiQ85eLbgJvDdio1tEmq6q69ROAZSuTHbp2T+STsSlXOcJBWXFej56dFi1eAgCEVoGRZmeKWIXRxsZgxM7bHXn8Lk898+LECa/16t7u0CP3POKoUUEg+YUFL/77/ddefzcCqTV1q6+55vxzTz7AtxYAXKVfe+WtK6+4qSBeaVnWtdpxY0b8D5DT5cet7/W7VzB6ipSfTrWvKnls3J0lRVFhXpf4jr84sKC53btS8ve/X9DU5GlyGPm3XQopMKa8pABAtBa2YZdAnWyqOf6YXSY+P+EfN0587d/vnXzSEWVtosl0gxAZVgxWIBCxhlNa8gNJMwaMKBIhG5GQe2sCUCikmD2R5J8vOK1HxzwvDREV/dv1Y1PpRgTIy1NLV6WsQQc0B0iO8llWrlzTu193ABATAxtBAGtZmB2KOgDKpOJu+V03//XEYxZ+/sGMZye+e+65NwkGJx+3T7LO7rDtNscf8yc/nQqs3ap/Z2HWlHGR7DB00N13Xos6Ij8rMWtTExoQkcCYWEwl8jQIZz27m5bduslLIQIosUTQp1cX2KLCkCYk4EwBDK8p6NGt/PTT9r3i0rv79tz62GN3f27iW4q0BT8/ml9SEpu/YC6gikXLAXD6zJmFxXn5Ub263rIYN6IUkYqFiUNAIMT+iB37DupdEn7XHXe5kCIA2G5oz8uvmPDh+7NHjegKmgHojVc/njp14UmnHAkAiYLCqTMWpAVieXEAmjJjRixhiorz2QaacOigDkMHtT/m7F2Hb3fOpx/OOu1E8IJl/foM32+vrVvclY+gAVnEtqsqb1dVviWHWKwAZxGyaQDdBGCFiX6IgGgRkDks2Yi/deOpjHNZEHWmPyUACbiobEqOO3zMow8+f9DBQ4vylPXYJlWyMRktL9hrzx3+ef2D19+41V67bvPu+5Ne/fe7Z5x1fESB5/vKKZ4yvfrtD783jZQMvH692oLkEzteQ8paa9hTEuXAOBAHhgP2H/3AY++deNpfr7zyvF5923315dSr/3b7oEFbjdl3GIDdbc++55x3z6VXPXPIAUM/+3TGfQ+9cdChe7YuzXvsiQnPPf/2GWef17l9/rdz5ixbsnSvnYYhQDQWnTln+Vv/nep5jQwxRbLjsJ7xfMxmrvrMG8uaF9y4QbqexyrzK25iCVYfAUEUoCJSPyd9Vf9kDDbfoYYWxVUE7G8JLAQF4LbwLFsAYKoGrOfAlJcmnn3mtvKyIgFwyIBtQGsB4KzTD543a8FNN9x+642Oseldd9nh9FP3FzAofiLCE55++fmnx0VswdLVCy6++OjBg/r5pkYpo5RiySNkpjUGosDQoarkoQcvufTie84+8xrSyho1fNhW/7jx7NZlZI131GG7Tp668P67nnjwnntt2h2+3Y5/vfBIK1xaXDxn9urDD7tCK0l5tUMGDzj99F3TyVTULXnjrS8//O+HbEza6oIC/O9b98fzy60QIQICKWiOvGxmTSDctKeD4mb2iT87Jfqne95lrZ2V8b83e/3pN1VYa/sCEltGJdPnLKpbnRq0VVflaCIU8UDcJUtWzZ27cuuBXePxCCD6Bj79+LulS5e2adt6m6EDoi6g+Omk+XbKLJ9dhaAgmgrqOrRvnZ8fm/b9/P79uxUXREQUgv/11JlIscF9O1vrKxVJNsEnn09ZvmpR27Zttx0yIM8Fw0niCGgVAHzx2dRFC+aVFbcdNnTreCIwDJqc6jrvi6+nr1q5olV5q2237VeQT0GQ+uzb2elAu4goyohSOjVoqy75kSivc7P88+btprnOce2zzkT1NxJX+jXZDb8XCckD2X7JILx2J5F5UyyzIIb935pj3iwMLEKEG9a1CkdUwkg1ArPVWjeTRphlnRZPINZyeBJmRghLdmWj0hC2AOaW3yIsLEy0kYbcHAbv/vjyeywVuanAQkRrrQgoRS13TyLCLJlwM4QPHkQsIFOLImUclurPsn8wU0wEmpsQhoXXAFBlaoFYltCDJkRElKErhRDP/ithYForBdkEO2YWCVuCZ/uihqfJlAMMUa4Vqhywtry07LXUTFpsyUrL1IqR5h7gHDrrpdnhKgrXD7FnbIzsyajl12GGoJGlgqGG9avZQMtLanElkmWVAYBtaWqHlWEypUjg/xNg6T/0DTTrp+aeIuv9Kft282EZdgj+TzMje4INoEwb29Cs89Ut8d0CkeH7Yd6HCquwh5Fm/P9h9ft5scL/ZdrjBj/DL3f+H9o54yZikdY3qdZBxv88G61njW0YR1n3TVz3e5rfXP/rfoVR+4O1POHsmAoIAIYkuyzrV8IGJBL2bBYQIZulw1rLSEBhMb4ww1TC3aUQImXIbiItODnADEhh6TYS8QEAcL3Fi+CHfxXBFg+bs8+3mavYwqgOO1hgM86aiQYtSv430+WkhSYK69VguDhSi6KWDECyHvkEg5CS3NKFIIgQkg1DunFmqy6Cgs09ENebWZJNd2su7Yehlaiyy68FlA0IVZhdwVuWxctQcMNnuq7+DEvPheffNOqf3qx5IIAhBUVAQgqRZhEisMYSChIIWJCQDM8KNaIVCJgRQGWq8mGGXLtuuKr5QWbrQiEjIFttLZNDLBIm2jXX1BNZr5ixrKuKpCXCMGyCC9nOKNiihP+6zeCzrjJZX7dlQljZ0zILawDNlpVGARaArGtRtajI2HwSylxJpl4fh12mpCWRJcyDE2Mta3TDu82yhde9TWRmK0wAqFRzRBkzXKuNKCxZ13cQtgeTcD/LDEi47na1Zddq3KQsHb05qAIEEMIwj9uw9YkiJADA2nEAgNkAMCqtANh6QGEta3F1FEAs+wKCa5my66kYyXDcJVQwKRaFqHSEQEQgQGBAEmEEzOzYoKVNkyWKhVOYGTHsR6MyteCoWYehQCAS/iChGbTuvkA23CtkOtRk9BMLBqFfUUcUW8vghxXeMk0LsBmIa4eP0Al/sOwpUigY9plq9quHt6MpqinUQr5ARs9Dli+/9oJYtNYAyGwIMxNSpOWUzQIio6ZlHcRlNryONUY7GoBFZO2kCvfIa4/fhIV1M3ybKEIgurbBW7Ssur7RkIpaCYz4fmA/++yr1atqRRBALVq0ZNKkKYSKLVsrIM6MGQuXLl2NoECUMDCzAIS1l2wYuRVhi8IojACEpBUVIKq0n37n7fdr66qZrUjA1hPxWTzL/np3a1ksg2VgFmZQ5CC6GbQCCGBj0l+xsnbZiurVNTXGsggyA1sAIbbIFkEUW7AMImBtpjAUZ1o9CTMIY3iRhI6ifESsqat+9913/SAAABHDEggYEd/aQBjZhl4xFEHLVNOQWrqipjHlaYpaBssojAJorYggW7AWCJ3FS2ufee7N5SuqmdFaNpZFiEPahGDmshkR9bJlK9979wNmNEYso7UMgJbJMjCjZWEBy2JYGJAZAJVlYEFrxQIawanTZjclzfffz21oSHE4gJaZQwXIuJZ5R78esJCtIOJ3U2adcspFt93y8KknXzfxhY+QHEdHPvhwysefTI5ElVLK8/npp19MJgMQ0kohuIT6tlsemjt7MZEWUQCglBK2iiJESilFGL7pEDlKaSKqqWl85eVPrI1agWkzZnqGHJ0PoJWKiWiiqFax0JkkAsxsjFWkNClNSpEiorff+njB/OWEDrNFgOra1FlnX/n3q+6++up7773/WaEIkSbSSjmGUSlHKcdaUMpRShEprR2VPSBgq8hR5IS/EuklS1e89ebnRI4XeFOnz0CMaJWnKKEoT1gTRZWKhAeLKGuQUH/5xYwTj7/o1psfPfXkS1994yMiRylFSluLSrtISilHKd3QaK69+s4vPpmVThqtHEWOVhFmUqTC5i5EpJQi0krpxobkjBmztVZau0o5SrmBRaWUUloRaSJm1qQcpRSSIsUWNCmFpJXWpFbX1N5514NLl6+57fZH0imjlFaklNIIxMwsm8Ne2YwapCJsQOlvv5nWv2//S/96wudfzb711rt32WO7iS+89umnkwf07xONJ+YsWPHII+MDH/MLWpOisY9O+OabKVXtOqV8Km/V4Z57njvqmH2Mz0889sxxJxz2ystvfPjRpwXFkTPOPIkt/uv2uwBVq1YVffv0/uabSXff88rlVzdsu223koqKeH7pzTc/OW/ugt69u596+v5vvfXVm298EpigW5fKk04+ANASRabPXfLk+AlNjd6RRxzS2FT3579ct802W137j/PLigsAYPqMeTqv4O47LvEBDMvk72c9/fgLnpcaM2a/Hf/U/447xy9ZvGq/A3ZaMG/NN19NM7Zp+Hbbz5ozY+GCpYccNmbH7XtP+m7BY49NiESdspJW2wzp8+KL773z2pfX/TNSXM7devRuaEhef/2EVWtWDBs28MjDR4578o1pU+Y31Ndtu92Qww79kzVpAPX5F18OGTLoor8c89Z/Jz/44FO9evd5/OGXPa/h+ONHf/PljPc//LSktOTMs455+OHxH3006cKLz61oU/Kve8fPmTtn0KCtDj5g9PinXv3qq8mVlZWjR4966aXX5s6Zd8BBu2sV7913q+Urau/81yNrahr32GvHffbY8f6HX5oza2FTY/XOf9pt/wO2ffiht+bMmVvbsHTUyFH77bv9O+99+frrb+fnJ0495chlS6sLC0t9X+LxwryC+F33PTl71vzhw4btv99OGS2FuKkbTNycxgoIADBz1pKy8jaNjf6UqVM7dG332mufT5jw2ujRO7/51ocPjn3t+n8+UFDUtkOnXtdcf8ej419+8+2PTjrp8PrGFGho8Ore/eAj11VTZ8yaNnPWq//578SJ7xx/whGdu3Zbuabxun/cU1RWdNRR+7zw0uv1yerSViV77L/N3rtv+/FH38+ZU3P/A08tW7X41NMP+XbypLff+fKttz9J++boo/d/7bUPpk6bo3WkriF5xZU35sUrOnXpfcONd5GK9O3b/6yzT4nH4wEbAFi8aPW8OWtuvXP8ffc9sWDusn9c/69thg4cve/eY8c++92UBS+++H7f/v06du4ybvy/e/btscNOO1951e0DBvbv13/g2AefrqlPXn/DnQMG99lj710efeJJVra4LH7IMSOHbdfznXe/Wrig9pbbH40k/ONPGPP8C298/s3cV1//b2lF8UGHjnnosfFLl1W7rgKAxYtWtqvsuGp1w9dff9+9e49Zs+e/8upru+++w4cff/7Sy6+fcOLBVuSpZ15u1bb1TqOGjxzZ5+ZbHvn22yU777Tnk0+98eijr93/4Lihw7ffZbedxz761JffTDnsyCM7dmz/9rsfLFmx8h//vLdtu3ZHHX3QuCefnjRt3iuvvtmtV5c99trjiScmrqqtf+Hf/+nQpeOee+09btyL//1w6u23Pzps2E7VNcmbb3985qwVbdtVzV+0qG37yvvGPvPlpJk7j9xl7MNPf/b5t0o5WYbFr+5uQCAnYFi8dNnCxWveePMdIn3Hvy657ton2rZtu2jZ4q0GDG5q8hbMWzJ44KCGhqbh2w/84MMvzjzj3AF92s+eXV9RsXjJ0sXduvd0tZo7f1HXnt2//Pqzs849eqsBXbYa0GXGvMWNdU0X3XYcAAwZMqxjl8q33/5kr72GVZQWLl9e17VLt/f/++61/7iwJN/p1LXdwkUrhOyfLz6+feuCTl2qwpzsWXPn19WkCwqKG+sbhg0fUlNX3aNXh/59qzxrQBgAZs+a26t7t9atWufH9ORvZ3Zo1/ngMSNTBl6Y+M7kybO2Hbb1UUeMmDl/RbuqyuOOHjV5+pIdd9p291GD3nK+W7ys7Yw5C4uLS48+ZDcGGDhocPuOVU1vvnHk4QcUFkSrq1NVlWXV1VOvu/piAOjSteO06QvLW5Wdcc5BqZRp36k8mucCkm94xfI1b6/86NNPP1cOXnnFGY+Ne+m4Ew/aYfu+45+ZcNJpJw7o3232gqXTp83WjhoyZECbViXfTvqyT9+hy1etGTiox9aDuxeVnvLW2x80NtWfceaJY8eOf+qpl08++SAWTcq1wmecciAAjCsrmzljYefOHU88ao95S2qqOrZeubq6fafik47fdf7Suk5dO33z7RztFNbVJ4tKinr26jllyrRthvRfumxJq7al7771YfsOnZYuXzNw4NbxgsTPYTlsmsZiZkVq3oLlNbUrb731r2eediyRFMQj/fp3BfY12LLSyCGH7FxaGgFsZKjZY/cdhg7e5v57Hn78qReuvfqmLp0qE/lFX30+7YknX7/rX+O6d+8+YOtBDz743P0PTrzy6jsSsUREJ2669bFrbnjg/fc+79yx4/LF1W+/8t28RSsWLZzao3ub8rKKG66+7/Y7H5/2/cxuXTpWr1lcXhr9fvbc6jXLO3WsFJHKNq3KSktAUtY07DpquEL7xecfffzJVwhCSNbyzBlfH33MqMMOHrHP6B0Hbd15wfwpDz0y4ZwzL+/Zo12ysa6oRJh58reTYhER4f+++3oijsLy6ccftqoo6Nqxcs3K1Q+OfeG8825fNGd1q+LiBbNXv/L8l3Pnr1q5YsawYb0UyPX/eOKKa25ralpVWICpxhot8NGHn1hjSoriAGrO7MWW0zfefMG1155/280XFBVGZ0yd1rlje2bp26f/2AefeuiJ8Q+PfWLETjtOmfxd+8oKAejZvQubtJ9uGLh1/+o1K6urq8tKW730wtsvv/Rmty7dFi1c8cor769cvmbwwP611Q133vPUORddmchPcKBDn90H//2gKJG/ZN5yR6GIfPrxZyKNw7fr6zpMmM7Pd7bfYet5c6dVlBdNmvxV1y7tOneqDLw6Dhq23rpPvz5djDWwiWWxmm2sTe2wyoCYTvnt2pf37FXZtXNb7UBeYd6IPw1srK9bNG/hVlv17Ne3U5++vSZ9801pcaJ/357bDR2QbGporK/da8+dBw3s3qtnR0VOTc3q3XYbufXAXtsM6Z32YNnS1TvvPLxXr6p+/XtMn/Fdm9ale+81okf3du3bt1u+eGXXHm3aV5X369dj8KC+SxeutCZ9zjnHlZYWt2ld3rVz+3TK61jVoVv3Smu9ooKCbt27Tvr2q9Li/AH9enXr3DGZTEUjkR49OiGw75tEQbxPv65aB8Yky8rKu3buNvnbmQO37nPc8fv5Kd56QM+ysmLPr+/Vo0ebNq0RzID+fVu1KiFS/fv2bt+utFfPnpMnf9eta+Xee+7ctVtJm4o2K5bWdO/etn2Hkq236jugX++Z02eVFuf9+bxTIo7u1qVLVVVp4Hvde/Ts2K4C2Xhpbt+pqnevto5Llhut9ePRgq0G9I7mY98+PY3vLVoy94Tjjhs8qHvU5a37Doi4sM3gQYsWrWhqaNhmcP/CeGLy5O+KS+Jnn31CQ/2aaVOnjd5rl11GDSktjQ8Z2KN3n17fTZrcqWPbM087gRB69+raum2xiN+nV++S4kSPHp3aVpZ6ae7Ro8O2g3sVFudN/m5yzx6dOndtU1pS1Kd39/z8yFZb9Rm2zVaLFsxpSjYMHtS/vLQQgIkU4ia3ad2MDqthCxAFAIFtQHG1jjCIZFLIAQD8wHcdt9ltw9YopbMfDqxYne1BaoEZ0g5kSpoF0uSgAsj81VijMx80ANqyIYJmJ37oAmax4V5SrA8k1mqtN+IatmwJWQSJNAOAeCDCrHWmbD9YTimKhSqZKGR6CSkEAGsDpRwAMJzSFFs7drbOUYXNF2ONVVqtF52xnFIUBUC2AaEFigKAlRSIBvCFtdYRYRH0AZDQzS4LPpEDjCIeKgT48WKNFkAFNuWoWHaQw/INYGxaK7d5URJII0QBwHC6+REwBAROaJlbYdWiiwqzIUIR2oxY5uaxGzj7AEhEREJKE1v2Q5e/Iicsr9tMigo9VS1/bUmZCn8Np4UISMbZi4qIhVkCpTB0YwIA28yRiMAiYcskydRFCd2AOqSpKKXC0VmHicWM1FypBrLXubacE5EKi3AAYujRbu5vEx6THS4kojAbBxCFhWjtX5Eo5E9g6MhtMeOz0zLj1xWw2Vi3ajkOWdYXgohlG1J0IMvXRaSMtxMQQYUFVJorFmulQ39v+ICaXaThxbQk+YSPIPMomcOKFNLiMja75dbmA6tFDD+TaC/CYaFHXD+cxBuySn5CPHsd/gk0pyCt3yIBs98elpmEsGdTC7NANhqIWL9ZkqybFBq6y0VtLDYAG7u8n0TB2NithmExbNG8WX7oUpv/ui5vYsPYAP6Ur/7JLoDNBJberC9rvmhc5wrCgCtu5PiNxPI2Ni6QiaKt91wQpCUXBTe4GFrvUz88oLgex2EDhGUoU2GXpo0GnTZyeRvjY7U4P/7gtMnEQ3/Eqb2u4ZxtPfxDbcay94W/UCLCb1i74Qe+DPEHqY/44wppgwNwo+fA/xGu+ulzCzeGAFyXYqV+4vVvlI/1029/YxvzHz0e15uoP9I3eQuTvH6HRL/NHhH65abpL8Zk+glrEW7itf1PpP5/RfT7VcPePweUm2cl0K92/fSLHo/we02+IMhJTn7x+Y2YA1ZOchorJ38QkZY5JznJSU5j5SQHrJzkgJWTnOSAlZMcsHKSA1ZOcpIDVk5ywMpJDlg5yUkOWDn5PUouCJ2TnMbKyR9HckHonOQ0Vk5ywMpJTnLAykkOWDn5g0jO3ZCTnMbKSQ5YOclJDlg5yQErJznjPSf/lyUX0slJDlg5ydlYOclJDlg5yQErJzlg5SQHrJzkJAesnOSAlZMcsHKSkxywcpIDVk5ywMpJTn4xybEbcvKrSC4InZPcUpiTHLBykrOxcsDKSc7GykluKczJ/3H5f0fC+WIgDr8cAAAAAElFTkSuQmCC'); }
+.crm-chip{width:40px;height:40px;border-radius:9px;background:#fff;background-image:var(--crm-logo);
+  background-size:88%;background-repeat:no-repeat;background-position:center;flex-shrink:0;box-shadow:0 0 0 1px var(--border)}
+.crm-line{color:var(--dim)}
+.crm-footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;
+  margin-top:46px;padding:18px 4px 10px;border-top:1px solid var(--border);font-size:.72rem;color:var(--dim)}
+.crm-footer .left{display:flex;align-items:center;gap:11px}
+.crm-footer .mark{width:28px;height:28px;border-radius:6px;background:#fff;background-image:var(--crm-logo);
+  background-size:86%;background-repeat:no-repeat;background-position:center;flex-shrink:0;box-shadow:0 0 0 1px var(--border)}
+.crm-footer .ver{font-family:var(--mono);letter-spacing:.04em;white-space:nowrap}
+@media(max-width:600px){.crm-footer{justify-content:flex-start}}
+
+</style>
+</head>
+<body>
+
+<!-- ════════ CODE SNIPPETS ════════ -->
+<script type="text/x-code" id="c-rng-ex">
+import random
+
+# Un dé à 6 faces, lancé 5 fois
+for i in range(5):
+    print("Dé :", random.randint(1, 6))
+
+# Un choix au hasard dans une liste
+serveurs = ["srv-A", "srv-B", "srv-C"]
+print("Serveur tiré :", random.choice(serveurs))
+</script>
+<script type="text/x-code" id="c-rng-dbg">
+# Bug : on veut un nombre entre 1 et 100 inclus, mais ça plante parfois.
+import random
+n = random.randint(1, 100, 1)   # cette fonction prend-elle 3 arguments ?
+print(n)
+</script>
+<script type="text/x-code" id="c-rng-dbg-sol">
+import random
+n = random.randint(1, 100)
+print(n)
+</script>
+<script type="text/x-code" id="c-rng-fill">
+# Générateur de mot de passe : assemble 8 caractères tirés au hasard.
+import random
+caracteres = "abcdefghijklmnopqrstuvwxyz0123456789"
+random.seed(42)            # graine fixe pour un résultat reproductible (tests)
+mdp = ""
+for i in range(8):
+    mdp = mdp + ___        # ajoute UN caractère tiré au hasard dans 'caracteres'
+print("Mot de passe :", mdp)
+</script>
+<script type="text/x-code" id="c-rng-fill-sol">
+import random
+caracteres = "abcdefghijklmnopqrstuvwxyz0123456789"
+random.seed(42)
+mdp = ""
+for i in range(8):
+    mdp = mdp + random.choice(caracteres)
+print("Mot de passe :", mdp)
+</script>
+
+<script type="text/x-code" id="c-log-ex">
+import random, datetime
+
+# Simulation d'un datalogueur : 5 relevés de température horodatés
+random.seed(1)
+maintenant = datetime.datetime(2024, 1, 15, 8, 0, 0)
+releves = []
+for i in range(5):
+    heure = maintenant + datetime.timedelta(minutes=i*10)
+    temp = round(random.uniform(18.0, 24.0), 1)
+    releves.append((heure.strftime("%H:%M"), temp))
+    print(heure.strftime("%H:%M"), "->", temp, "°C")
+
+print("Nombre de relevés :", len(releves))
+</script>
+<script type="text/x-code" id="c-log-fill">
+import random
+random.seed(7)
+# Simule 10 mesures de capteur, garde la valeur MAXIMALE.
+maxi = 0
+for i in range(10):
+    mesure = random.randint(0, 100)
+    if ___:                # quand faut-il mettre à jour le maximum ?
+        maxi = ___
+print("Mesure max :", maxi)
+</script>
+<script type="text/x-code" id="c-log-fill-sol">
+import random
+random.seed(7)
+maxi = 0
+for i in range(10):
+    mesure = random.randint(0, 100)
+    if mesure > maxi:
+        maxi = mesure
+print("Mesure max :", maxi)
+</script>
+
+<script type="text/x-code" id="c-csv-ex">
+import csv, io
+
+# 1) Écrire un CSV en mémoire
+tampon = io.StringIO()
+writer = csv.writer(tampon)
+writer.writerow(["heure", "temperature"])
+writer.writerow(["08:00", 19.2])
+writer.writerow(["08:10", 21.5])
+
+contenu = tampon.getvalue()
+print("--- CSV produit ---")
+print(contenu)
+
+# 2) Relire ce CSV
+lecteur = csv.reader(io.StringIO(contenu))
+for ligne in lecteur:
+    print(ligne)
+</script>
+<script type="text/x-code" id="c-csv-dbg">
+# Bug : on lit un CSV mais les nombres sont traités comme du texte.
+import csv, io
+data = "capteur,valeur\nA,12\nB,30\nC,8"
+total = 0
+for ligne in csv.reader(io.StringIO(data)):
+    total = total + ligne[1]   # ligne[1] est une chaîne... et l'en-tête ?
+print("Total :", total)
+</script>
+<script type="text/x-code" id="c-csv-dbg-sol">
+import csv, io
+data = "capteur,valeur\nA,12\nB,30\nC,8"
+total = 0
+lignes = list(csv.reader(io.StringIO(data)))
+for ligne in lignes[1:]:          # on saute l'en-tête
+    total = total + int(ligne[1]) # on convertit en entier
+print("Total :", total)
+</script>
+<script type="text/x-code" id="c-csv-fill">
+# Calcule la température MOYENNE à partir d'un CSV.
+import csv, io
+data = "heure,temp\n08:00,20\n08:10,22\n08:20,24\n08:30,26"
+lignes = list(csv.reader(io.StringIO(data)))
+somme = 0
+nb = 0
+for ligne in lignes[1:]:        # on ignore l'en-tête
+    somme = somme + ___         # convertis la 2e colonne en nombre
+    nb = nb + 1
+moyenne = ___                   # moyenne = somme / nombre
+print("Moyenne :", moyenne)
+</script>
+<script type="text/x-code" id="c-csv-fill-sol">
+import csv, io
+data = "heure,temp\n08:00,20\n08:10,22\n08:20,24\n08:30,26"
+lignes = list(csv.reader(io.StringIO(data)))
+somme = 0
+nb = 0
+for ligne in lignes[1:]:
+    somme = somme + int(ligne[1])
+    nb = nb + 1
+moyenne = somme / nb
+print("Moyenne :", moyenne)
+</script>
+
+<script type="text/x-code" id="c-sys-ex">
+# En supervision système, on déclenche une ALERTE selon des seuils.
+# (En vrai, ces valeurs viennent de psutil — voir l'encart « En local ».)
+releves_cpu = [42, 55, 91, 68, 97, 30]   # % d'utilisation simulés
+
+for i, charge in enumerate(releves_cpu):
+    if charge >= 90:
+        print(f"[ALERTE] Mesure {i} : CPU à {charge}% !")
+    else:
+        print(f"[ok]     Mesure {i} : CPU à {charge}%")
+</script>
+<script type="text/x-code" id="c-sys-fill">
+# Compte combien de fois la RAM dépasse le seuil critique de 80%.
+releves_ram = [70, 82, 65, 90, 88, 50, 81]
+seuil = 80
+alertes = 0
+for charge in releves_ram:
+    if ___:              # condition de dépassement
+        alertes = ___
+print("Nombre d'alertes RAM :", alertes)
+</script>
+<script type="text/x-code" id="c-sys-fill-sol">
+releves_ram = [70, 82, 65, 90, 88, 50, 81]
+seuil = 80
+alertes = 0
+for charge in releves_ram:
+    if charge > seuil:
+        alertes = alertes + 1
+print("Nombre d'alertes RAM :", alertes)
+</script>
+<script type="text/x-code" id="c-sys-local">
+# À EXÉCUTER EN LOCAL (Thonny / VS Code) — pas dans le navigateur.
+# Installe d'abord la bibliothèque :  pip install psutil
+import platform, psutil
+
+print("Système :", platform.system(), platform.release())
+print("Processeur :", platform.processor())
+print("Coeurs :", psutil.cpu_count())
+print("CPU :", psutil.cpu_percent(interval=1), "%")
+mem = psutil.virtual_memory()
+print("RAM utilisée :", mem.percent, "%")
+disque = psutil.disk_usage("/")
+print("Disque utilisé :", disque.percent, "%")
+</script>
+
+<script type="text/x-code" id="c-re-ex">
+import re
+# Extraire toutes les adresses IP d'une ligne de log
+log = "08:31 connexion 192.168.1.10 -> 8.8.8.8 echec depuis 10.0.0.5"
+ips = re.findall(r"\d+\.\d+\.\d+\.\d+", log)
+print("IP trouvées :", ips)
+print("Nombre :", len(ips))
+</script>
+<script type="text/x-code" id="c-re-fill">
+import re
+# Compte le nombre de lignes contenant le mot "ERREUR" dans un log.
+log = """08:00 INFO demarrage
+08:01 ERREUR disque plein
+08:02 INFO sauvegarde
+08:03 ERREUR reseau coupe
+08:04 INFO fin"""
+erreurs = 0
+for ligne in log.split("\n"):
+    if ___:                 # comment savoir si "ERREUR" est dans la ligne ?
+        erreurs = erreurs + 1
+print("Erreurs :", erreurs)
+</script>
+<script type="text/x-code" id="c-re-fill-sol">
+log = """08:00 INFO demarrage
+08:01 ERREUR disque plein
+08:02 INFO sauvegarde
+08:03 ERREUR reseau coupe
+08:04 INFO fin"""
+erreurs = 0
+for ligne in log.split("\n"):
+    if "ERREUR" in ligne:
+        erreurs = erreurs + 1
+print("Erreurs :", erreurs)
+</script>
+
+<script type="text/x-code" id="c-hash-ex">
+import hashlib
+# Empreinte (hash) d'un mot de passe : on ne stocke JAMAIS le mot de passe en clair.
+mdp = "azerty123"
+empreinte = hashlib.sha256(mdp.encode()).hexdigest()
+print("Mot de passe :", mdp)
+print("Empreinte SHA-256 :", empreinte)
+print("Longueur :", len(empreinte), "caractères")
+</script>
+<script type="text/x-code" id="c-hash-fill">
+import hashlib
+# Vérifie qu'un fichier n'a pas été modifié en comparant son empreinte.
+contenu_recu = "rapport: tout va bien"
+empreinte_attendue = "f6d3..."   # (valeur fictive)
+empreinte_calculee = hashlib.sha256(___).hexdigest()   # encode le contenu reçu
+identique = ___                  # compare l'empreinte calculée à l'attendue
+print("Empreinte :", empreinte_calculee[:8], "...")
+print("Intègre :", identique)
+</script>
+<script type="text/x-code" id="c-hash-fill-sol">
+import hashlib
+contenu_recu = "rapport: tout va bien"
+empreinte_attendue = "f6d3..."
+empreinte_calculee = hashlib.sha256(contenu_recu.encode()).hexdigest()
+identique = empreinte_calculee == empreinte_attendue
+print("Empreinte :", empreinte_calculee[:8], "...")
+print("Intègre :", identique)
+</script>
+
+<script type="text/x-code" id="c-cam-local">
+# À EXÉCUTER EN LOCAL (VS Code) — flux d'une caméra IP réelle.
+# Installe :  pip install opencv-python
+import cv2
+
+# Flux d'une caméra IP (RTSP) ou webcam (0)
+url = "rtsp://utilisateur:motdepasse@192.168.1.50:554/stream"
+cam = cv2.VideoCapture(url)        # ou cv2.VideoCapture(0) pour la webcam
+
+while True:
+    ok, image = cam.read()
+    if not ok:
+        print("Flux indisponible")
+        break
+
+    # Analyse : luminosité moyenne de l'image
+    gris = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    luminosite = gris.mean()
+    print("Luminosité :", round(luminosite, 1))
+
+    cv2.imshow("Camera IP", image)
+    if cv2.waitKey(1) == ord("q"):   # touche q pour quitter
+        break
+
+cam.release()
+cv2.destroyAllWindows()
+</script>
+
+<!-- ════════ TOP BAR ════════ -->
+<div class="topbar">
+  <div class="brand">
+    <button class="btn ghost hamb" aria-label="Menu" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+    <span class="crm-chip" role="img" aria-label="Logo CRM Mulhouse"></span>
+    <div><h1>ABC-i · <span>Ateliers</span></h1><div class="sub crm-line">CRM · Groupe Numérique et Industrie · section ABC-i</div></div>
+  </div>
+  <div class="topbar-right">
+    <div class="a11y">
+      <span class="lab">Texte</span>
+      <button onclick="setFont(-1)" aria-label="Réduire le texte">A−</button>
+      <button onclick="setFont(1)" aria-label="Agrandir le texte">A+</button>
+      <button id="contrastBtn" onclick="toggleContrast()" aria-label="Contraste renforcé" title="Contraste renforcé">◐</button>
+    </div>
+    <div class="py-status"><span class="py-dot" id="pyDot"></span><span id="pyStatus">Chargement…</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav-group-title">Démarrer</div>
+    <div class="nav-link active" data-view="accueil"><span class="ic">🏠</span>Accueil<span class="chk">✓</span></div>
+
+    <div class="nav-group-title">Données & journaux</div>
+    <div class="nav-link" data-view="rng"><span class="ic">🎲</span>Hasard & simulation<span class="chk">✓</span></div>
+    <span class="trade">support · tests</span>
+    <div class="nav-link" data-view="log"><span class="ic">🕒</span>Datalogueur<span class="chk">✓</span></div>
+    <span class="trade">supervision · IoT</span>
+    <div class="nav-link" data-view="csv"><span class="ic">🗃️</span>Fichiers CSV<span class="chk">✓</span></div>
+    <span class="trade">data · admin</span>
+
+    <div class="nav-group-title">Système & sécurité</div>
+    <div class="nav-link" data-view="sys"><span class="ic">🖥️</span>Système du PC<span class="chk">✓</span></div>
+    <span class="trade">admin systèmes</span>
+    <div class="nav-link" data-view="re"><span class="ic">🔎</span>Analyse de logs<span class="chk">✓</span></div>
+    <span class="trade">cybersécurité</span>
+    <div class="nav-link" data-view="hash"><span class="ic">🔐</span>Empreintes & hash<span class="chk">✓</span></div>
+    <span class="trade">cybersécurité</span>
+
+    <div class="nav-group-title">Image & caméra</div>
+    <div class="nav-link" data-view="img"><span class="ic">🖼️</span>Analyse d'image<span class="chk">✓</span></div>
+    <span class="trade">vision · IA</span>
+    <div class="nav-link" data-view="cam"><span class="ic">📷</span>Caméra & flux<span class="chk">✓</span></div>
+    <span class="trade">vidéosurveillance</span>
+  </aside>
+
+  <main class="content">
+    <!-- ACCUEIL -->
+    <section class="view active" id="v-accueil">
+      <div class="hero">
+        <span class="tag">>>> formation pré-qualifiante ABC-i · informatique</span>
+        <h2>Ateliers <b>bibliothèques</b><br>& systèmes</h2>
+        <p>Au-delà des bases du langage : découvrir les outils utilisés au quotidien dans les métiers de l'informatique — simulation, journalisation de données, fichiers CSV, supervision système, analyse de logs, sécurité, et traitement d'image. Chaque atelier est relié à un métier visé.</p>
+        <p style="font-size:.84rem">Le code Python s'exécute réellement dans ton navigateur. Pour ce qui touche au matériel réel (caméra IP, capteurs du PC), on apprend la logique ici et on fournit le code à lancer en local.</p>
+      </div>
+      <div class="theory">
+        <h4>♿ Accessibilité</h4>
+        <p>En haut à droite : <b>A−/A+</b> ajustent la taille du texte, et le bouton <b>◐</b> active un <b>contraste renforcé</b>. Tout est utilisable au clavier (touche Tab pour naviguer, Entrée pour activer). La touche <b>Tab</b> dans un éditeur insère une indentation de 4 espaces.</p>
+      </div>
+      <div class="theory">
+        <h4>🧭 Le déroulé d'un atelier</h4>
+        <ul>
+          <li><b>À quoi ça sert</b> — le contexte métier concret.</li>
+          <li><b>Exemple à tester</b> — du code qui marche, à lancer et modifier.</li>
+          <li><b>Débugue / Complète</b> — répare ou complète, avec analyse des erreurs et indices progressifs.</li>
+          <li><b>En local</b> — quand c'est nécessaire, le vrai code à exécuter sur ta machine.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="view" id="v-rng"></section>
+    <section class="view" id="v-log"></section>
+    <section class="view" id="v-csv"></section>
+    <section class="view" id="v-sys"></section>
+    <section class="view" id="v-re"></section>
+    <section class="view" id="v-hash"></section>
+    <section class="view" id="v-img"></section>
+    <section class="view" id="v-cam"></section>
+
+    <footer class="crm-footer">
+      <div class="left">
+        <span class="mark" role="img" aria-label="Logo CRM Mulhouse"></span>
+        <span>CRM · Centre de Réadaptation de Mulhouse — Groupe Numérique et Industrie · section ABC-i</span>
+      </div>
+      <div class="ver">Ateliers Bibliothèques &amp; Systèmes — v1.0 · 02/06/2026</div>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast"><div class="tt" id="toastTitle">🎉 Bravo</div><div class="tb" id="toastBody"></div></div>
+
+<script>
+/* ════════ PYODIDE ════════ */
+let pyodide=null, pyReady=false, numpyLoaded=false;
+async function bootPy(){
+  try{
+    pyodide=await loadPyodide();
+    pyReady=true;
+    document.getElementById('pyDot').classList.add('ready');
+    document.getElementById('pyStatus').textContent='Python prêt';
+  }catch(e){
+    document.getElementById('pyDot').classList.add('fail');
+    document.getElementById('pyStatus').textContent='Python indisponible';
+  }
+}
+bootPy();
+async function ensureNumpy(){
+  if(numpyLoaded||!pyReady) return numpyLoaded;
+  document.getElementById('pyStatus').textContent='Chargement numpy…';
+  try{ await pyodide.loadPackage('numpy'); numpyLoaded=true; document.getElementById('pyStatus').textContent='Python prêt'; }
+  catch(e){ document.getElementById('pyStatus').textContent='numpy indisponible'; }
+  return numpyLoaded;
+}
+
+function code(id){ return document.getElementById(id).textContent.replace(/^\n/,'').replace(/\s+$/,''); }
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+async function runCode(src, stdinValues){
+  if(!pyReady) return {output:'',error:'Python pas encore prêt — patiente quelques secondes.',errType:'NoPy'};
+  const inputs=(stdinValues||[]).map(String);
+  const setup=`
+import sys, builtins, io
+_INP=${JSON.stringify(inputs)}; _IDX=[0]
+def _inp(p=''):
+    sys.stdout.write(str(p))
+    if _IDX[0]<len(_INP):
+        v=_INP[_IDX[0]];_IDX[0]+=1;sys.stdout.write(v+"\\n");return v
+    raise EOFError("Aucune entrée fournie (champ Entrées vide ?)")
+builtins.input=_inp
+sys.stdout=io.StringIO(); sys.stderr=sys.stdout
+`;
+  let error='',errType='';
+  try{ pyodide.runPython(setup); pyodide.runPython(src); }
+  catch(e){
+    const m=String(e.message||e);
+    const mt=m.match(/(\w+Error|EOFError):.*/g);
+    if(mt){error=mt[mt.length-1];errType=error.split(':')[0];} else {error=m.split('\n').slice(-3).join('\n');}
+  }
+  let output=''; try{output=pyodide.runPython('sys.stdout.getvalue()');}catch(_){}
+  return {output,error,errType};
+}
+async function runTests(src,tests){
+  if(!pyReady) return tests.map(t=>({...t,ok:null,got:'(Python indisponible)'}));
+  try{ pyodide.runPython('import sys,io\nsys.stdout=io.StringIO()'); pyodide.runPython(src); }
+  catch(e){ return tests.map(t=>({...t,ok:false,got:'erreur: '+String(e.message||e).split('\n').slice(-2)[0]})); }
+  return tests.map(t=>{
+    try{ const got=pyodide.runPython('repr('+t.call+')'); return {...t,ok:normalize(got)===normalize(t.expected),got}; }
+    catch(e){ return {...t,ok:false,got:'erreur: '+String(e.message||e).split('\n').slice(-2)[0]}; }
+  });
+}
+function normalize(v){
+  let s=String(v).trim().replace(/^['"]|['"]$/g,'');
+  if(s==='True')s='true'; if(s==='False')s='false';
+  const f=parseFloat(s);
+  if(!isNaN(f)&&/^-?\d*\.?\d+$/.test(s)) return String(Math.round(f*100)/100);
+  return s.toLowerCase();
+}
+const ERR_HELP={
+ 'NameError':"Un nom est utilisé sans être défini : faute de frappe, ou texte sans guillemets.",
+ 'SyntaxError':"Ligne mal formée : pense aux <code>:</code> après if/for/def, et aux parenthèses.",
+ 'IndentationError':"Alignement : 4 espaces pour le bloc après <code>:</code>.",
+ 'TypeError':"Types incompatibles (ex. texte + nombre, ou trop/pas assez d'arguments). Vérifie le nombre d'arguments et convertis si besoin.",
+ 'ValueError':"Conversion impossible, ex. <code>int(\"abc\")</code>.",
+ 'IndexError':"Indice hors limites. Indices de 0 à len-1.",
+ 'KeyError':"Clé absente du dictionnaire.",
+ 'AttributeError':"Méthode inexistante pour ce type.",
+ 'EOFError':"Le programme attend une saisie : remplis le champ « Entrées ».",
+ 'ModuleNotFoundError':"Module non disponible ici. En local : <code>pip install ...</code>",
+ 'NoPy':"Python indisponible. Utilise « Vérifier » pour comparer au corrigé."
+};
+function explainError(t,e){ return '<p><b>'+(t||'Erreur')+'</b> — '+(ERR_HELP[t]||"Lis la dernière ligne du message : elle nomme l'erreur et la ligne concernée.")+'</p><p>Message : <code>'+escapeHtml(e)+'</code></p>'; }
+
+/* ════════ ÉDITEURS ════════ */
+let ec=0;
+function editor(srcId,opts={}){
+  const eid='ed'+(ec++); const src=code(srcId);
+  const stdin=opts.stdin&&opts.stdin.length?opts.stdin.join('\n'):'';
+  const rows=Math.min(Math.max(src.split('\n').length+1,4),24);
+  const html=`<div class="editor-wrap">
+    <div class="editor-bar"><span class="fname">📄 <b>${opts.fname||'script.py'}</b></span>
+      <div class="editor-actions">
+        <button class="btn run" onclick="execEd('${eid}',this)">▶ Exécuter</button>
+        <button class="btn ghost" onclick="resetEd('${eid}','${srcId}')">↺ Reset</button>
+      </div></div>
+    <textarea class="code-area" id="${eid}-code" spellcheck="false" rows="${rows}">${escapeHtml(src)}</textarea>
+    ${opts.noStdin?'':`<div class="stdin-row"><label>Entrées :</label><textarea id="${eid}-stdin" rows="2" spellcheck="false" placeholder="une valeur par ligne (ou séparées par des virgules)">${escapeHtml(stdin)}</textarea></div>`}
+    <div class="console" id="${eid}-out"></div></div>`;
+  return {html,eid};
+}
+window.execEd=async function(eid,btn){
+  const src=document.getElementById(eid+'-code').value;
+  const si=document.getElementById(eid+'-stdin');
+  const stdin=si?si.value.split(/[\n,]/).map(s=>s.trim()).filter(x=>x!==''):[];
+  const out=document.getElementById(eid+'-out'); out.innerHTML='<span class="sys">⏳ Exécution…</span>'; btn.disabled=true;
+  const r=await runCode(src,stdin); btn.disabled=false;
+  let h=''; if(r.output)h+=escapeHtml(r.output); if(r.error)h+='<span class="err">'+escapeHtml(r.error)+'</span>';
+  if(!r.output&&!r.error)h+='<span class="sys">✓ Exécuté (aucune sortie).</span>';
+  out.innerHTML=h;
+  const fb=document.querySelector('[data-fb="'+eid+'"]');
+  if(fb){ if(r.error){fb.className='feedback err show';fb.innerHTML='<div class="fb-title">⚠ Analyse de l\'erreur</div>'+explainError(r.errType,r.error);} else fb.classList.remove('show'); }
+};
+window.resetEd=function(eid,srcId){ document.getElementById(eid+'-code').value=code(srcId); document.getElementById(eid+'-out').innerHTML=''; const fb=document.querySelector('[data-fb="'+eid+'"]'); if(fb)fb.classList.remove('show'); };
+
+function hints(arr,eid){ if(!arr||!arr.length)return''; let h='<div id="'+eid+'-hints">';
+  arr.forEach((t,i)=>h+='<div class="hint"><div class="hl">INDICE '+(i+1)+'</div>'+t+'</div>');
+  return h+'</div><button class="hint-btn" onclick="showHint(\''+eid+'\',this)">💡 Besoin d\'un indice</button>'; }
+window.showHint=function(eid,btn){ const hs=document.querySelectorAll('#'+eid+'-hints .hint'); let s=0; hs.forEach(h=>{if(h.classList.contains('show'))s++;}); if(s<hs.length)hs[s].classList.add('show'); if(s+1>=hs.length)btn.style.display='none'; };
+function solveBtn(solId,eid){ return '<button class="btn solve" style="margin-top:8px" onclick="showSol(\''+eid+'\',\''+solId+'\')">👁 Voir le corrigé</button>'; }
+window.showSol=function(eid,solId){ document.getElementById(eid+'-code').value=code(solId); toast('Corrigé chargé','Lis-le, puis réécris-le sans regarder.'); };
+
+window.validateFill=async function(key,eid,btn,mod){
+  const M=mod; const src=document.getElementById(eid+'-code').value;
+  const fb=document.querySelector('[data-fb="'+eid+'"]');
+  if(src.includes('___')){ fb.className='feedback warn show'; fb.innerHTML='<div class="fb-title">✋ Il reste des trous</div><p>Remplace tous les <code>___</code>.</p>'; return; }
+  btn.disabled=true;
+  const res=await runTests(src,M.fill.tests); btn.disabled=false;
+  const tb=document.getElementById(eid+'-tests'); tb.style.display='block';
+  const pass=res.filter(r=>r.ok).length;
+  tb.innerHTML='<div class="tests-head"><span>TESTS AUTOMATIQUES</span><span>'+pass+'/'+res.length+'</span></div>'+
+    res.map(r=>'<div class="test-row '+(r.ok===null?'pending':r.ok?'pass':'fail')+'"><span class="st">'+(r.ok===null?'•':r.ok?'✓':'✗')+'</span><span class="desc">'+r.desc+'</span><span class="detail">'+(r.ok?'':'obtenu: '+escapeHtml(String(r.got)))+'</span></div>').join('');
+  if(res.every(r=>r.ok)){ fb.className='feedback ok show'; fb.innerHTML='<div class="fb-title">✓ Validé !</div><p>Compétence acquise. 🎯</p>'; markDone(key); }
+  else { fb.className='feedback err show'; const ff=res.find(r=>!r.ok); fb.innerHTML='<div class="fb-title">✗ Continue</div><p>'+pass+'/'+res.length+' test(s) ok. Pour « '+ff.desc+' » tu obtiens <code>'+escapeHtml(String(ff.got))+'</code>.</p>'; }
+};
+
+/* ════════ MODULES (génériques) ════════ */
+const MODULES={
+ 'rng':{icon:'🎲',kicker:'ATELIER · HASARD',title:'Hasard & <em>simulation</em>',trade:'Métiers : support, test logiciel, jeux',
+   intro:"Le module random produit des valeurs aléatoires : utile pour simuler du trafic réseau, générer des mots de passe, créer des jeux de test.",
+   theory:`<h4>🎲 L'essentiel</h4><ul>
+     <li><code>random.randint(a, b)</code> — entier entre a et b <b>inclus</b>.</li>
+     <li><code>random.uniform(a, b)</code> — nombre décimal entre a et b.</li>
+     <li><code>random.choice(liste)</code> — un élément au hasard.</li>
+     <li><code>random.shuffle(liste)</code> — mélange une liste.</li>
+     <li><code>random.seed(n)</code> — fixe le hasard pour obtenir toujours le même résultat (pratique pour tester).</li></ul>`,
+   example:{id:'c-rng-ex'},
+   debug:{id:'c-rng-dbg',sol:'c-rng-dbg-sol',desc:"On veut un entier entre 1 et 100. La fonction reçoit un argument de trop.",hints:["<code>randint</code> attend <b>deux</b> bornes : <code>randint(min, max)</code>.","Enlève le 3e argument."]},
+   fill:{id:'c-rng-fill',sol:'c-rng-fill-sol',desc:"Complète pour tirer un caractère au hasard à chaque tour.",tests:[{call:'len(mdp)',expected:8,desc:'le mot de passe fait 8 caractères'},{call:'all(c in caracteres for c in mdp)',expected:true,desc:'tous les caractères viennent de la liste'}],hints:["Pour un élément au hasard dans une chaîne : <code>random.choice(caracteres)</code>."]}},
+
+ 'log':{icon:'🕒',kicker:'ATELIER · DATALOGUEUR',title:'Datalogueur <em>horodaté</em>',trade:'Métiers : supervision, IoT, maintenance',
+   intro:"Un datalogueur enregistre des mesures avec leur date/heure. On combine random (simuler un capteur) et datetime (horodater).",
+   theory:`<h4>🕒 L'essentiel</h4><ul>
+     <li><code>datetime.datetime(2024,1,15,8,0)</code> — une date précise.</li>
+     <li><code>datetime.timedelta(minutes=10)</code> — une durée à ajouter.</li>
+     <li><code>.strftime("%H:%M")</code> — formater l'heure en texte.</li>
+     <li>On stocke les relevés dans une <b>liste</b>, prête à exporter en CSV (atelier suivant).</li></ul>
+     <div class="algo-link"><div class="t">// PROJET FIL ROUGE</div>Simule un capteur → horodate → stocke → exporte en CSV → analyse. Les 3 ateliers (hasard, datalogueur, CSV) s'enchaînent.</div>`,
+   example:{id:'c-log-ex'},
+   fill:{id:'c-log-fill',sol:'c-log-fill-sol',desc:"Garde la mesure maximale parmi 10 relevés simulés.",tests:[{call:'maxi',expected:95,desc:'le maximum est correctement trouvé'}],hints:["On met à jour <code>maxi</code> quand <code>mesure > maxi</code>.","Alors <code>maxi = mesure</code>."]}},
+
+ 'csv':{icon:'🗃️',kicker:'ATELIER · CSV',title:'Fichiers <em>CSV</em>',trade:'Métiers : data, administration, gestion',
+   intro:"Le CSV est LE format d'échange de données tabulaires (exports de logiciels, relevés, exports Excel). Le module csv lit et écrit ces fichiers.",
+   theory:`<h4>🗃️ L'essentiel</h4><ul>
+     <li>Un CSV = des lignes, des colonnes séparées par des virgules.</li>
+     <li>Écrire : <code>csv.writer(f).writerow([...])</code>.</li>
+     <li>Lire : <code>for ligne in csv.reader(f):</code> — chaque ligne est une <b>liste de textes</b>.</li>
+     <li>Pièges : la 1re ligne est souvent l'en-tête (à ignorer), et les nombres sont lus comme du texte (convertir avec <code>int()</code> / <code>float()</code>).</li></ul>
+     <div class="local-note"><div class="t">// EN LOCAL</div><p>Ici on travaille en mémoire avec <code>io.StringIO</code>. Sur ta machine, tu ouvres un vrai fichier : <code>open("releves.csv", "w", newline="")</code>.</p></div>`,
+   example:{id:'c-csv-ex'},
+   debug:{id:'c-csv-dbg',sol:'c-csv-dbg-sol',desc:"Deux problèmes : l'en-tête est additionné, et les valeurs sont du texte.",hints:["Saute la 1re ligne (en-tête) : parcours <code>lignes[1:]</code>.","Convertis la valeur : <code>int(ligne[1])</code>."]},
+   fill:{id:'c-csv-fill',sol:'c-csv-fill-sol',desc:"Calcule la température moyenne du CSV.",tests:[{call:'moyenne',expected:23,desc:'(20+22+24+26)/4 = 23'}],hints:["Convertis la 2e colonne : <code>int(ligne[1])</code>.","La moyenne = <code>somme / nb</code>."]}},
+
+ 'sys':{icon:'🖥️',kicker:'ATELIER · SYSTÈME',title:'Système du <em>PC</em>',trade:'Métier : administration systèmes & réseaux',
+   intro:"Surveiller une machine : CPU, RAM, disque. On apprend ici la LOGIQUE de supervision (seuils, alertes). Le code qui lit le vrai matériel se lance en local.",
+   theory:`<h4>🖥️ L'essentiel</h4><p>La supervision consiste à comparer des mesures à des <b>seuils</b> et déclencher des <b>alertes</b>. C'est de la logique de conditions appliquée à des données système.</p>
+     <ul><li><code>platform</code> — infos sur le système (OS, version).</li>
+     <li><code>psutil</code> — CPU, RAM, disque, processus (à installer).</li>
+     <li><code>os</code> — fichiers, variables d'environnement.</li></ul>
+     <div class="local-note"><div class="t">// POURQUOI EN LOCAL ?</div><p>Dans le navigateur, Python tourne dans un « bac à sable » isolé : il ne voit pas le vrai processeur ni la RAM de ta machine. La logique d'alerte, elle, se teste très bien ici.</p></div>`,
+   example:{id:'c-sys-ex'},
+   fill:{id:'c-sys-fill',sol:'c-sys-fill-sol',desc:"Compte les dépassements du seuil de RAM (80%).",tests:[{call:'alertes',expected:4,desc:'4 valeurs dépassent strictement 80 (82, 90, 88, 81)'}],hints:["Dépassement = <code>charge > seuil</code>.","Incrémente : <code>alertes = alertes + 1</code>."]},
+   local:{id:'c-sys-local',title:"Lire le vrai matériel avec psutil"}},
+
+ 're':{icon:'🔎',kicker:'ATELIER · LOGS',title:'Analyse de <em>logs</em>',trade:'Métier : cybersécurité, exploitation',
+   intro:"Analyser des journaux (logs) pour repérer erreurs, intrusions, adresses IP. Le module re (expressions régulières) extrait des motifs dans du texte.",
+   theory:`<h4>🔎 L'essentiel</h4><ul>
+     <li>Chercher un mot : <code>if "ERREUR" in ligne:</code></li>
+     <li>Extraire des motifs : <code>re.findall(motif, texte)</code>.</li>
+     <li>Motif d'une IP : <code>\\d+\\.\\d+\\.\\d+\\.\\d+</code> (des chiffres séparés par des points).</li>
+     <li>Découper un texte en lignes : <code>texte.split("\\n")</code>.</li></ul>`,
+   example:{id:'c-re-ex'},
+   fill:{id:'c-re-fill',sol:'c-re-fill-sol',desc:"Compte les lignes contenant « ERREUR ».",tests:[{call:'erreurs',expected:2,desc:'2 lignes en erreur'}],hints:["Tester la présence d'un mot : <code>\"ERREUR\" in ligne</code>."]}},
+
+ 'hash':{icon:'🔐',kicker:'ATELIER · SÉCURITÉ',title:'Empreintes & <em>hash</em>',trade:'Métier : cybersécurité',
+   intro:"Une empreinte (hash) résume un contenu en une signature unique. On l'utilise pour stocker des mots de passe sans les écrire en clair, et vérifier qu'un fichier n'a pas été altéré.",
+   theory:`<h4>🔐 L'essentiel</h4><ul>
+     <li><code>hashlib.sha256(texte.encode()).hexdigest()</code> — empreinte SHA-256.</li>
+     <li>Le même contenu donne toujours la même empreinte ; le moindre changement la modifie totalement.</li>
+     <li>On ne peut pas « inverser » un hash : c'est à sens unique.</li></ul>
+     <div class="algo-link"><div class="t">// USAGE RÉEL</div>Vérifier l'intégrité d'un téléchargement, comparer des mots de passe sans les stocker en clair.</div>`,
+   example:{id:'c-hash-ex'},
+   fill:{id:'c-hash-fill',sol:'c-hash-fill-sol',desc:"Calcule une empreinte et compare-la à une valeur attendue.",tests:[{call:'len(empreinte_calculee)',expected:64,desc:'SHA-256 = 64 caractères hexadécimaux'},{call:'identique',expected:false,desc:'la comparaison renvoie un booléen'}],hints:["On encode le texte avant de hasher : <code>contenu_recu.encode()</code>.","Comparer deux valeurs : <code>==</code> (renvoie True/False)."]}}
+};
+
+function renderModule(key){
+  const M=MODULES[key];
+  const ex=editor(M.example.id);
+  let html=`<div class="shead"><div class="kicker">// ${M.kicker}</div><h3>${M.icon} ${M.title}</h3><p>${M.intro}</p><span class="trade-badge">🎯 ${M.trade}</span></div>
+   <div class="theory">${M.theory}</div>
+   <div class="block"><div class="block-head"><span class="badge b-ex">▶ EXEMPLE À TESTER</span><h4>Observe & exécute</h4></div>
+     <div class="block-body">${M.example.note?'<p>'+M.example.note+'</p>':''}${ex.html}</div></div>`;
+
+  if(M.debug){ const d=editor(M.debug.id);
+   html+=`<div class="block"><div class="block-head"><span class="badge b-dbg">🐛 DÉBUGUE</span><h4>Répare le programme</h4></div>
+     <div class="block-body"><p>${M.debug.desc}</p>${d.html}
+       <div class="feedback" data-fb="${d.eid}"></div>${hints(M.debug.hints,d.eid)}${solveBtn(M.debug.sol,d.eid)}</div></div>`; }
+
+  if(M.fill){ const f=editor(M.fill.id);
+   html+=`<div class="block"><div class="block-head"><span class="badge b-fill">🧩 COMPLÈTE</span><h4>Remplis les trous</h4></div>
+     <div class="block-body"><p>${M.fill.desc}</p>${M.fill.research?'<div class="research"><div class="rt">🔍 À RECHERCHER</div><ul>'+M.fill.research.map(r=>'<li>'+r+'</li>').join('')+'</ul></div>':''}
+       ${f.html}
+       <button class="btn run" style="margin-top:10px" onclick="validateFill('${key}','${f.eid}',this,MODULES['${key}'])">✓ Vérifier</button>
+       <div class="feedback" data-fb="${f.eid}"></div><div class="tests" id="${f.eid}-tests" style="display:none"></div>
+       <div style="margin-top:10px">${hints(M.fill.hints,f.eid)}</div>${solveBtn(M.fill.sol,f.eid)}</div></div>`; }
+
+  if(M.local){ const lc=editor(M.local.id,{noStdin:true});
+   html+=`<div class="block"><div class="block-head"><span class="badge" style="background:rgba(255,171,64,.12);color:var(--accent3);border:1px solid rgba(255,171,64,.3)">💻 EN LOCAL</span><h4>${M.local.title}</h4></div>
+     <div class="block-body"><div class="local-note"><div class="t">// À LANCER SUR TA MACHINE</div><p>Ce code a besoin du vrai matériel : copie-le dans Thonny ou VS Code et exécute-le là-bas (le bouton ▶ ci-dessous ne fonctionnera pas dans le navigateur).</p></div>${lc.html}</div></div>`; }
+  return html;
+}
+
+/* ════════ IMAGE (numpy, réel) ════════ */
+function renderImage(){
+  return `<div class="shead"><div class="kicker">// ATELIER · IMAGE</div><h3>🖼️ Analyse d'<em>image</em></h3>
+    <p>Charge une image (ou génère une image test), puis écris du vrai code Python (numpy) pour l'analyser : luminosité, pixels sombres, conversion en niveaux de gris. C'est la base de la vision par ordinateur.</p>
+    <span class="trade-badge">🎯 Métiers : vision par ordinateur, IA, vidéosurveillance</span></div>
+
+   <div class="theory"><h4>🖼️ Comment une image est stockée</h4>
+     <p>Une image numérique est un tableau de pixels. Chaque pixel a 3 valeurs : <b>Rouge, Vert, Bleu</b> (0 à 255). Avec numpy, l'image est un tableau de forme <code>(hauteur, largeur, 3)</code>.</p>
+     <ul><li><code>img.mean()</code> — moyenne de toutes les valeurs = luminosité globale.</li>
+     <li><code>img.mean(axis=2)</code> — moyenne des 3 couleurs par pixel = niveaux de gris, forme <code>(hauteur, largeur)</code>.</li>
+     <li><code>(gris &lt; 128).sum()</code> — compte les pixels sombres.</li></ul>
+   </div>
+
+   <div class="block"><div class="block-head"><span class="badge b-ex">🖼️ LABORATOIRE</span><h4>Image source & résultat</h4></div>
+     <div class="block-body">
+       <div class="img-controls">
+         <button class="btn alt" onclick="genTestImage()">⚙️ Générer une image test</button>
+         <label class="btn alt" style="cursor:pointer">📁 Charger une image<input type="file" accept="image/*" style="display:none" onchange="loadUserImage(event)"></label>
+       </div>
+       <div class="img-lab">
+         <div class="img-panel"><h5>IMAGE SOURCE</h5><canvas id="imgSrc" width="160" height="160"></canvas></div>
+         <div class="img-panel"><h5>NIVEAUX DE GRIS (ton résultat)</h5><canvas id="imgRes" width="160" height="160"></canvas></div>
+       </div>
+       <div class="metric-row">
+         <div class="metric"><div class="v" id="mLum">—</div><div class="l">luminosité moy.</div></div>
+         <div class="metric"><div class="v" id="mDark">—</div><div class="l">pixels sombres</div></div>
+         <div class="metric"><div class="v" id="mSize">—</div><div class="l">dimensions</div></div>
+       </div>
+       <p style="margin-top:14px;color:var(--dim);font-size:.84rem">L'image test fait 100×100, moitié noire / moitié blanche : luminosité moyenne attendue ≈ 127.5, et 5000 pixels sombres. C'est ce que vérifient les tests.</p>
+     </div>
+   </div>
+
+   <div class="block"><div class="block-head"><span class="badge b-fill">🧩 TON CODE</span><h4>Analyse l'image</h4></div>
+     <div class="block-body">
+       <p>La variable <code>img</code> (tableau numpy) est déjà préparée à partir de l'image source. Complète l'analyse, puis vérifie.</p>
+       <div class="research"><div class="rt">🔍 À RÉFLÉCHIR</div><ul>
+         <li>Comment obtenir la <b>moyenne</b> de toutes les valeurs d'un tableau numpy ?</li>
+         <li>Comment faire la moyenne <b>sur l'axe des couleurs</b> (axis=2) pour obtenir le gris ?</li>
+         <li>Comment <b>compter</b> les éléments d'un tableau qui respectent une condition ?</li>
+       </ul></div>
+       <div class="editor-wrap">
+         <div class="editor-bar"><span class="fname">📄 <b>analyse_image.py</b></span>
+           <div class="editor-actions">
+             <button class="btn run" id="imgRunBtn" onclick="runImage(this)">▶ Analyser & vérifier</button>
+             <button class="btn ghost" onclick="resetImg()">↺ Reset</button>
+           </div></div>
+         <textarea class="code-area" id="imgCode" spellcheck="false" rows="9">import numpy as np
+# img : tableau numpy de forme (hauteur, largeur, 3), valeurs 0..255 (déjà prêt)
+
+luminosite_moyenne = ___      # moyenne de TOUTES les valeurs de img
+gris = ___                    # niveaux de gris : moyenne des 3 couleurs (axis=2)
+pixels_sombres = ___          # nombre de pixels dont le gris est < 128
+
+print("Luminosité :", round(float(luminosite_moyenne), 1))
+print("Pixels sombres :", int(pixels_sombres))</textarea>
+         <div class="console" id="imgOut"></div>
+       </div>
+       <div class="feedback" data-fb="imgEd"></div>
+       <div class="tests" id="imgTests" style="display:none"></div>
+       <div style="margin-top:10px" id="img-hints">
+         <div class="hint"><div class="hl">INDICE 1</div>Moyenne globale : <code>img.mean()</code>.</div>
+         <div class="hint"><div class="hl">INDICE 2</div>Niveaux de gris : <code>img.mean(axis=2)</code>.</div>
+         <div class="hint"><div class="hl">INDICE 3</div>Compter : <code>(gris &lt; 128).sum()</code>.</div>
+       </div>
+       <button class="hint-btn" onclick="showHint('img',this)">💡 Besoin d'un indice</button>
+       <button class="btn solve" style="margin-top:8px" onclick="solveImg()">👁 Voir le corrigé</button>
+     </div>
+   </div>`;
+}
+const IMG_SOL=`import numpy as np
+luminosite_moyenne = img.mean()
+gris = img.mean(axis=2)
+pixels_sombres = (gris < 128).sum()
+print("Luminosité :", round(float(luminosite_moyenne), 1))
+print("Pixels sombres :", int(pixels_sombres))`;
+const IMG_START=document.getElementById ? null : null;
+let imgReady=false;
+window.genTestImage=function(){
+  const c=document.getElementById('imgSrc'); c.width=100;c.height=100; const x=c.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,50,100); x.fillStyle='#fff';x.fillRect(50,0,50,100);
+  pushImage(c); toast('Image test générée','Moitié noire / moitié blanche, 100×100.');
+};
+window.loadUserImage=function(ev){
+  const file=ev.target.files[0]; if(!file)return; const img=new Image();
+  img.onload=()=>{ const c=document.getElementById('imgSrc'); const w=120,h=Math.round(120*img.height/img.width);
+    c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); pushImage(c); };
+  img.src=URL.createObjectURL(file);
+};
+async function pushImage(canvas){
+  if(!await ensureNumpy()){ document.getElementById('imgOut').innerHTML='<span class="err">numpy indisponible</span>'; return; }
+  const w=canvas.width,h=canvas.height; const d=canvas.getContext('2d').getImageData(0,0,w,h).data;
+  pyodide.globals.set('_px',Array.from(d)); pyodide.globals.set('_w',w); pyodide.globals.set('_h',h);
+  pyodide.runPython(`import numpy as np\n_a=np.array(_px,dtype=np.uint8).reshape((_h,_w,4))\nimg=_a[:,:,:3]`);
+  imgReady=true;
+  document.getElementById('mSize').textContent=w+'×'+h;
+  document.getElementById('mLum').textContent='?'; document.getElementById('mDark').textContent='?';
+  const rc=document.getElementById('imgRes'); rc.getContext('2d').clearRect(0,0,rc.width,rc.height);
+}
+window.resetImg=function(){ document.getElementById('imgCode').value=document.getElementById('imgCode').defaultValue; };
+window.solveImg=function(){ document.getElementById('imgCode').value=IMG_SOL; toast('Corrigé chargé','Essaie de comprendre chaque ligne.'); };
+window.runImage=async function(btn){
+  const fb=document.querySelector('[data-fb="imgEd"]'); const out=document.getElementById('imgOut');
+  if(!imgReady){ fb.className='feedback warn show'; fb.innerHTML='<div class="fb-title">✋ Pas d\'image</div><p>Génère une image test ou charge une image d\'abord.</p>'; return; }
+  const src=document.getElementById('imgCode').value;
+  if(src.includes('___')){ fb.className='feedback warn show'; fb.innerHTML='<div class="fb-title">✋ Il reste des trous</div><p>Remplace les <code>___</code>.</p>'; return; }
+  btn.disabled=true; out.innerHTML='<span class="sys">⏳ Analyse…</span>';
+  const r=await runCode(src,[]); 
+  if(r.error){ btn.disabled=false; out.innerHTML='<span class="err">'+escapeHtml(r.error)+'</span>'; fb.className='feedback err show'; fb.innerHTML='<div class="fb-title">⚠ Erreur</div>'+explainError(r.errType,r.error); return; }
+  out.innerHTML=escapeHtml(r.output);
+  // lire résultats
+  let lum=null,dark=null,ok=true;
+  try{ lum=pyodide.runPython('float(luminosite_moyenne)'); dark=pyodide.runPython('int(pixels_sombres)'); }
+  catch(e){ ok=false; }
+  // dessiner le gris
+  try{
+    pyodide.runPython('import numpy as np\n_g=np.clip(gris,0,255).astype("uint8")\n_gh,_gw=_g.shape\n_gf=_g.flatten().tolist()');
+    const gf=pyodide.globals.get('_gf').toJs(); const gw=pyodide.globals.get('_gw'); const gh=pyodide.globals.get('_gh');
+    const rc=document.getElementById('imgRes'); rc.width=gw;rc.height=gh; const ctx=rc.getContext('2d'); const id=ctx.createImageData(gw,gh);
+    for(let i=0;i<gf.length;i++){ id.data[i*4]=gf[i];id.data[i*4+1]=gf[i];id.data[i*4+2]=gf[i];id.data[i*4+3]=255; }
+    ctx.putImageData(id,0,0);
+  }catch(e){}
+  btn.disabled=false;
+  if(lum!=null)document.getElementById('mLum').textContent=Math.round(lum*10)/10;
+  if(dark!=null)document.getElementById('mDark').textContent=dark;
+  // validation sur image test (déterministe)
+  const c=document.getElementById('imgSrc');
+  if(c.width===100&&c.height===100){
+    const tb=document.getElementById('imgTests'); tb.style.display='block';
+    const t1=Math.abs(lum-127.5)<1.5, t2=Math.abs(dark-5000)<60;
+    tb.innerHTML='<div class="tests-head"><span>VÉRIFICATION (image test)</span><span>'+((t1?1:0)+(t2?1:0))+'/2</span></div>'+
+      '<div class="test-row '+(t1?'pass':'fail')+'"><span class="st">'+(t1?'✓':'✗')+'</span><span class="desc">Luminosité ≈ 127.5</span><span class="detail">'+(t1?'':'obtenu: '+(Math.round(lum*10)/10))+'</span></div>'+
+      '<div class="test-row '+(t2?'pass':'fail')+'"><span class="st">'+(t2?'✓':'✗')+'</span><span class="desc">≈ 5000 pixels sombres</span><span class="detail">'+(t2?'':'obtenu: '+dark)+'</span></div>';
+    if(t1&&t2){ fb.className='feedback ok show'; fb.innerHTML='<div class="fb-title">✓ Validé !</div><p>Ton analyse est correcte. Le résultat en niveaux de gris s\'affiche à droite. 🎯</p>'; markDone('img'); }
+    else { fb.className='feedback err show'; fb.innerHTML='<div class="fb-title">✗ Presque</div><p>Vérifie tes calculs sur l\'image test (moitié noire/blanche).</p>'; }
+  } else {
+    fb.className='feedback ok show'; fb.innerHTML='<div class="fb-title">✓ Analyse effectuée</div><p>Résultat affiché à droite. Charge l\'image test (100×100) pour la validation automatique.</p>'; markDone('img');
+  }
+};
+
+/* ════════ CAMÉRA ════════ */
+function renderCamera(){
+  const lc=editor('c-cam-local',{noStdin:true});
+  return `<div class="shead"><div class="kicker">// ATELIER · CAMÉRA</div><h3>📷 Caméra & <em>flux vidéo</em></h3>
+    <p>Une vidéo est une suite d'images (les « frames »). Analyser un flux caméra revient à analyser chaque image, comme dans l'atelier précédent. Ici tu peux capturer une image depuis ta webcam et l'analyser pour de vrai.</p>
+    <span class="trade-badge">🎯 Métiers : vidéosurveillance, IoT, vision industrielle</span></div>
+
+   <div class="theory"><h4>📷 Caméra IP vs webcam</h4>
+     <p>Une <b>caméra IP</b> diffuse son flux sur le réseau (protocole RTSP ou MJPEG). En Python, la bibliothèque <b>OpenCV</b> (<code>cv2</code>) ouvre ce flux et en extrait les images, exactement comme pour une webcam.</p>
+     <div class="local-note"><div class="t">// POURQUOI EN LOCAL ?</div><p>Pour des raisons de sécurité, le navigateur ne peut pas se connecter librement à une caméra IP sur le réseau. La connexion réelle au flux RTSP se fait donc avec OpenCV, en local (code plus bas). Le traitement d'image, lui, est identique à ce que tu as appris.</p></div>
+   </div>
+
+   <div class="block"><div class="block-head"><span class="badge b-ex">📸 CAPTURE & ANALYSE</span><h4>Capture une frame, analyse-la</h4></div>
+     <div class="block-body">
+       <p>Capture une image depuis ta webcam (ton navigateur demandera l'autorisation), ou utilise une image test. Le code mesure la luminosité — utile pour détecter, par exemple, qu'une caméra a été masquée (chute brutale de luminosité).</p>
+       <div class="img-controls">
+         <button class="btn alt" id="camStart" onclick="startCam(this)">📷 Activer la webcam</button>
+         <button class="btn alt" onclick="grabFrame()" id="camGrab" disabled>📸 Capturer une frame</button>
+         <button class="btn ghost" onclick="genCamTest()">⚙️ Image test à la place</button>
+       </div>
+       <div class="img-lab">
+         <div class="img-panel"><h5>FLUX / FRAME</h5><video id="camVideo" autoplay playsinline style="display:none;max-width:100%;border-radius:8px"></video><canvas id="camCanvas" width="160" height="120"></canvas></div>
+         <div class="img-panel"><h5>LUMINOSITÉ DÉTECTÉE</h5>
+           <div class="metric" style="margin:20px auto;display:inline-block"><div class="v" id="camLum">—</div><div class="l">/ 255</div></div>
+           <p id="camVerdict" style="font-size:.82rem;color:var(--dim)"></p>
+         </div>
+       </div>
+       <div class="console" id="camOut"></div>
+     </div>
+   </div>
+
+   <div class="block"><div class="block-head"><span class="badge" style="background:rgba(255,171,64,.12);color:var(--accent3);border:1px solid rgba(255,171,64,.3)">💻 EN LOCAL</span><h4>Lire une vraie caméra IP avec OpenCV</h4></div>
+     <div class="block-body"><div class="local-note"><div class="t">// À LANCER DANS VS CODE</div><p>Remplace l'URL par celle de ta caméra (ou <code>0</code> pour la webcam). Installe d'abord OpenCV.</p></div>${lc.html}</div></div>`;
+}
+let camStream=null;
+window.startCam=async function(btn){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:true});
+    const v=document.getElementById('camVideo'); v.style.display='block'; v.srcObject=camStream;
+    document.getElementById('camCanvas').style.display='none';
+    document.getElementById('camGrab').disabled=false; btn.textContent='✓ Webcam active';
+    document.getElementById('camOut').innerHTML='<span class="sys">Webcam prête. Capture une frame.</span>';
+  }catch(e){
+    document.getElementById('camOut').innerHTML='<span class="err">Webcam refusée ou indisponible. Utilise « Image test ».</span>';
+  }
+};
+window.grabFrame=function(){
+  const v=document.getElementById('camVideo'); const c=document.getElementById('camCanvas');
+  c.style.display='block'; c.width=160;c.height=120; c.getContext('2d').drawImage(v,0,0,160,120);
+  analyzeCam(c);
+};
+window.genCamTest=function(){
+  const c=document.getElementById('camCanvas'); document.getElementById('camVideo').style.display='none'; c.style.display='block';
+  c.width=160;c.height=120; const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,160,120); g.addColorStop(0,'#222');g.addColorStop(1,'#bbb'); x.fillStyle=g;x.fillRect(0,0,160,120);
+  analyzeCam(c);
+};
+async function analyzeCam(canvas){
+  const out=document.getElementById('camOut'); out.innerHTML='<span class="sys">⏳ Analyse de la frame…</span>';
+  if(!await ensureNumpy()){ out.innerHTML='<span class="err">numpy indisponible</span>'; return; }
+  const w=canvas.width,h=canvas.height,d=canvas.getContext('2d').getImageData(0,0,w,h).data;
+  pyodide.globals.set('_px',Array.from(d));pyodide.globals.set('_w',w);pyodide.globals.set('_h',h);
+  let lum=0;
+  try{
+    lum=pyodide.runPython(`import numpy as np
+_a=np.array(_px,dtype=np.uint8).reshape((_h,_w,4))
+frame=_a[:,:,:3]
+gris=frame.mean(axis=2)
+float(gris.mean())`);
+  }catch(e){ out.innerHTML='<span class="err">'+escapeHtml(String(e.message||e))+'</span>'; return; }
+  const r=Math.round(lum*10)/10;
+  document.getElementById('camLum').textContent=r;
+  const verd=document.getElementById('camVerdict');
+  if(lum<40){ verd.innerHTML='⚠️ Très sombre — caméra masquée ou nuit ?'; }
+  else if(lum>200){ verd.innerHTML='☀️ Très lumineux — surexposition ?'; }
+  else { verd.innerHTML='✓ Luminosité normale.'; }
+  out.innerHTML='<span style="color:#cdd6f4">Frame '+w+'×'+h+' analysée — luminosité moyenne = '+r+'/255</span>';
+  markDone('cam');
+}
+
+/* ════════ NAV ════════ */
+const built={};
+function show(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelector('.nav-link[data-view="'+v+'"]')?.classList.add('active');
+  if(!built[v]){
+    const sec=document.getElementById('v-'+v);
+    if(MODULES[v]) sec.innerHTML=renderModule(v);
+    else if(v==='img') sec.innerHTML=renderImage();
+    else if(v==='cam') sec.innerHTML=renderCamera();
+    built[v]=true;
+    if(v==='img'||v==='cam') ensureNumpy();
+  }
+  window.scrollTo(0,0); document.querySelector('.sidebar').classList.remove('open');
+}
+document.querySelectorAll('.nav-link').forEach(n=>{ n.tabIndex=0; n.addEventListener('click',()=>show(n.dataset.view)); n.addEventListener('keydown',e=>{if(e.key==='Enter')show(n.dataset.view);}); });
+
+/* ════════ A11Y ════════ */
+let fontStep=0;
+function setFont(d){ fontStep=Math.max(-2,Math.min(4,fontStep+d)); document.documentElement.style.setProperty('--fs',(16+fontStep*2)+'px'); }
+function toggleContrast(){ document.body.classList.toggle('contrast'); document.getElementById('contrastBtn').classList.toggle('on'); }
+
+/* ════════ PROGRESSION ════════ */
+const completed=new Set();
+function markDone(k){ if(completed.has(k))return; completed.add(k); document.querySelector('.nav-link[data-view="'+k+'"]')?.classList.add('done'); save(); }
+async function save(){ try{ if(window.storage) await window.storage.set('abci_lib', JSON.stringify([...completed]), false); }catch(_){} }
+async function load(){ try{ if(window.storage){ const r=await window.storage.get('abci_lib',false); if(r&&r.value)JSON.parse(r.value).forEach(k=>markDone(k)); } }catch(_){} }
+load();
+
+let tt;
+function toast(t,b){ document.getElementById('toastTitle').textContent='🎉 '+t; document.getElementById('toastBody').textContent=b; const el=document.getElementById('toast'); el.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('show'),4000); }
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Tab'&&e.target.classList.contains('code-area')){ e.preventDefault(); const t=e.target,s=t.selectionStart,en=t.selectionEnd; t.value=t.value.slice(0,s)+'    '+t.value.slice(en); t.selectionStart=t.selectionEnd=s+4; }
+});
+</script>
+</body>
+</html>

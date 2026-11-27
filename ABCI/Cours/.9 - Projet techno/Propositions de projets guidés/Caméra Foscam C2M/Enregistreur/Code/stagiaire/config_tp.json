@@ -1,0 +1,16 @@
+{
+  "ip": "192.168.1.50",
+  "utilisateur": "Admin",
+  "mot_de_passe": "MotDePasseCamera",
+  "port": 88,
+  "flux": "videoSub",
+  "source_secours": "",
+  "dossier": "enregistrements",
+  "journal": "journal.txt",
+  "seuil": 25,
+  "surface_min": 1500,
+  "secondes_apres": 5,
+  "retention_jours": 7,
+  "fps": 10,
+  "armer_au_demarrage": false
+}

@@ -1,0 +1,28 @@
+TP-FOSCAM-01 — Enregistreur video en Python
+===========================================
+
+1. Installer les dependances (une seule fois) :
+
+       pip install opencv-python
+
+   Attention : opencv-python, PAS opencv-python-headless.
+   La fenetre du direct en depend.
+
+2. Renseigner l'adresse et le mot de passe de la camera dans config_tp.json.
+
+3. Ecrire les fonctions une par une dans tp_camera.py.
+   Apres chacune :
+
+       python3 test_tp.py
+
+4. Quand les sept exercices sont valides :
+
+       python3 tp_camera.py
+
+   Commandes au clavier : a=armer  d=desarmer  e=manuel  p=purger  q=quitter
+
+Sans camera : renseigner "source_secours" dans config_tp.json avec le chemin
+d'un fichier video. test_tp.py en fabrique un dans banc_essai/ au premier
+lancement.
+
+Ne pas modifier test_tp.py.

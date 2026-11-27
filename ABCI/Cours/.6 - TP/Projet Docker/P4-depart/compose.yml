@@ -1,0 +1,74 @@
+# =====================================================================
+# PROJ-DOCKER-01 - Kit de reprise : etat de depart du PALIER 4
+# Correspond a l'etat attendu en fin de palier 3.
+# v0.1 - gf
+# =====================================================================
+#
+# A UTILISER SI votre palier 3 n'aboutit pas.
+#
+# Ce que cet etat garantit :
+#   - service metier complet (Wiki.js) avec sa base PostgreSQL
+#   - la base n'est joignable QUE depuis le reseau interne Docker
+#   - donnees persistantes, redemarrage automatique
+#
+# Ce qu'il ne fait PAS, et qui est le travail du palier 4 :
+#   - le wiki est publie sur 0.0.0.0:8080 : TOUT le reseau local y
+#     accede. C'est precisement ce que vous devez supprimer.
+#
+# Mise en route :
+#   cp .env.exemple .env      (puis modifiez le mot de passe !)
+#   docker compose up -d
+#   -> http://ADRESSE-IP-DE-LA-MACHINE:8080
+#   Le premier lancement ouvre un assistant de creation du compte admin.
+#   Creez une page, elle servira de preuve de persistance au palier 5.
+#
+# QUESTION DE REPRISE :
+#   Le service "db" n'a aucune ligne "ports:".
+#   Comment le wiki arrive-t-il a joindre sa base ?
+# =====================================================================
+
+name: palier3
+
+services:
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - interne
+
+  wiki:
+    image: ghcr.io/requarks/wiki:2
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+    ports:
+      - "8080:3000"      # <-- LIGNE A MODIFIER AU PALIER 4
+    restart: unless-stopped
+    networks:
+      - interne
+
+volumes:
+  db-data:
+
+networks:
+  interne:
+    driver: bridge

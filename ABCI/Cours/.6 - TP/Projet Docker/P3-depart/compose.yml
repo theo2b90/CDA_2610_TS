@@ -1,0 +1,43 @@
+# =====================================================================
+# PROJ-DOCKER-01 - Kit de reprise : etat de depart du PALIER 3
+# Correspond a l'etat attendu en fin de palier 2.
+# v0.1 - gf
+# =====================================================================
+#
+# A UTILISER SI votre palier 2 n'aboutit pas.
+#
+# Ce que cet etat garantit :
+#   - le contenu du site survit a la destruction du conteneur
+#   - le service repart tout seul apres un redemarrage de la machine
+#
+# Ce qu'il ne fait PAS encore, et qui est le travail du palier 3 :
+#   - aucune application metier, aucune base de donnees
+#   - un seul service, donc aucun reseau entre conteneurs
+#
+# Mise en route :
+#   mkdir -p site && echo "<h1>Equipe X</h1>" > site/index.html
+#   docker compose up -d
+#   -> http://localhost:8080
+#
+# VERIFICATION avant d'attaquer le palier 3 :
+#   docker compose down     puis     docker compose up -d
+#   Votre page est-elle toujours la ? Elle DOIT l'etre.
+# =====================================================================
+
+name: palier2
+
+services:
+
+  web:
+    image: nginx:1.27
+    ports:
+      - "8080:80"
+    volumes:
+      # Montage d'un dossier de la machine dans le conteneur.
+      # Le contenu vit sur l'hote : il survit au conteneur.
+      # ":ro" = lecture seule cote conteneur.
+      - ./site:/usr/share/nginx/html:ro
+    restart: unless-stopped
+    # "unless-stopped" : repart au boot et apres un crash,
+    # MAIS respecte un arret volontaire (docker compose stop).
+    # A comparer avec "always", qui ignore votre decision.

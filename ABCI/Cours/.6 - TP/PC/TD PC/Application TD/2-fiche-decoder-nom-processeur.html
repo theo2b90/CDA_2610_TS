@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche outil — Décoder un nom de processeur (ABC-I)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page:#FAFAF7;
+    --card:#FFFFFF;
+    --ink:#18181B;
+    --ink-soft:#3F3F46;
+    --line:#D9D6CF;
+
+    /* Un slot = une couleur (réutilisée partout) */
+    --marque-bg:#E3ECFF;   --marque-bd:#1D4ED8;  --marque-tx:#1D4ED8;
+    --famille-bg:#E7EBF0;  --famille-bd:#475569; --famille-tx:#334155;
+    --niveau-bg:#DDF3EC;   --niveau-bd:#0E7C66;  --niveau-tx:#0B6E5A;
+    --gen-bg:#FCE9DB;      --gen-bd:#C2410C;     --gen-tx:#B23C0B;
+    --sku-bg:#ECE4FB;      --sku-bd:#6D28D9;     --sku-tx:#5B21B6;
+    --suffixe-bg:#FBE2E8;  --suffixe-bd:#BE123C; --suffixe-tx:#A30E33;
+
+    --mono:"Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    --sans:"Atkinson Hyperlegible", system-ui, Verdana, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:112.5%;} /* ~18px base, gros caractères */
+  body{
+    margin:0;
+    background:var(--page);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{
+    max-width:920px;
+    margin:0 auto;
+    padding:32px 28px 56px;
+  }
+
+  /* ---------- En-tête ---------- */
+  .eyebrow{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    font-size:.72rem; font-weight:700; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  .eyebrow .tag{
+    background:var(--ink); color:var(--page);
+    padding:3px 9px; border-radius:4px; letter-spacing:.08em;
+  }
+  h1{
+    font-size:2.35rem; line-height:1.1; margin:.35em 0 .15em;
+    letter-spacing:-.01em;
+  }
+  .lede{font-size:1.05rem; color:var(--ink-soft); margin:0 0 8px; max-width:46ch;}
+  .rule{height:4px; background:var(--ink); border:0; margin:18px 0 26px;}
+
+  /* ---------- Hero : anatomie ---------- */
+  .hero{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:26px 22px 22px;
+    margin-bottom:28px;
+  }
+  .hero-name{
+    font-family:var(--mono); font-size:1.05rem; font-weight:700;
+    color:var(--ink-soft); letter-spacing:.02em; margin-bottom:18px;
+  }
+  .hero-name .q{color:var(--ink);}
+  .anatomy{display:flex; flex-wrap:wrap; gap:18px 10px; align-items:flex-start;}
+  .slot{
+    flex:1 1 110px; min-width:104px;
+    display:flex; flex-direction:column; align-items:stretch;
+  }
+  .chip{
+    font-family:var(--mono); font-weight:700;
+    font-size:1.7rem; text-align:center;
+    padding:12px 8px; border-radius:9px;
+    border:2px solid; border-bottom-width:6px;
+  }
+  /* deux chips collés (génération + SKU) pour montrer "2"+"65" = 265 */
+  .pair{display:flex; gap:4px;}
+  .pair .slot{flex:1 1 auto; min-width:0;}
+  .tick{height:14px; width:2px; background:currentColor; margin:6px auto 0; opacity:.55;}
+  .label{
+    font-size:.72rem; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; text-align:center; margin-top:6px;
+  }
+  .meaning{
+    font-size:.82rem; color:var(--ink-soft); text-align:center;
+    margin-top:3px; line-height:1.35;
+  }
+
+  .marque .chip{background:var(--marque-bg); border-color:var(--marque-bd);}
+  .marque .label,.marque .tick{color:var(--marque-tx);}
+  .famille .chip{background:var(--famille-bg); border-color:var(--famille-bd);}
+  .famille .label,.famille .tick{color:var(--famille-tx);}
+  .niveau .chip{background:var(--niveau-bg); border-color:var(--niveau-bd);}
+  .niveau .label,.niveau .tick{color:var(--niveau-tx);}
+  .gen .chip{background:var(--gen-bg); border-color:var(--gen-bd);}
+  .gen .label,.gen .tick{color:var(--gen-tx);}
+  .sku .chip{background:var(--sku-bg); border-color:var(--sku-bd);}
+  .sku .label,.sku .tick{color:var(--sku-tx);}
+  .suffixe .chip{background:var(--suffixe-bg); border-color:var(--suffixe-bd);}
+  .suffixe .label,.suffixe .tick{color:var(--suffixe-tx);}
+
+  /* ---------- Sections ---------- */
+  h2{
+    font-size:1.35rem; margin:34px 0 14px;
+    display:flex; align-items:baseline; gap:12px;
+  }
+  h2 .num{
+    font-family:var(--mono); font-size:.95rem; font-weight:700;
+    color:var(--page); background:var(--ink);
+    padding:2px 8px; border-radius:5px;
+  }
+
+  /* Étapes */
+  ol.steps{list-style:none; counter-reset:s; margin:0; padding:0;}
+  ol.steps li{
+    counter-increment:s; position:relative;
+    padding:12px 14px 12px 56px; margin-bottom:8px;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:10px; font-size:.97rem;
+  }
+  ol.steps li::before{
+    content:counter(s,decimal-leading-zero);
+    position:absolute; left:14px; top:12px;
+    font-family:var(--mono); font-weight:700; font-size:1rem;
+    color:var(--ink);
+  }
+  ol.steps b{color:var(--ink);}
+
+  /* Tableaux */
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  table{
+    width:100%; border-collapse:collapse;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:10px; overflow:hidden; font-size:.92rem;
+  }
+  caption{
+    text-align:left; font-weight:700; font-size:.95rem;
+    padding:0 0 8px; color:var(--ink);
+  }
+  th,td{padding:9px 12px; text-align:left; border-bottom:1px solid var(--line);}
+  thead th{background:#F2F0EA; font-size:.74rem; letter-spacing:.06em; text-transform:uppercase;}
+  tbody tr:last-child td{border-bottom:0;}
+  td.code{font-family:var(--mono); font-weight:700; white-space:nowrap;}
+
+  .niv3 td.code{color:var(--niveau-tx);} /* discret rappel couleur niveau */
+  .suf td.code{color:var(--suffixe-tx);}
+
+  /* Exemples décodés */
+  .examples{display:grid; grid-template-columns:1fr; gap:14px;}
+  .ex{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:11px; padding:14px 16px;
+  }
+  .ex-name{font-family:var(--mono); font-weight:700; font-size:1.1rem; margin-bottom:10px;}
+  .ex-parts{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px;}
+  .part{
+    font-family:var(--mono); font-size:.8rem; font-weight:700;
+    padding:4px 9px; border-radius:6px; border:1.5px solid;
+  }
+  .part.marque{background:var(--marque-bg); border-color:var(--marque-bd); color:var(--marque-tx);}
+  .part.famille{background:var(--famille-bg); border-color:var(--famille-bd); color:var(--famille-tx);}
+  .part.niveau{background:var(--niveau-bg); border-color:var(--niveau-bd); color:var(--niveau-tx);}
+  .part.gen{background:var(--gen-bg); border-color:var(--gen-bd); color:var(--gen-tx);}
+  .part.sku{background:var(--sku-bg); border-color:var(--sku-bd); color:var(--sku-tx);}
+  .part.suffixe{background:var(--suffixe-bg); border-color:var(--suffixe-bd); color:var(--suffixe-tx);}
+  .ex-read{font-size:.92rem; color:var(--ink-soft);}
+  .ex-read b{color:var(--ink);}
+
+  /* À retenir */
+  .retenir{
+    background:#FFF8E8; border:2px solid #E0B84B; border-left-width:7px;
+    border-radius:11px; padding:16px 18px; margin-top:28px;
+  }
+  .retenir h2{margin-top:0;}
+  .retenir ul{margin:0; padding-left:1.15em;}
+  .retenir li{margin-bottom:7px;}
+  .retenir b{color:var(--ink);}
+
+  footer{
+    margin-top:34px; padding-top:14px; border-top:2px solid var(--ink);
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;
+    font-size:.78rem; color:var(--ink-soft); letter-spacing:.04em;
+  }
+  footer .mono{font-family:var(--mono);}
+
+  /* ---------- Cas Qualcomm ---------- */
+  .hero.qcom{border-color:var(--gen-bd); border-left-width:7px; background:#FFFDFB;}
+  .qcom-note{
+    margin:16px 0 0; font-size:.92rem; color:var(--ink-soft);
+    background:#FCF3EA; border-radius:8px; padding:11px 13px;
+  }
+  .qcom-note b{color:var(--ink);}
+
+  /* ---------- Mini-exercice ---------- */
+  .exo-intro{font-size:.97rem; color:var(--ink-soft); margin:0 0 14px; max-width:54ch;}
+  ol.exo-list{margin:0 0 16px; padding:0; list-style:none; counter-reset:e;}
+  ol.exo-list li{
+    counter-increment:e; display:flex; align-items:center; gap:14px;
+    padding:12px 14px; margin-bottom:8px;
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+  }
+  ol.exo-list li::before{
+    content:counter(e); font-family:var(--mono); font-weight:700;
+    color:var(--page); background:var(--ink);
+    width:1.7em; height:1.7em; flex:none;
+    display:flex; align-items:center; justify-content:center; border-radius:6px;
+  }
+  .exo-list .ref{font-family:var(--mono); font-weight:700; font-size:1.05rem;}
+  .reveal{
+    font-family:var(--sans); font-size:.95rem; font-weight:700; cursor:pointer;
+    background:var(--ink); color:var(--page); border:0; border-radius:8px;
+    padding:11px 20px;
+  }
+  .reveal:focus-visible{outline:3px solid var(--gen-bd); outline-offset:3px;}
+  .corrige{
+    margin-top:16px; background:#F1FBF7;
+    border:2px solid var(--niveau-bd); border-left-width:7px;
+    border-radius:10px; padding:4px 18px 14px;
+  }
+  .corrige h3{font-size:1.05rem; margin:14px 0 8px;}
+  .corrige ol{margin:0; padding-left:1.3em;}
+  .corrige li{margin-bottom:10px; font-size:.92rem; line-height:1.45;}
+  .corrige .ref{font-family:var(--mono); font-weight:700;}
+  .corrige b{color:var(--ink);}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:560px){
+    html{font-size:106%;}
+    .grid2{grid-template-columns:1fr;}
+    .chip{font-size:1.4rem;}
+    h1{font-size:1.9rem;}
+  }
+
+  /* ---------- Impression A4 ---------- */
+  @page{ size:A4; margin:14mm; }
+  @media print{
+    html{font-size:11pt;}
+    body{background:#fff;}
+    .sheet{padding:0; max-width:none;}
+    .hero,.ex,ol.steps li,table,.retenir{break-inside:avoid;}
+    h2{break-after:avoid;}
+    .reveal{display:none!important;}
+    .corrige[hidden]{display:block!important;}
+    .exo{break-before:page;}
+    a{color:inherit; text-decoration:none;}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important;}}
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <header>
+    <div class="eyebrow">
+      <span class="tag">ABC-I</span>
+      <span>Fiche outil</span>
+      <span aria-hidden="true">·</span>
+      <span>Matériel &amp; composants</span>
+    </div>
+    <h1>Décoder un nom de processeur</h1>
+    <p class="lede">Une méthode de lecture en 6 parties pour comprendre n'importe quelle référence Intel, AMD ou Qualcomm.</p>
+    <hr class="rule">
+  </header>
+
+  <!-- ===== HERO : ANATOMIE ===== -->
+  <section class="hero" aria-label="Anatomie d'un nom de processeur">
+    <div class="hero-name">Exemple : <span class="q">Intel Core Ultra 7 265K</span></div>
+    <div class="anatomy">
+
+      <div class="slot marque">
+        <div class="chip">Intel</div>
+        <div class="tick"></div>
+        <div class="label">Marque</div>
+        <div class="meaning">Le fabricant. Donne l'écosystème et l'architecture.</div>
+      </div>
+
+      <div class="slot famille">
+        <div class="chip">Core&nbsp;Ultra</div>
+        <div class="tick"></div>
+        <div class="label">Famille</div>
+        <div class="meaning">La gamme. « Ultra » = présence d'un NPU (IA).</div>
+      </div>
+
+      <div class="slot niveau">
+        <div class="chip">7</div>
+        <div class="tick"></div>
+        <div class="label">Niveau</div>
+        <div class="meaning">3 / 5 / 7 / 9. Plus haut = plus puissant.</div>
+      </div>
+
+      <!-- génération + SKU collés pour montrer 2 + 65 = 265 -->
+      <div class="slot" style="flex:1.4 1 150px;">
+        <div class="pair">
+          <div class="slot gen">
+            <div class="chip">2</div>
+            <div class="tick"></div>
+            <div class="label">Génér.</div>
+          </div>
+          <div class="slot sku">
+            <div class="chip">65</div>
+            <div class="tick"></div>
+            <div class="label">SKU</div>
+          </div>
+        </div>
+        <div class="meaning">Le nombre <b>265</b> se lit <b>2</b> (série 200) + <b>65</b> (position dans la gamme).</div>
+      </div>
+
+      <div class="slot suffixe">
+        <div class="chip">K</div>
+        <div class="tick"></div>
+        <div class="label">Suffixe</div>
+        <div class="meaning">Les lettres finales : l'usage réel. K = débloqué.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== HERO QUALCOMM (cas ARM) ===== -->
+  <section class="hero qcom" aria-label="Anatomie d'un nom Qualcomm (ARM)">
+    <div class="hero-name">Cas ARM : <span class="q">Qualcomm Snapdragon X2 Elite</span></div>
+    <div class="anatomy">
+
+      <div class="slot marque">
+        <div class="chip">Qualcomm</div>
+        <div class="tick"></div>
+        <div class="label">Marque</div>
+        <div class="meaning">Le fabricant. Architecture <b>ARM</b>.</div>
+      </div>
+
+      <div class="slot famille">
+        <div class="chip">Snapdragon</div>
+        <div class="tick"></div>
+        <div class="label">Famille</div>
+        <div class="meaning">La gamme PC ARM « Snapdragon&nbsp;X ».</div>
+      </div>
+
+      <div class="slot gen">
+        <div class="chip">X2</div>
+        <div class="tick"></div>
+        <div class="label">Génér.</div>
+        <div class="meaning">2<sup>e</sup> génération de la plateforme.</div>
+      </div>
+
+      <div class="slot niveau">
+        <div class="chip">Elite</div>
+        <div class="tick"></div>
+        <div class="label">Niveau</div>
+        <div class="meaning">Haut de gamme (&gt; Plus). Pas de 3/5/7/9.</div>
+      </div>
+
+    </div>
+    <p class="qcom-note"><b>À noter :</b> Qualcomm ne suit pas la logique 3 / 5 / 7 / 9. Le niveau s'exprime par <b>Plus</b> puis <b>Elite</b>. Atout : autonomie et certification « Copilot+ ». Limite : les logiciels x86 passent par une <b>émulation</b>.</p>
+  </section>
+
+  <!-- ===== ÉTAPES ===== -->
+  <section>
+    <h2><span class="num">→</span> Lecture pas à pas</h2>
+    <ol class="steps">
+      <li><b>Repère la marque.</b> Intel, AMD ou Qualcomm. Intel et AMD = architecture <b>x86</b> (Windows classique) ; Qualcomm = architecture <b>ARM</b>.</li>
+      <li><b>Lis la famille.</b> Core Ultra (Intel), Ryzen / Ryzen AI (AMD), Snapdragon X (Qualcomm). C'est l'indice d'un NPU dédié à l'IA.</li>
+      <li><b>Note le niveau.</b> Le chiffre 3 / 5 / 7 / 9 : plus il est élevé, plus la puce est haut de gamme.</li>
+      <li><b>Identifie la génération.</b> Intel : 1<sup>er</sup> chiffre du nombre (2 = série 200, 3 = série 300). AMD : 1<sup>er</sup> chiffre (9 = série 9000). Plus récent = mieux.</li>
+      <li><b>Situe l'identifiant (SKU).</b> Les chiffres suivants positionnent la puce dans sa génération : un nombre plus élevé = plus performant, à niveau égal.</li>
+      <li><b>Décode le suffixe.</b> Les lettres finales (K, F, X3D, HX…) donnent l'usage concret. Souvent l'information la plus utile à l'achat.</li>
+    </ol>
+  </section>
+
+  <!-- ===== TABLEAUX ===== -->
+  <section>
+    <h2><span class="num">≡</span> Les repères chiffrés et lettrés</h2>
+    <div class="grid2">
+
+      <table class="niv3">
+        <caption>Le niveau (Intel &amp; AMD)</caption>
+        <thead><tr><th>Chiffre</th><th>Positionnement</th></tr></thead>
+        <tbody>
+          <tr><td class="code">3</td><td>Entrée de gamme — bureautique, web, usage léger</td></tr>
+          <tr><td class="code">5</td><td>Milieu de gamme — polyvalent, bon rapport perf/prix</td></tr>
+          <tr><td class="code">7</td><td>Haut de gamme — création, multitâche exigeant</td></tr>
+          <tr><td class="code">9</td><td>Très haut de gamme — jeu, montage, calcul intensif</td></tr>
+        </tbody>
+      </table>
+
+      <table class="suf">
+        <caption>Suffixes Intel</caption>
+        <thead><tr><th>Lettre</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td class="code">K</td><td>Débloqué (overclocking possible)</td></tr>
+          <tr><td class="code">F</td><td>Sans circuit graphique intégré (carte dédiée requise)</td></tr>
+          <tr><td class="code">KF</td><td>Débloqué + sans circuit graphique</td></tr>
+          <tr><td class="code">H / HX</td><td>Portable haute / très haute performance</td></tr>
+          <tr><td class="code">U / V</td><td>Portable basse consommation (autonomie)</td></tr>
+        </tbody>
+      </table>
+
+      <table class="suf">
+        <caption>Suffixes AMD</caption>
+        <thead><tr><th>Lettre</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td class="code">X</td><td>Hautes fréquences (performances accrues)</td></tr>
+          <tr><td class="code">X3D</td><td>Cache 3D V-Cache — la référence pour le jeu</td></tr>
+          <tr><td class="code">G</td><td>APU : circuit graphique Radeon intégré</td></tr>
+          <tr><td class="code">H / HX</td><td>Portable haute performance</td></tr>
+          <tr><td class="code">U</td><td>Portable basse consommation (autonomie)</td></tr>
+        </tbody>
+      </table>
+
+      <table>
+        <caption>Le cas Qualcomm (ARM)</caption>
+        <thead><tr><th>Élément</th><th>Lecture</th></tr></thead>
+        <tbody>
+          <tr><td class="code">Snapdragon</td><td>La marque (Qualcomm)</td></tr>
+          <tr><td class="code">X / X2</td><td>Plateforme PC ARM ; X2 = 2<sup>e</sup> génération</td></tr>
+          <tr><td class="code">Elite</td><td>Niveau haut de gamme (&gt; Plus)</td></tr>
+          <tr><td class="code">Plus</td><td>Niveau intermédiaire</td></tr>
+        </tbody>
+      </table>
+
+    </div>
+  </section>
+
+  <!-- ===== EXEMPLES ===== -->
+  <section>
+    <h2><span class="num">✓</span> Trois noms décodés</h2>
+    <div class="examples">
+
+      <div class="ex">
+        <div class="ex-name">Intel Core Ultra 7 265K</div>
+        <div class="ex-parts">
+          <span class="part marque">Intel</span>
+          <span class="part famille">Core Ultra</span>
+          <span class="part niveau">7</span>
+          <span class="part gen">2 · série 200</span>
+          <span class="part sku">65</span>
+          <span class="part suffixe">K</span>
+        </div>
+        <div class="ex-read"><b>Lecture :</b> puce de bureau Intel, haut de gamme, génération Arrow Lake, débloquée pour l'overclocking, avec NPU intégré.</div>
+      </div>
+
+      <div class="ex">
+        <div class="ex-name">AMD Ryzen 7 9800X3D</div>
+        <div class="ex-parts">
+          <span class="part marque">AMD</span>
+          <span class="part famille">Ryzen</span>
+          <span class="part niveau">7</span>
+          <span class="part gen">9 · série 9000</span>
+          <span class="part sku">800</span>
+          <span class="part suffixe">X3D</span>
+        </div>
+        <div class="ex-read"><b>Lecture :</b> puce de bureau AMD, haut de gamme, génération Zen 5, équipée du cache 3D V-Cache — c'est la référence pour le jeu.</div>
+      </div>
+
+      <div class="ex">
+        <div class="ex-name">Qualcomm Snapdragon X2 Elite</div>
+        <div class="ex-parts">
+          <span class="part marque">Qualcomm</span>
+          <span class="part famille">Snapdragon X</span>
+          <span class="part gen">2<sup>e</sup> gén.</span>
+          <span class="part niveau">Elite</span>
+        </div>
+        <div class="ex-read"><b>Lecture :</b> puce <b>ARM</b> pour PC portable, 2<sup>e</sup> génération, niveau haut de gamme — privilégie l'autonomie et certifie « Copilot+ ». Les logiciels x86 passent par une émulation.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== MINI-EXERCICE ===== -->
+  <section class="exo">
+    <h2><span class="num">✎</span> Mini-exercice — à vous</h2>
+    <p class="exo-intro">Décodez chaque référence : marque, famille, niveau, génération, suffixe, puis l'usage probable.</p>
+    <ol class="exo-list">
+      <li><span class="ref">Intel Core Ultra 5 235</span></li>
+      <li><span class="ref">AMD Ryzen 5 9600X</span></li>
+      <li><span class="ref">Intel Core i7-14700KF</span></li>
+      <li><span class="ref">Qualcomm Snapdragon X Plus</span></li>
+    </ol>
+    <button class="reveal" type="button" aria-expanded="false" aria-controls="corrige">Afficher le corrigé</button>
+
+    <div class="corrige" id="corrige" hidden>
+      <h3>Corrigé</h3>
+      <ol>
+        <li><span class="ref">Intel Core Ultra 5 235</span> — Intel · <b>Core Ultra</b> (avec NPU) · niveau <b>5</b> (milieu de gamme) · génération <b>2</b> (série 200) · SKU <b>35</b> · <b>sans suffixe</b>. → Puce de bureau polyvalente, circuit graphique intégré, non débloquée.</li>
+        <li><span class="ref">AMD Ryzen 5 9600X</span> — AMD · <b>Ryzen</b> · niveau <b>5</b> · génération <b>9</b> (série 9000, Zen&nbsp;5) · SKU <b>600</b> · suffixe <b>X</b> (hautes fréquences). → Bon processeur polyvalent de bureau.</li>
+        <li><span class="ref">Intel Core i7-14700KF</span> — Intel · <b>Core i</b> (ancienne nomenclature, avant Core Ultra) · niveau <b>7</b> · génération <b>14</b> · SKU <b>700</b> · suffixe <b>KF</b> (débloqué <b>+</b> sans circuit graphique → carte graphique dédiée obligatoire).</li>
+        <li><span class="ref">Qualcomm Snapdragon X Plus</span> — Qualcomm · <b>Snapdragon X</b> (ARM, 1<sup>re</sup> génération) · niveau <b>Plus</b> (intermédiaire). → Portable ARM orienté autonomie, certifié Copilot+, émulation des logiciels x86.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== À RETENIR ===== -->
+  <aside class="retenir">
+    <h2>À retenir</h2>
+    <ul>
+      <li><b>Fin des « Core i ».</b> Depuis 2024, Intel nomme ses puces « Core Ultra » : un nom en « Core i » désigne donc un modèle plus ancien.</li>
+      <li><b>Le NPU (puce IA)</b> se repère à la famille : <b>Core Ultra</b>, <b>Ryzen AI</b>, <b>Snapdragon X</b>. Le seuil de certification « Copilot+ PC » est de 40 TOPS.</li>
+      <li><b>Deux architectures.</b> <b>x86</b> (Intel / AMD) pour Windows classique ; <b>ARM</b> (Qualcomm) pour l'autonomie, avec émulation des logiciels x86.</li>
+      <li><b>Règle express.</b> Le <b>niveau</b> situe la gamme ; le <b>suffixe</b> précise l'usage réel.</li>
+    </ul>
+  </aside>
+
+  <footer>
+    <span>Fiche outil ABC-I · CRM</span>
+    <span class="mono">réf. gf — 2026</span>
+  </footer>
+
+</main>
+<script>
+  (function(){
+    var btn=document.querySelector('.reveal');
+    var box=document.getElementById('corrige');
+    if(!btn||!box)return;
+    btn.addEventListener('click',function(){
+      var hidden=box.hasAttribute('hidden');
+      if(hidden){
+        box.removeAttribute('hidden');
+        btn.textContent='Masquer le corrigé';
+        btn.setAttribute('aria-expanded','true');
+      }else{
+        box.setAttribute('hidden','');
+        btn.textContent='Afficher le corrigé';
+        btn.setAttribute('aria-expanded','false');
+      }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours Arduino & ESP32 — Formation Professionnelle</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #00d4aa;
+    --accent2: #ff6b35;
+    --accent3: #7c6af7;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e293b;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,212,170,0.05) 0%, transparent 100%);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .badge {
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge.pro { background: rgba(255,107,53,0.1); border-color: rgba(255,107,53,0.3); color: var(--accent2); }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  h1 span { color: var(--accent); }
+  h1 .esp { color: var(--accent2); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    margin-top: 12px;
+    font-weight: 400;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 32px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 24px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 220px);
+    position: relative;
+    z-index: 10;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 220px);
+    overflow-y: auto;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .phase-group { margin-bottom: 8px; }
+
+  .phase-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 20px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .nav-item:hover { background: var(--surface); color: var(--accent); }
+
+  .nav-item.active {
+    background: rgba(0,212,170,0.08);
+    border-left-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .nav-item.phase2.active { border-left-color: var(--accent2); color: var(--accent2); background: rgba(255,107,53,0.08); }
+  .nav-item.phase3.active { border-left-color: var(--accent3); color: var(--accent3); background: rgba(124,106,247,0.08); }
+
+  .nav-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 24px;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    padding: 40px;
+    overflow-y: auto;
+  }
+
+  .module-page { display: none; animation: fadeIn 0.3s ease; }
+  .module-page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* MODULE HEADER */
+  .module-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-num-big {
+    font-family: 'Space Mono', monospace;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--accent);
+    opacity: 0.3;
+    line-height: 1;
+    min-width: 80px;
+  }
+
+  .phase2 .module-num-big { color: var(--accent2); }
+  .phase3 .module-num-big { color: var(--accent3); }
+
+  .module-header-content h2 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .module-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+
+  .tag-green { color: var(--accent); border-color: rgba(0,212,170,0.3); background: rgba(0,212,170,0.05); }
+  .tag-orange { color: var(--accent2); border-color: rgba(255,107,53,0.3); background: rgba(255,107,53,0.05); }
+  .tag-purple { color: var(--accent3); border-color: rgba(124,106,247,0.3); background: rgba(124,106,247,0.05); }
+  .tag-grey { color: var(--muted); border-color: var(--border); }
+
+  /* SECTIONS */
+  .section { margin-bottom: 32px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* OBJECTIVES */
+  .objectives {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+  }
+
+  .obj-item {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .obj-item:last-child { border-bottom: none; }
+
+  .obj-icon { color: var(--accent); font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .phase2 .obj-icon { color: var(--accent2); }
+  .phase3 .obj-icon { color: var(--accent3); }
+
+  /* TOOLS GRID */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .tool-card:hover { border-color: var(--accent); }
+
+  .tool-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .phase2 .tool-name { color: var(--accent2); }
+  .phase3 .tool-name { color: var(--accent3); }
+
+  .tool-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+  /* EXERCISES */
+  .exercises { display: flex; flex-direction: column; gap: 12px; }
+
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .exercise-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .exercise-header:hover { background: var(--surface2); }
+
+  .ex-level {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    border: 1px solid;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .level-1 { color: #22c55e; border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.05); }
+  .level-2 { color: #f59e0b; border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.05); }
+  .level-3 { color: #ef4444; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.05); }
+
+  .ex-title { font-size: 14px; font-weight: 600; flex: 1; }
+  .ex-toggle { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+  .ex-toggle.open { transform: rotate(90deg); }
+
+  .exercise-body {
+    display: none;
+    padding: 0 16px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+  }
+
+  .exercise-body.open { display: block; padding-top: 14px; }
+
+  /* CODE */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin-top: 12px;
+    white-space: pre;
+  }
+
+  .code-comment { color: #6a9955; }
+  .code-keyword { color: #569cd6; }
+  .code-func { color: #dcdcaa; }
+  .code-num { color: #b5cea8; }
+  .code-string { color: #ce9178; }
+  .code-type { color: #4ec9b0; }
+
+  /* HARDWARE LIST */
+  .hardware-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+
+  .hw-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .hw-qty {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    display: flex;
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  .progress-step {
+    height: 3px;
+    flex: 1;
+    background: var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .progress-step.done { background: var(--accent); }
+  .progress-step.current { background: var(--accent); opacity: 0.5; }
+
+  /* OVERVIEW PAGE */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .overview-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .overview-card.p2:hover { border-color: var(--accent2); }
+  .overview-card.p3:hover { border-color: var(--accent3); }
+
+  .ov-phase { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 8px; }
+  .ov-num { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--accent); }
+  .ov-card-p2 .ov-num { color: var(--accent2); }
+  .ov-card-p3 .ov-num { color: var(--accent3); }
+  .ov-title { font-size: 15px; font-weight: 700; margin: 4px 0 8px; }
+  .ov-project { font-size: 12px; color: var(--muted); }
+  .ov-arrow { float: right; color: var(--muted); margin-top: -20px; }
+
+  /* INFO BOX */
+  .info-box {
+    background: rgba(0,212,170,0.05);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  .info-box.orange { background: rgba(255,107,53,0.05); border-color: rgba(255,107,53,0.2); }
+  .info-box.purple { background: rgba(124,106,247,0.05); border-color: rgba(124,106,247,0.2); }
+
+  .info-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 2px; margin-bottom: 6px; text-transform: uppercase; }
+  .info-box.orange .info-label { color: var(--accent2); }
+  .info-box.purple .info-label { color: var(--accent3); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .main { padding: 24px 20px; }
+    header { padding: 32px 20px 24px; }
+    .stats-row { gap: 20px; }
+  }
+
+  /* OUTILS SIMULATEURS */
+  .sim-matrix {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .sim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .sim-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .sim-tinkercad::before { background: #f59e0b; }
+  .sim-wokwi::before     { background: #7c6af7; }
+  .sim-simulide::before  { background: #64748b; }
+  .sim-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .sim-tinkercad .sim-name { color: #f59e0b; }
+  .sim-wokwi     .sim-name { color: #7c6af7; }
+  .sim-simulide  .sim-name { color: #64748b; }
+  .sim-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+  .sim-tinkercad .sim-badge { background: rgba(245,158,11,0.12); color: #f59e0b; }
+  .sim-wokwi     .sim-badge { background: rgba(124,106,247,0.12); color: #7c6af7; }
+  .sim-simulide  .sim-badge { background: rgba(100,116,139,0.12); color: #94a3b8; }
+  .sim-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .sim-phases { font-size: 11px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .sim-tinkercad .sim-phases { color: #f59e0b; }
+  .sim-wokwi     .sim-phases { color: #7c6af7; }
+  .sim-simulide  .sim-phases { color: #94a3b8; }
+
+  .tool-when {
+    background: var(--code-bg);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    border-radius: 0 4px 4px 0;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .tool-when.orange { border-left-color: var(--accent2); }
+  .tool-when.purple { border-left-color: var(--accent3); }
+  .tool-when.grey   { border-left-color: var(--muted); }
+  .tool-when strong { color: var(--text); }
+
+  @media (max-width: 768px) {
+    .sim-matrix { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <span class="badge">Formation Professionnelle</span>
+    <span class="badge pro">Débutant → Intermédiaire</span>
+  </div>
+  <h1>Cours <span>Arduino</span> & <span class="esp">ESP32</span></h1>
+  <p class="subtitle">Programme complet de 15 modules — des fondamentaux du C embarqué jusqu'à l'IoT avec le microcontrôleur ESP32, avec exercices gradués et projets professionnels.</p>
+  <div class="stats-row">
+    <div class="stat"><span class="stat-value">15</span><span class="stat-label">Modules</span></div>
+    <div class="stat"><span class="stat-value">3</span><span class="stat-label">Phases</span></div>
+    <div class="stat"><span class="stat-value">45+</span><span class="stat-label">Exercices</span></div>
+    <div class="stat"><span class="stat-value">~60h</span><span class="stat-label">Volume horaire</span></div>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="phase-group">
+      <div class="phase-label">Vue d'ensemble</div>
+      <div class="nav-item active" data-page="overview" onclick="showPage('overview', this)">
+        <span class="nav-num">◈</span> Programme complet
+      </div>
+    </div>
+    <div class="phase-group">
+      <div class="phase-label">Phase 1 — Fondations</div>
+      <div class="nav-item" data-page="m0" onclick="showPage('m0', this)"><span class="nav-num">00</span> Installation</div>
+      <div class="nav-item" data-page="m1" onclick="showPage('m1', this)"><span class="nav-num">01</span> Première LED</div>
+      <div class="nav-item" data-page="m2" onclick="showPage('m2', this)"><span class="nav-num">02</span> Boutons & entrées</div>
+      <div class="nav-item" data-page="m3" onclick="showPage('m3', this)"><span class="nav-num">03</span> Moniteur série</div>
+      <div class="nav-item" data-page="m4" onclick="showPage('m4', this)"><span class="nav-num">04</span> PWM & analogique</div>
+    </div>
+    <div class="phase-group">
+      <div class="phase-label">Phase 2 — Capteurs</div>
+      <div class="nav-item phase2" data-page="m5" onclick="showPage('m5', this)"><span class="nav-num">05</span> Station météo</div>
+      <div class="nav-item phase2" data-page="m6" onclick="showPage('m6', this)"><span class="nav-num">06</span> Afficheur OLED</div>
+      <div class="nav-item phase2" data-page="m7" onclick="showPage('m7', this)"><span class="nav-num">07</span> Servomoteur</div>
+      <div class="nav-item phase2" data-page="m8" onclick="showPage('m8', this)"><span class="nav-num">08</span> Buzzer musical</div>
+    </div>
+    <div class="phase-group">
+      <div class="phase-label">Phase 3 — ESP32 & IoT</div>
+      <div class="nav-item phase3" data-page="m9" onclick="showPage('m9', this)"><span class="nav-num">09</span> Introduction ESP32</div>
+      <div class="nav-item phase3" data-page="m10" onclick="showPage('m10', this)"><span class="nav-num">10</span> WiFi & Serveur Web</div>
+      <div class="nav-item phase3" data-page="m11" onclick="showPage('m11', this)"><span class="nav-num">11</span> MQTT & Domotique</div>
+      <div class="nav-item phase3" data-page="m12" onclick="showPage('m12', this)"><span class="nav-num">12</span> Bluetooth BLE</div>
+      <div class="nav-item phase3" data-page="m13" onclick="showPage('m13', this)"><span class="nav-num">13</span> Deep Sleep & pile</div>
+      <div class="nav-item phase3" data-page="m14" onclick="showPage('m14', this)"><span class="nav-num">14</span> Projet final</div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <div class="module-page active" id="page-overview">
+      <div class="module-header">
+        <div class="module-header-content">
+          <h2>Programme complet du cours</h2>
+          <p style="color:var(--muted);font-size:14px;margin-top:8px;">Formation professionnelle Arduino & ESP32 — cliquez sur un module pour le détail.</p>
+          <div class="module-meta">
+            <span class="tag tag-green">15 modules</span>
+            <span class="tag tag-orange">Formation pro</span>
+            <span class="tag tag-grey">~60 heures</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Phase 1 — Fondations Arduino (débutant)</div>
+        <div class="overview-grid">
+          <div class="overview-card" onclick="showPage('m0', null)">
+            <div class="ov-phase">PHASE 1</div>
+            <div class="ov-num">MODULE 00</div>
+            <div class="ov-title">Installation de l'environnement</div>
+            <div class="ov-project">Arduino IDE 2.x, drivers, Wokwi, PlatformIO</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card" onclick="showPage('m1', null)">
+            <div class="ov-phase">PHASE 1</div>
+            <div class="ov-num">MODULE 01</div>
+            <div class="ov-title">Première LED — Blink</div>
+            <div class="ov-project">Projet : LED clignotante avec breadboard</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card" onclick="showPage('m2', null)">
+            <div class="ov-phase">PHASE 1</div>
+            <div class="ov-num">MODULE 02</div>
+            <div class="ov-title">Boutons & entrées numériques</div>
+            <div class="ov-project">Projet : Feu tricolore piloté par bouton</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card" onclick="showPage('m3', null)">
+            <div class="ov-phase">PHASE 1</div>
+            <div class="ov-num">MODULE 03</div>
+            <div class="ov-title">Communication série</div>
+            <div class="ov-project">Projet : Console de debug interactive</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card" onclick="showPage('m4', null)">
+            <div class="ov-phase">PHASE 1</div>
+            <div class="ov-num">MODULE 04</div>
+            <div class="ov-title">PWM & Signaux analogiques</div>
+            <div class="ov-project">Projet : Variateur de lumière avec potentiomètre</div>
+            <div class="ov-arrow">→</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Phase 2 — Capteurs & Actionneurs (débutant+)</div>
+        <div class="overview-grid">
+          <div class="overview-card p2 ov-card-p2" onclick="showPage('m5', null)">
+            <div class="ov-phase">PHASE 2</div>
+            <div class="ov-num">MODULE 05</div>
+            <div class="ov-title">Station météo — DHT22</div>
+            <div class="ov-project">Projet : Affichage température & humidité</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p2 ov-card-p2" onclick="showPage('m6', null)">
+            <div class="ov-phase">PHASE 2</div>
+            <div class="ov-num">MODULE 06</div>
+            <div class="ov-title">Afficheur OLED I²C</div>
+            <div class="ov-project">Projet : Dashboard compact sur SSD1306</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p2 ov-card-p2" onclick="showPage('m7', null)">
+            <div class="ov-phase">PHASE 2</div>
+            <div class="ov-num">MODULE 07</div>
+            <div class="ov-title">Servomoteur & contrôle</div>
+            <div class="ov-project">Projet : Bras robotique simple</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p2 ov-card-p2" onclick="showPage('m8', null)">
+            <div class="ov-phase">PHASE 2</div>
+            <div class="ov-num">MODULE 08</div>
+            <div class="ov-title">Buzzer & génération sonore</div>
+            <div class="ov-project">Projet : Alarme programmable musicale</div>
+            <div class="ov-arrow">→</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Phase 3 — ESP32 & IoT (intermédiaire)</div>
+        <div class="overview-grid">
+          <div class="overview-card p3 ov-card-p3" onclick="showPage('m9', null)">
+            <div class="ov-phase">PHASE 3</div>
+            <div class="ov-num">MODULE 09</div>
+            <div class="ov-title">Introduction ESP32</div>
+            <div class="ov-project">Architecture, pinout, différences Arduino</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p3 ov-card-p3" onclick="showPage('m10', null)">
+            <div class="ov-phase">PHASE 3</div>
+            <div class="ov-num">MODULE 10</div>
+            <div class="ov-title">WiFi & Serveur Web</div>
+            <div class="ov-project">Projet : Dashboard de pilotage via navigateur</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p3 ov-card-p3" onclick="showPage('m11', null)">
+            <div class="ov-phase">PHASE 3</div>
+            <div class="ov-num">MODULE 11</div>
+            <div class="ov-title">MQTT & Domotique</div>
+            <div class="ov-project">Projet : Capteur connecté Node-RED</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p3 ov-card-p3" onclick="showPage('m12', null)">
+            <div class="ov-phase">PHASE 3</div>
+            <div class="ov-num">MODULE 12</div>
+            <div class="ov-title">Bluetooth BLE</div>
+            <div class="ov-project">Projet : App smartphone ↔ ESP32</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p3 ov-card-p3" onclick="showPage('m13', null)">
+            <div class="ov-phase">PHASE 3</div>
+            <div class="ov-num">MODULE 13</div>
+            <div class="ov-title">Deep Sleep & autonomie</div>
+            <div class="ov-project">Projet : Capteur autonome sur pile</div>
+            <div class="ov-arrow">→</div>
+          </div>
+          <div class="overview-card p3 ov-card-p3" onclick="showPage('m14', null)">
+            <div class="ov-phase">PHASE 3</div>
+            <div class="ov-num">MODULE 14</div>
+            <div class="ov-title">Projet final intégrateur</div>
+            <div class="ov-project">Station IoT complète + documentation</div>
+            <div class="ov-arrow">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 0 -->
+    <div class="module-page" id="page-m0">
+      <div class="module-header">
+        <div class="module-num-big">00</div>
+        <div class="module-header-content">
+          <h2>Installation de l'environnement</h2>
+          <div class="module-meta">
+            <span class="tag tag-green">Phase 1 — Fondations</span>
+            <span class="tag tag-grey">~2h</span>
+            <span class="tag tag-grey">Débutant</span>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Objectifs pédagogiques</div>
+        <div class="objectives">
+          <div class="obj-item"><span class="obj-icon">✦</span> Installer et configurer Arduino IDE 2.x sur Windows, macOS ou Linux</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Comprendre l'arborescence d'un projet Arduino (sketch, bibliothèques, boards)</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Installer les drivers USB (CH340 / CP2102) et vérifier la détection de la carte</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Compiler et téléverser un premier programme de test</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Utiliser le simulateur Wokwi comme outil de développement sans matériel</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Stratégie des simulateurs dans ce cours</div>
+        <div class="sim-matrix">
+          <div class="sim-card sim-tinkercad">
+            <div class="sim-name">Tinkercad Circuits</div>
+            <div class="sim-badge">PRINCIPAL — PHASES 1 & 2</div>
+            <div class="sim-desc">Simulateur en ligne Autodesk, 100 % gratuit et sans limite. Idéal pour Arduino UNO : composants classiques, génération automatique du schéma électrique, partage par lien.</div>
+            <div class="sim-phases">▶ Modules 00 à 08 · Pas d'ESP32</div>
+          </div>
+          <div class="sim-card sim-wokwi">
+            <div class="sim-name">Wokwi</div>
+            <div class="sim-badge">PRINCIPAL — PHASE 3</div>
+            <div class="sim-desc">Seul simulateur à supporter l'ESP32, le WiFi virtuel et les bibliothèques IoT. Utilisé pour les programmes courts de la Phase 3. Pour les projets longs : matériel réel.</div>
+            <div class="sim-phases">▶ Modules 09 à 14 · Programmes &lt; 150 lignes</div>
+          </div>
+          <div class="sim-card sim-simulide">
+            <div class="sim-name">SimulIDE</div>
+            <div class="sim-badge">COMPLÉMENTAIRE</div>
+            <div class="sim-desc">Simulateur desktop open-source, fonctionne hors ligne. Mentionné quand on veut observer un comportement temps réel : signaux PWM, bus I²C, oscilloscope virtuel intégré.</div>
+            <div class="sim-phases">▶ Modules 04, 06, 07 · Analyse de signaux</div>
+          </div>
+        </div>
+        <div class="tool-when grey" style="margin-top:16px">
+          <strong>Règle pratique :</strong> si le PC n'a pas accès à internet, utiliser SimulIDE pour les modules Arduino. Tinkercad et Wokwi nécessitent une connexion ; SimulIDE est entièrement local.
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Outils — Description détaillée</div>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name">Arduino IDE 2.x</div>
+            <div class="tool-desc">Environnement de développement officiel. Éditeur de code C/C++, gestionnaire de bibliothèques, moniteur série intégré, auto-complétion basique.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name">Driver CH340G</div>
+            <div class="tool-desc">Chip USB-série utilisé sur la majorité des clones Arduino UNO. Indispensable sur Windows 10/11 pour que la carte soit détectée.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name">Wokwi</div>
+            <div class="tool-desc">Simulateur en ligne (wokwi.com). Permet de tester du code Arduino/ESP32 avec des composants virtuels (LED, capteurs, OLED…) sans aucun matériel.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name">Boards Manager</div>
+            <div class="tool-desc">Outil intégré à Arduino IDE pour installer le support de nouvelles cartes. Utilisé ici pour Arduino UNO, puis pour l'ESP32 (espressif:esp32).</div>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Structure d'un sketch Arduino</div>
+        <div class="code-block"><span class="code-comment">// Structure minimale d'un programme Arduino</span>
+<span class="code-comment">// Fichier : mon_projet.ino</span>
+
+<span class="code-comment">// 1. Inclure les bibliothèques nécessaires</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;Arduino.h&gt;</span>
+
+<span class="code-comment">// 2. Déclarations globales (broches, variables)</span>
+<span class="code-type">const int</span> LED_PIN = <span class="code-num">13</span>;
+
+<span class="code-comment">// 3. setup() : s'exécute UNE SEULE FOIS au démarrage</span>
+<span class="code-type">void</span> <span class="code-func">setup</span>() {
+  <span class="code-func">pinMode</span>(LED_PIN, OUTPUT);  <span class="code-comment">// Configure la broche en sortie</span>
+  <span class="code-func">Serial.begin</span>(<span class="code-num">9600</span>);         <span class="code-comment">// Démarre la communication série</span>
+}
+
+<span class="code-comment">// 4. loop() : s'exécute EN BOUCLE indéfiniment</span>
+<span class="code-type">void</span> <span class="code-func">loop</span>() {
+  <span class="code-func">Serial.println</span>(<span class="code-string">"Programme en cours..."</span>);
+  <span class="code-func">delay</span>(<span class="code-num">1000</span>);
+}</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Exercices gradués</div>
+        <div class="exercises">
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-1">GUIDÉ</span>
+              <span class="ex-title">Ex. 1 — Installer Arduino IDE et uploader Blink</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Suivre pas-à-pas : télécharger Arduino IDE 2.x depuis arduino.cc, installer les drivers CH340, connecter la carte UNO via USB, ouvrir Fichier → Exemples → 01.Basics → Blink, compiler (Ctrl+R) et téléverser (Ctrl+U). Observer la LED L clignoter sur la carte.
+            </div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-2">SEMI-GUIDÉ</span>
+              <span class="ex-title">Ex. 2 — Modifier la vitesse de clignotement</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Modifier le sketch Blink pour que la LED clignote 3 fois rapidement, puis s'arrête 2 secondes. Indice : utiliser plusieurs appels delay() successifs. Tester dans Wokwi avant de téléverser sur la vraie carte.</div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-3">AUTONOME</span>
+              <span class="ex-title">Ex. 3 — SOS en code Morse</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Programmer la LED pour émettre le signal SOS (··· — — — ···) en code Morse. Créer une fonction sendMorse(char* code) réutilisable. Le formateur fournit uniquement la durée d'un point (100 ms).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 1 -->
+    <div class="module-page" id="page-m1">
+      <div class="module-header">
+        <div class="module-num-big">01</div>
+        <div class="module-header-content">
+          <h2>Première LED — GPIO & circuits</h2>
+          <div class="module-meta">
+            <span class="tag tag-green">Phase 1 — Fondations</span>
+            <span class="tag tag-grey">~3h</span>
+            <span class="tag tag-grey">Débutant</span>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Objectifs pédagogiques</div>
+        <div class="objectives">
+          <div class="obj-item"><span class="obj-icon">✦</span> Comprendre la loi d'Ohm appliquée aux LED (calcul de résistance)</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Câbler une LED externe sur breadboard avec résistance de protection</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Maîtriser les fonctions pinMode(), digitalWrite(), delay()</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Utiliser le multimètre pour vérifier les connexions et mesurer la tension</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Créer des fonctions C pour structurer le code</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Matériel requis</div>
+        <div class="hardware-grid">
+          <div class="hw-item"><div class="hw-qty">×1</div>Arduino UNO R3</div>
+          <div class="hw-item"><div class="hw-qty">×3</div>LED rouge/verte/jaune</div>
+          <div class="hw-item"><div class="hw-qty">×3</div>Résistance 220Ω</div>
+          <div class="hw-item"><div class="hw-qty">×1</div>Breadboard 400 pts</div>
+          <div class="hw-item"><div class="hw-qty">×6</div>Fils dupont M-M</div>
+          <div class="hw-item"><div class="hw-qty">×1</div>Multimètre numérique</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Formule clé — Calcul résistance LED</div>
+        <div class="info-box">
+          <div class="info-label">Loi d'Ohm appliquée</div>
+          R = (V_alim − V_LED) / I_LED<br>
+          Ex : (5V − 2V) / 0.02A = <strong>150Ω</strong> → on prend <strong>220Ω</strong> (valeur standard supérieure, sécurité)
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Code du projet — Feu tricolore</div>
+        <div class="code-block"><span class="code-comment">// Module 01 — Feu tricolore simple</span>
+<span class="code-type">const int</span> ROUGE  = <span class="code-num">9</span>;
+<span class="code-type">const int</span> ORANGE = <span class="code-num">10</span>;
+<span class="code-type">const int</span> VERT   = <span class="code-num">11</span>;
+
+<span class="code-type">void</span> <span class="code-func">setup</span>() {
+  <span class="code-func">pinMode</span>(ROUGE,  OUTPUT);
+  <span class="code-func">pinMode</span>(ORANGE, OUTPUT);
+  <span class="code-func">pinMode</span>(VERT,   OUTPUT);
+}
+
+<span class="code-type">void</span> <span class="code-func">allumer</span>(<span class="code-type">int</span> pin) {
+  <span class="code-func">digitalWrite</span>(ROUGE,  LOW);
+  <span class="code-func">digitalWrite</span>(ORANGE, LOW);
+  <span class="code-func">digitalWrite</span>(VERT,   LOW);
+  <span class="code-func">digitalWrite</span>(pin,    HIGH);
+}
+
+<span class="code-type">void</span> <span class="code-func">loop</span>() {
+  <span class="code-func">allumer</span>(VERT);   <span class="code-func">delay</span>(<span class="code-num">4000</span>);
+  <span class="code-func">allumer</span>(ORANGE); <span class="code-func">delay</span>(<span class="code-num">1000</span>);
+  <span class="code-func">allumer</span>(ROUGE);  <span class="code-func">delay</span>(<span class="code-num">3000</span>);
+}</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Exercices gradués</div>
+        <div class="exercises">
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-1">GUIDÉ</span>
+              <span class="ex-title">Ex. 1 — Câblez et testez une LED externe sur D9</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Schéma fourni : relier D9 → résistance 220Ω → anode LED → cathode → GND. Mesurer la tension aux bornes de la LED avec le multimètre (attendu : ~2V). Uploader le code Blink modifié pour la broche 9.</div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-2">SEMI-GUIDÉ</span>
+              <span class="ex-title">Ex. 2 — Feu tricolore avec la fonction allumer()</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Câbler 3 LED (rouge, orange, verte) sur D9, D10, D11. Compléter le code fourni avec les délais manquants pour respecter le cycle : vert 4s → orange 1s → rouge 3s. La fonction allumer() est déjà écrite.</div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-3">AUTONOME</span>
+              <span class="ex-title">Ex. 3 — Simulation d'un carrefour à 2 sens</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Programmer 6 LED (2 feux complets) pour simuler un carrefour : quand Axe A est au vert, Axe B est au rouge, et vice-versa. Gérer correctement la phase orange des deux côtés. Contrainte : aucune collision de vert simultané.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 9 - ESP32 -->
+    <div class="module-page" id="page-m9">
+      <div class="module-header phase3">
+        <div class="module-num-big">09</div>
+        <div class="module-header-content">
+          <h2>Introduction à l'ESP32</h2>
+          <div class="module-meta">
+            <span class="tag tag-purple">Phase 3 — ESP32 & IoT</span>
+            <span class="tag tag-grey">~4h</span>
+            <span class="tag tag-orange">Intermédiaire</span>
+          </div>
+        </div>
+      </div>
+      <div class="tool-when purple"><strong>Outil de simulation Phase 3 :</strong> Wokwi (wokwi.com) est le seul simulateur gratuit supportant l'ESP32. Utilisé pour les exercices de découverte (programmes courts). Dès que le programme dépasse ~150 lignes ou utilise le WiFi intensivement, on bascule sur le matériel réel. SimulIDE ne supporte pas l'ESP32.</div>
+      <div class="section">
+        <div class="section-title">Objectifs pédagogiques</div>
+        <div class="objectives phase3">
+          <div class="obj-item"><span class="obj-icon">✦</span> Comprendre l'architecture ESP32 : dual-core 240MHz, WiFi+BT intégré, 38 broches</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Installer le support ESP32 dans Arduino IDE via Boards Manager (URL Espressif)</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Identifier les différences critiques avec l'Arduino UNO (tensions 3.3V, pas de 5V tolérant)</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Utiliser PlatformIO comme environnement professionnel alternatif</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Configurer un premier projet ESP32 avec partition SPIFFS</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Comparaison Arduino UNO vs ESP32</div>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:var(--muted)">Arduino UNO R3</div>
+            <div class="tool-desc">MCU ATmega328P · 16 MHz · 5V · 32 KB Flash · 2 KB RAM · Pas de WiFi/BT · 14 GPIO numériques · 6 analogiques</div>
+          </div>
+          <div class="tool-card" style="border-color:rgba(124,106,247,0.3)">
+            <div class="tool-name">ESP32 DEVKIT V1</div>
+            <div class="tool-desc">MCU Xtensa LX6 dual-core · 240 MHz · <strong>3.3V</strong> · 4 MB Flash · 520 KB RAM · WiFi 802.11n + BT 4.2/BLE · 30–38 GPIO</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:var(--accent3)">⚠ Attention 3.3V</div>
+            <div class="tool-desc">Les broches ESP32 sont en <strong>3.3V logique</strong>. Un signal 5V (Arduino, capteurs anciens) peut endommager l'ESP32 de façon irréversible. Toujours utiliser un diviseur de tension ou un convertisseur de niveau.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:var(--accent3)">PlatformIO</div>
+            <div class="tool-desc">Extension VS Code professionnelle. Gestion de dépendances, multi-targets, débogage GDB, tests unitaires. Recommandé à partir de la Phase 3.</div>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Installation ESP32 dans Arduino IDE</div>
+        <div class="info-box purple">
+          <div class="info-label">Étapes d'installation</div>
+          1. Fichier → Préférences → URL de gestionnaire de cartes supplémentaires<br>
+          2. Coller : <code style="color:var(--accent3)">https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json</code><br>
+          3. Outils → Type de carte → Gestionnaire de cartes → chercher "esp32" → Installer "esp32 by Espressif Systems"<br>
+          4. Sélectionner : Outils → Type de carte → ESP32 Arduino → ESP32 Dev Module
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Exercices gradués</div>
+        <div class="exercises">
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-1">GUIDÉ</span>
+              <span class="ex-title">Ex. 1 — Premier Blink sur ESP32</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Installer le support ESP32 selon la procédure ci-dessus. Uploader un Blink sur la LED intégrée (GPIO 2 sur la plupart des DEVKIT). Observer que le code Arduino standard fonctionne sans modification.</div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-2">SEMI-GUIDÉ</span>
+              <span class="ex-title">Ex. 2 — Lire les deux cœurs du processeur</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Afficher sur le moniteur série : la fréquence CPU, l'identifiant du cœur en cours d'exécution (xPortGetCoreID()), la taille de la RAM libre (ESP.getFreeHeap()). Comparer avec les spécifications constructeur.</div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-3">AUTONOME</span>
+              <span class="ex-title">Ex. 3 — Tâche FreeRTOS sur deux cœurs</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Créer deux tâches FreeRTOS : une sur le cœur 0 qui clignote une LED, une sur le cœur 1 qui envoie des mesures série toutes les 500 ms. Les deux s'exécutent en parallèle sans délai perceptible.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 10 - WiFi -->
+    <div class="module-page" id="page-m10">
+      <div class="module-header phase3">
+        <div class="module-num-big">10</div>
+        <div class="module-header-content">
+          <h2>WiFi & Serveur Web embarqué</h2>
+          <div class="module-meta">
+            <span class="tag tag-purple">Phase 3 — ESP32 & IoT</span>
+            <span class="tag tag-grey">~5h</span>
+            <span class="tag tag-orange">Intermédiaire</span>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Objectifs pédagogiques</div>
+        <div class="objectives phase3">
+          <div class="obj-item"><span class="obj-icon">✦</span> Connecter l'ESP32 à un réseau WiFi (STA mode) et récupérer une adresse IP</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Créer un serveur HTTP avec la bibliothèque ESPAsyncWebServer</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Servir des pages HTML stockées en SPIFFS (système de fichiers flash)</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Implémenter des routes REST pour piloter des GPIO depuis un navigateur</div>
+          <div class="obj-item"><span class="obj-icon">✦</span> Sécuriser l'accès avec une authentification basique</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Code — Serveur web minimal</div>
+        <div class="code-block"><span class="code-comment">// Module 10 — Serveur Web ESP32</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;WiFi.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;ESPAsyncWebServer.h&gt;</span>
+
+<span class="code-type">const char</span>* SSID     = <span class="code-string">"VotreWiFi"</span>;
+<span class="code-type">const char</span>* PASSWORD = <span class="code-string">"VotreMotDePasse"</span>;
+<span class="code-type">const int</span>   LED_PIN  = <span class="code-num">2</span>;
+
+AsyncWebServer server(<span class="code-num">80</span>);
+
+<span class="code-type">void</span> <span class="code-func">setup</span>() {
+  <span class="code-func">Serial.begin</span>(<span class="code-num">115200</span>);
+  <span class="code-func">pinMode</span>(LED_PIN, OUTPUT);
+  
+  <span class="code-comment">// Connexion WiFi</span>
+  <span class="code-func">WiFi.begin</span>(SSID, PASSWORD);
+  <span class="code-keyword">while</span> (WiFi.<span class="code-func">status</span>() != WL_CONNECTED) {
+    <span class="code-func">delay</span>(<span class="code-num">500</span>); <span class="code-func">Serial.print</span>(<span class="code-string">"."</span>);
+  }
+  <span class="code-func">Serial.println</span>(WiFi.<span class="code-func">localIP</span>());
+
+  <span class="code-comment">// Route : allumer LED</span>
+  server.<span class="code-func">on</span>(<span class="code-string">"/led/on"</span>, HTTP_GET, [](AsyncWebServerRequest* req) {
+    <span class="code-func">digitalWrite</span>(LED_PIN, HIGH);
+    req-><span class="code-func">send</span>(<span class="code-num">200</span>, <span class="code-string">"text/plain"</span>, <span class="code-string">"LED ON"</span>);
+  });
+
+  server.<span class="code-func">begin</span>();
+}
+
+<span class="code-type">void</span> <span class="code-func">loop</span>() {}</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Exercices gradués</div>
+        <div class="exercises">
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-1">GUIDÉ</span>
+              <span class="ex-title">Ex. 1 — Connexion WiFi et affichage IP</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Modifier le code fourni avec les identifiants WiFi de la salle de formation. Uploader et vérifier que l'IP s'affiche dans le moniteur série. Pinger l'adresse depuis un PC du réseau local.</div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-2">SEMI-GUIDÉ</span>
+              <span class="ex-title">Ex. 2 — Dashboard de contrôle HTML</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Ajouter une route "/" qui retourne une page HTML avec deux boutons (ON / OFF) pour piloter la LED. La page HTML est fournie ; il faut l'intégrer dans le code C++ et créer les routes correspondantes.</div>
+          </div>
+          <div class="exercise-card">
+            <div class="exercise-header" onclick="toggleEx(this)">
+              <span class="ex-level level-3">AUTONOME</span>
+              <span class="ex-title">Ex. 3 — API REST avec JSON</span>
+              <span class="ex-toggle">▶</span>
+            </div>
+            <div class="exercise-body">Créer une route GET /status qui retourne un JSON contenant : l'état de la LED, la température interne du chip (temperatureRead()), et le temps de fonctionnement (millis()). Tester avec l'outil Postman ou curl.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modules 2-8, 11-14 : pages génériques -->
+    <div class="module-page" id="page-m2"><div class="module-header"><div class="module-num-big">02</div><div class="module-header-content"><h2>Boutons & Entrées numériques</h2><div class="module-meta"><span class="tag tag-green">Phase 1</span><span class="tag tag-grey">~3h</span><span class="tag tag-grey">Débutant</span></div></div></div><div class="info-box"><div class="info-label">Contenu du module</div>Pull-up / pull-down résistances · Anti-rebond (debounce) logiciel · INPUT_PULLUP · Automate d'états (state machine) · Projet : feu piloté par bouton poussoir</div></div>
+    <div class="module-page" id="page-m3"><div class="module-header"><div class="module-num-big">03</div><div class="module-header-content"><h2>Communication série</h2><div class="module-meta"><span class="tag tag-green">Phase 1</span><span class="tag tag-grey">~2h</span><span class="tag tag-grey">Débutant</span></div></div></div><div class="info-box"><div class="info-label">Contenu du module</div>Serial.begin() · Serial.print() / println() · Serial Monitor · Serial Plotter · Lecture de commandes saisies · Projet : console de debug interactive</div></div>
+    <div class="module-page" id="page-m4"><div class="module-header"><div class="module-num-big">04</div><div class="module-header-content"><h2>PWM & Signaux analogiques</h2><div class="module-meta"><span class="tag tag-green">Phase 1</span><span class="tag tag-grey">~3h</span><span class="tag tag-grey">Débutant</span></div></div></div><div class="info-box"><div class="info-label">Contenu du module</div>analogWrite() PWM 8-bit · analogRead() ADC 10-bit · Rapport cyclique · Tinkercad pour le câblage · Projet : variateur de LED avec potentiomètre</div><div class="tool-when grey"><strong>SimulIDE ici :</strong> utiliser l'oscilloscope virtuel intégré de SimulIDE pour visualiser la forme d'onde PWM et mesurer le rapport cyclique en temps réel — exercice complémentaire très formateur.</div></div>
+    <div class="module-page" id="page-m5"><div class="module-header"><div class="module-num-big phase2">05</div><div class="module-header-content"><h2>Station météo — DHT22</h2><div class="module-meta"><span class="tag tag-orange">Phase 2</span><span class="tag tag-grey">~3h</span></div></div></div><div class="info-box orange"><div class="info-label">Contenu du module</div>Protocole 1-Wire · Bibliothèque DHT.h · Library Manager · Lecture température & humidité · Projet : affichage série avec alertes de seuil</div></div>
+    <div class="module-page" id="page-m6"><div class="module-header"><div class="module-num-big phase2">06</div><div class="module-header-content"><h2>Afficheur OLED I²C</h2><div class="module-meta"><span class="tag tag-orange">Phase 2</span><span class="tag tag-grey">~4h</span></div></div></div><div class="info-box orange"><div class="info-label">Contenu du module</div>Bus I²C · Wire.h · SSD1306 128×64px · Adafruit_SSD1306 · Adafruit_GFX · Texte, formes, bitmaps · Tinkercad pour câblage · Projet : dashboard compact multi-pages</div><div class="tool-when grey"><strong>SimulIDE ici :</strong> l'analyseur logique intégré permet de capturer les trames I²C (SDA/SCL) et de vérifier l'adresse du composant (0x3C par défaut) — utile pour déboguer un composant qui ne répond pas.</div></div>
+    <div class="module-page" id="page-m7"><div class="module-header"><div class="module-num-big phase2">07</div><div class="module-header-content"><h2>Servomoteur & contrôle</h2><div class="module-meta"><span class="tag tag-orange">Phase 2</span><span class="tag tag-grey">~3h</span></div></div></div><div class="info-box orange"><div class="info-label">Contenu du module</div>Servo.h · Signaux PWM 50Hz · Angle vs. impulsion · Calibration · Projet : bras robotique contrôlé par 2 potentiomètres</div></div>
+    <div class="module-page" id="page-m8"><div class="module-header"><div class="module-num-big phase2">08</div><div class="module-header-content"><h2>Buzzer & génération sonore</h2><div class="module-meta"><span class="tag tag-orange">Phase 2</span><span class="tag tag-grey">~2h</span></div></div></div><div class="info-box orange"><div class="info-label">Contenu du module</div>tone() / noTone() · Fréquences musicales · Tableaux de notes · Structures de données · Projet : alarme musicale avec mélodie programmable</div></div>
+    <div class="module-page" id="page-m11"><div class="module-header phase3"><div class="module-num-big">11</div><div class="module-header-content"><h2>MQTT & Domotique</h2><div class="module-meta"><span class="tag tag-purple">Phase 3</span><span class="tag tag-grey">~5h</span><span class="tag tag-orange">Intermédiaire</span></div></div></div><div class="info-box purple"><div class="info-label">Contenu du module</div>Protocole MQTT · Broker Mosquitto · PubSubClient · Topics & messages · Node-RED · Projet : capteur connecté avec dashboard Node-RED</div></div>
+    <div class="module-page" id="page-m12"><div class="module-header phase3"><div class="module-num-big">12</div><div class="module-header-content"><h2>Bluetooth BLE</h2><div class="module-meta"><span class="tag tag-purple">Phase 3</span><span class="tag tag-grey">~4h</span><span class="tag tag-orange">Intermédiaire</span></div></div></div><div class="info-box purple"><div class="info-label">Contenu du module</div>BLE vs Bluetooth Classic · Services & Caractéristiques · NimBLE-Arduino · nRF Connect · BLE UART · Projet : pilotage ESP32 via smartphone</div></div>
+    <div class="module-page" id="page-m13"><div class="module-header phase3"><div class="module-num-big">13</div><div class="module-header-content"><h2>Deep Sleep & autonomie sur pile</h2><div class="module-meta"><span class="tag tag-purple">Phase 3</span><span class="tag tag-grey">~4h</span><span class="tag tag-orange">Intermédiaire</span></div></div></div><div class="info-box purple"><div class="info-label">Contenu du module</div>Modes veille ESP32 · esp_deep_sleep_start() · Wakeup sources · RTC memory · Mesure courant en μA · Projet : capteur autonome > 1 an sur pile LiPo</div></div>
+    <div class="module-page" id="page-m14"><div class="module-header phase3"><div class="module-num-big">14</div><div class="module-header-content"><h2>Projet final intégrateur</h2><div class="module-meta"><span class="tag tag-purple">Phase 3</span><span class="tag tag-grey">~8h</span><span class="tag tag-orange">Intermédiaire</span></div></div></div><div class="info-box purple"><div class="info-label">Contenu du module</div>Station IoT complète : ESP32 + DHT22 + OLED + WiFi + MQTT + Deep Sleep · Git / versioning · Fritzing schéma · Documentation technique · Soutenance 15 min</div></div>
+
+  </main>
+</div>
+
+<script>
+function showPage(id, navEl) {
+  document.querySelectorAll('.module-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) {
+    navEl.classList.add('active');
+  } else {
+    document.querySelector('[data-page="' + id + '"]')?.classList.add('active');
+  }
+}
+
+function toggleEx(header) {
+  const body = header.nextElementSibling;
+  const toggle = header.querySelector('.ex-toggle');
+  body.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wyse 3040 et Home Assistant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#f2efe5; --surface:#fffdf8; --surface-alt:#e9e3d1; --ink:#20262b;
+  --muted:#5c6670; --line:#dcd4bd; --accent:#a8501c; --accent-ink:#fff8f0;
+  --shadow:0 1px 2px rgba(30,25,15,.06),0 6px 20px -8px rgba(30,25,15,.12);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171a; --surface:#1b1f23; --surface-alt:#22262a; --ink:#e9e4d7;
+  --muted:#98a09a; --line:#2b3033; --accent:#e39358; --accent-ink:#1b1207;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --bg:#14171a; --surface:#1b1f23; --surface-alt:#22262a; --ink:#e9e4d7;
+  --muted:#98a09a; --line:#2b3033; --accent:#e39358; --accent-ink:#1b1207;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;
+  font-family:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 96px}
+header{padding:56px 0 30px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font-size:clamp(2rem,5vw,2.6rem);line-height:1.08;margin:0 0 14px;font-weight:700;
+  letter-spacing:-.01em;text-wrap:balance}
+.dek{font-size:1.06rem;color:var(--muted);max-width:58ch;margin:0;text-wrap:balance}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.item{display:flex;gap:18px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:22px 24px;box-shadow:var(--shadow)}
+.no{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.85rem;
+  color:var(--accent-ink);background:var(--accent);width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex:none;margin-top:4px}
+.txt{min-width:0}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 4px;font-weight:600}
+.item h2{font-size:1.16rem;margin:0 0 8px;font-weight:700;letter-spacing:-.005em}
+.item h2 a{color:var(--ink);text-decoration:none}
+.item h2 a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
+.desc{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.links{margin:0;font-size:.88rem}
+.links a{color:var(--accent);text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.sep{color:var(--line);padding:0 6px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:.86rem}
+footer p{margin:0 0 8px}
+@media (max-width:520px){.item{padding:18px;gap:14px}header{padding:40px 0 24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">ABC-I · CRM Mulhouse</p>
+    <h1>Wyse 3040 et Home Assistant</h1>
+    <p class="dek">Cinq documents, à suivre dans l'ordre : remettre en service un client léger Dell, y installer Home Assistant, apprendre à s'en servir, puis deux travaux pratiques sur du vrai matériel Zigbee.</p>
+  </header>
+  <ol>
+    <li class="item">
+      <span class="no">01</span>
+      <div class="txt">
+        <p class="kicker">Partie 1 — le matériel et le système</p>
+        <h2><a href="1%20-%20Guides%20HTML/1%20-%20Installer%20Debian%20sur%20le%20Wyse%203040.html">Installer Debian sur le Wyse 3040</a></h2>
+        <p class="desc">Préparer la clé USB, régler le BIOS, installer Debian 13, et surtout corriger le bug de démarrage UEFI propre à ce modèle. Contient les dépannages rencontrés : mot de passe BIOS, sortie de GRUB, Rescue mode.</p>
+        <p class="links"><a href="1%20-%20Guides%20HTML/1%20-%20Installer%20Debian%20sur%20le%20Wyse%203040.html">Ouvrir le guide</a> <span class="sep">·</span> <a href="2%20-%20Fiches%20ABC-I%20%28Word%29/1%20-%20Installer%20Debian%20sur%20le%20Wyse%203040.docx">Fiche stagiaire (Word)</a></p>
+      </div>
+    </li>
+    <li class="item">
+      <span class="no">02</span>
+      <div class="txt">
+        <p class="kicker">Partie 2 — le logiciel</p>
+        <h2><a href="1%20-%20Guides%20HTML/2%20-%20Installer%20Home%20Assistant.html">Installer Home Assistant</a></h2>
+        <p class="desc">Installer Docker, déployer Home Assistant Container, ouvrir l'interface. Plus un chapitre pour étendre le stockage avec un disque USB.</p>
+        <p class="links"><a href="1%20-%20Guides%20HTML/2%20-%20Installer%20Home%20Assistant.html">Ouvrir le guide</a> <span class="sep">·</span> <a href="2%20-%20Fiches%20ABC-I%20%28Word%29/2%20-%20Installer%20Home%20Assistant.docx">Fiche stagiaire (Word)</a></p>
+      </div>
+    </li>
+    <li class="item">
+      <span class="no">03</span>
+      <div class="txt">
+        <p class="kicker">Le guide d'usage</p>
+        <h2><a href="1%20-%20Guides%20HTML/3%20-%20Utiliser%20Home%20Assistant.html">Utiliser Home Assistant</a></h2>
+        <p class="desc">Tableau de bord, clé Zigbee, et surtout la création d'automatisations expliquée deux fois : à la souris puis en YAML, avec le comparatif des deux méthodes. Se termine sur ce qu'apporte une machine dédiée (Node-RED, HACS).</p>
+        <p class="links"><a href="1%20-%20Guides%20HTML/3%20-%20Utiliser%20Home%20Assistant.html">Ouvrir le guide</a> <span class="sep">·</span> <a href="2%20-%20Fiches%20ABC-I%20%28Word%29/3%20-%20Utiliser%20Home%20Assistant.docx">Fiche stagiaire (Word)</a></p>
+      </div>
+    </li>
+    <li class="item">
+      <span class="no">04</span>
+      <div class="txt">
+        <p class="kicker">Travaux pratiques</p>
+        <h2><a href="1%20-%20Guides%20HTML/4%20-%20TP%20Portes%20et%20horaires%20en%20Zigbee.html">TP Portes et horaires en Zigbee</a></h2>
+        <p class="desc">Deux capteurs d'ouverture, deux interrupteurs Sonoff, un tableau de bord lisible, et deux plannings horaires réglables à la souris qui pilotent un scénario d'éclairage et un scénario de surveillance.</p>
+        <p class="links"><a href="1%20-%20Guides%20HTML/4%20-%20TP%20Portes%20et%20horaires%20en%20Zigbee.html">Ouvrir le guide</a> <span class="sep">·</span> <a href="2%20-%20Fiches%20ABC-I%20%28Word%29/4%20-%20TP%20Portes%20et%20horaires%20en%20Zigbee.docx">Fiche stagiaire (Word)</a></p>
+      </div>
+    </li>
+    <li class="item">
+      <span class="no">05</span>
+      <div class="txt">
+        <p class="kicker">Travaux pratiques</p>
+        <h2><a href="1%20-%20Guides%20HTML/5%20-%20TP%20Temp%C3%A9rature%20et%20thermostat.html">TP Température et thermostat</a></h2>
+        <p class="desc">Jauges et courbes d'historique, puis un thermostat construit à la main pour comprendre l'hystérésis, refait ensuite avec l'outil intégré — et les deux comparés. Plus trois alertes : gel, surchauffe, humidité.</p>
+        <p class="links"><a href="1%20-%20Guides%20HTML/5%20-%20TP%20Temp%C3%A9rature%20et%20thermostat.html">Ouvrir le guide</a> <span class="sep">·</span> <a href="2%20-%20Fiches%20ABC-I%20%28Word%29/5%20-%20TP%20Temp%C3%A9rature%20et%20thermostat.docx">Fiche stagiaire (Word)</a></p>
+      </div>
+    </li>
+  </ol>
+  <footer>
+    <p>Chaque document existe en deux versions : le <b>guide HTML</b>, technique et complet, à lire à l'écran ; et la <b>fiche stagiaire Word</b>, simplifiée en FALC et mise à la charte CRM, à imprimer ou à distribuer.</p>
+    <p>Les guides HTML s'ouvrent dans n'importe quel navigateur, sans connexion — seules les polices de caractères viennent d'Internet, et le document reste parfaitement lisible sans elles.</p>
+  </footer>
+</div>
+</body>
+</html>

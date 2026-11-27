@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurer Home Assistant sur le Wyse 3040</title>
+</head>
+<body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#f2efe5;
+  --surface:#fffdf8;
+  --surface-alt:#e9e3d1;
+  --ink:#20262b;
+  --muted:#5c6670;
+  --line:#dcd4bd;
+  --accent:#a8501c;
+  --accent-ink:#fff8f0;
+  --ok:#2f7d67;
+  --ok-bg:#e4efe9;
+  --warn:#a3341f;
+  --warn-bg:#f5e5df;
+  --code-bg:#1b1f22;
+  --code-ink:#e6e1d3;
+  --code-accent:#e0954f;
+  --code-label:#9aa39a;
+  --shadow: 0 1px 2px rgba(30,25,15,0.06), 0 6px 20px -8px rgba(30,25,15,0.12);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171a;
+    --surface:#1b1f23;
+    --surface-alt:#22262a;
+    --ink:#e9e4d7;
+    --muted:#98a09a;
+    --line:#2b3033;
+    --accent:#e39358;
+    --accent-ink:#1b1207;
+    --ok:#5cb69c;
+    --ok-bg:#1c2925;
+    --warn:#e2735e;
+    --warn-bg:#2c1e1a;
+    --code-bg:#101315;
+    --code-ink:#e6e1d3;
+    --code-accent:#e39358;
+    --code-label:#7d867f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171a;
+  --surface:#1b1f23;
+  --surface-alt:#22262a;
+  --ink:#e9e4d7;
+  --muted:#98a09a;
+  --line:#2b3033;
+  --accent:#e39358;
+  --accent-ink:#1b1207;
+  --ok:#5cb69c;
+  --ok-bg:#1c2925;
+  --warn:#e2735e;
+  --warn-bg:#2c1e1a;
+  --code-bg:#101315;
+  --code-ink:#e6e1d3;
+  --code-accent:#e39358;
+  --code-label:#7d867f;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);}
+a:focus-visible, button:focus-visible, summary:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 20px 96px;
+}
+
+/* ---------- header ---------- */
+header.hero{
+  padding:56px 0 32px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:40px;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.78rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 14px;
+}
+h1{
+  font-size:clamp(2rem, 5vw, 2.75rem);
+  line-height:1.08;
+  margin:0 0 14px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.dek{
+  font-size:1.08rem;
+  color:var(--muted);
+  max-width:56ch;
+  margin:0 0 28px;
+  text-wrap:balance;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.chip{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.78rem;
+  color:var(--ink);
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:100px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip b{font-weight:600;}
+.chip.part{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+
+/* ---------- section scaffolding ---------- */
+section{margin-bottom:44px;}
+h2{
+  font-size:1.05rem;
+  font-weight:600;
+  margin:0 0 18px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+h2 .num{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.85rem;
+  color:var(--accent);
+  font-weight:600;
+}
+h3{font-size:1rem;font-weight:600;margin:22px 0 8px;}
+p{margin:0 0 14px;}
+ul, ol{margin:0 0 14px;padding-left:1.3em;}
+li{margin-bottom:6px;}
+.lead-block > p:last-child{margin-bottom:0;}
+
+/* ---------- materials checklist ---------- */
+.kit{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.kit li{
+  background:var(--surface);
+  padding:12px 16px;
+  margin:0;
+  display:flex;
+  gap:12px;
+  align-items:baseline;
+}
+.kit li::before{
+  content:"—";
+  color:var(--accent);
+  font-family:"IBM Plex Mono", monospace;
+  flex:none;
+}
+.kit b{font-weight:600;}
+.kit span.note{color:var(--muted);font-size:0.92rem;}
+
+/* ---------- step cards ---------- */
+.step{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:26px 26px 22px;
+  box-shadow:var(--shadow);
+}
+.step + .step{margin-top:18px;}
+.step-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:16px;
+}
+.step-no{
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+  font-size:0.95rem;
+  color:var(--accent-ink);
+  background:var(--accent);
+  width:34px;height:34px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.step-title{font-size:1.12rem;font-weight:700;letter-spacing:-0.005em;}
+.step-sub{font-family:"IBM Plex Mono", monospace;font-size:0.76rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* ---------- callouts ---------- */
+.callout{
+  border-radius:10px;
+  padding:16px 18px;
+  margin:16px 0;
+  border:1px solid var(--line);
+  font-size:0.96rem;
+}
+.callout .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+.callout > *:last-child{margin-bottom:0;}
+.callout.warn{background:var(--warn-bg);border-color:color-mix(in srgb, var(--warn) 35%, var(--line));}
+.callout.warn .tag{color:var(--warn);}
+.callout.ok{background:var(--ok-bg);border-color:color-mix(in srgb, var(--ok) 35%, var(--line));}
+.callout.ok .tag{color:var(--ok);}
+.callout.note{background:var(--surface-alt);}
+.callout.note .tag{color:var(--muted);}
+
+/* ---------- code blocks ---------- */
+.code{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  border-radius:10px;
+  overflow:hidden;
+  margin:14px 0;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.85rem;
+}
+.code-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.code-label{color:var(--code-label);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;}
+.copy-btn{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  color:var(--code-ink);
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:6px;
+  padding:3px 9px;
+  cursor:pointer;
+}
+.copy-btn:hover{border-color:rgba(255,255,255,0.4);}
+.code pre{
+  margin:0;
+  padding:14px 16px 16px;
+  overflow-x:auto;
+  white-space:pre;
+  line-height:1.55;
+}
+.code .accent{color:var(--code-accent);}
+
+.hl{
+  background:color-mix(in srgb, var(--accent) 16%, transparent);
+  padding:0.05em 0.35em;
+  border-radius:4px;
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.9em;
+}
+
+/* ---------- source list ---------- */
+.sources{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:0.92rem;
+}
+.sources li{margin-bottom:8px;}
+.sources a{text-decoration-color:color-mix(in srgb, var(--accent) 50%, transparent);}
+
+/* ---------- next-part banner ---------- */
+.next-part{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-left:4px solid var(--accent);
+  border-radius:10px;
+  padding:20px 22px;
+  margin-top:8px;
+}
+.next-part .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+
+footer{
+  margin-top:56px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:0.86rem;
+}
+
+@media (max-width:520px){
+  .step{padding:20px 18px 18px;}
+  header.hero{padding:40px 0 26px;}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Guide logiciel · Dell Wyse 3040</p>
+    <h1>Installer Home Assistant sur le Wyse 3040</h1>
+    <p class="dek">Partie 2 : sur la base Debian déjà installée, mettre en place Docker et Home Assistant Container, prêt à l'emploi. Le document <i>« Utiliser Home Assistant »</i> prend ensuite le relais pour le tableau de bord, le Zigbee et les scénarios.</p>
+    <div class="meta">
+      <span class="chip part">Partie 2 / 2 — Home Assistant</span>
+      <span class="chip">⏱ <b>Environ 30 min</b></span>
+      <span class="chip">Niveau <b>Intermédiaire</b></span>
+      <span class="chip">Home Assistant <b>Container</b></span>
+    </div>
+  </header>
+
+  <section class="lead-block">
+    <h2><span class="num">00</span> Avant de commencer</h2>
+    <p>Ce document suppose que la partie 1 est terminée : Debian tourne sur le Wyse, démarre seul sans clé USB branchée, et vous pouvez vous y connecter en SSH avec un compte capable de <span class="hl">sudo</span>.</p>
+    <div class="callout note">
+      <span class="tag">Pas encore fait ?</span>
+      Reportez-vous d'abord au document <i>« Installer Debian sur le Wyse 3040 »</i> (partie 1) — il couvre la préparation de la clé USB, l'installation, le correctif de boot UEFI, et les problèmes fréquents (réseau, sudo, sources apt).
+    </div>
+    <p>À partir d'ici, tout se passe en SSH, sans écran ni clavier branchés sur le Wyse.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">01</span> Étapes</h2>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Installer Docker Engine</div>
+          <div class="step-sub">Toujours en SSH</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER</pre>
+      </div>
+      <p>Déconnectez-vous et reconnectez-vous en SSH pour que l'appartenance au groupe <span class="hl">docker</span> prenne effet, puis vérifiez :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker run hello-world</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Déployer Home Assistant Container</div>
+          <div class="step-sub">La partie domotique</div>
+        </div>
+      </div>
+      <p>Créez un dossier pour la configuration, puis un fichier <span class="hl">docker-compose.yml</span> à côté :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>mkdir -p ~/homeassistant/config
+cd ~/homeassistant</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">~/homeassistant/docker-compose.yml</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>services:
+  homeassistant:
+    container_name: homeassistant
+    image: <span class="accent">ghcr.io/home-assistant/home-assistant:stable</span>
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    network_mode: host
+    environment:
+      TZ: <span class="accent">Europe/Paris</span></pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker compose up -d</pre>
+      </div>
+      <p>Le montage de <span class="hl">/run/dbus</span> n'est utile que si vous comptez utiliser le Bluetooth intégré ; vous pouvez retirer cette ligne sinon. Laissez une à deux minutes au conteneur pour son tout premier démarrage.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Ouvrir l'interface et finaliser</div>
+          <div class="step-sub">Depuis n'importe quel appareil du réseau</div>
+        </div>
+      </div>
+      <p>Rendez-vous sur <span class="hl">http://IP-DU-WYSE:8123</span> — l'assistant de première configuration de Home Assistant vous guide pour créer votre compte.</p>
+      <div class="callout ok">
+        <span class="tag">Astuce</span>
+        Réservez l'adresse IP du Wyse dans votre routeur (bail DHCP fixe) pour ne pas avoir à la rechercher à chaque fois.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Limites à garder en tête</h2>
+    <p>Le facteur limitant restera toujours le disque et la RAM :</p>
+    <ul>
+      <li>Réduisez la rétention de l'historique (<span class="hl">recorder: purge_keep_days</span> dans la configuration) pour ne pas remplir les 7,8&nbsp;Go disponibles.</li>
+      <li>Évitez d'ajouter des services annexes gourmands (base InfluxDB locale, Node-RED, add-ons multiples) sur la même machine — Home Assistant Container seul est déjà un choix pensé pour rester léger.</li>
+      <li>Le 3040 n'a pas de radio Zigbee/Z-Wave intégrée : prévoyez une clé USB dédiée (type ConBee ou Sonoff) si vous en avez besoin, éventuellement via un petit hub USB alimenté.</li>
+      <li>Besoin de plus de marge disque ? Voir le chapitre <i>Pour aller plus loin</i> ci-dessous.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> Pour aller plus loin — étendre le stockage avec une clé ou un disque USB</h2>
+    <p>Les 7,8&nbsp;Go d'eMMC se remplissent vite dès que l'historique de Home Assistant grandit. Plutôt que de purger sans arrêt, vous pouvez déporter tout ou partie des données sur un support USB externe.</p>
+    <div class="callout note">
+      <span class="tag">Quel support choisir</span>
+      Préférez un petit disque SSD USB à une simple clé de supermarché : Home Assistant écrit très régulièrement dans sa base (l'historique des capteurs), ce qui use vite la mémoire flash bas de gamme. Branchez-le sur l'unique port <span class="hl">USB 3.0</span> du 3040 (à l'avant) plutôt que sur un des trois ports USB 2.0, pour éviter le goulot d'étranglement.
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Préparer le support</div>
+          <div class="step-sub">Formatage et montage permanent</div>
+        </div>
+      </div>
+      <p>Branchez le disque ou la clé, puis identifiez-le (ne vous trompez surtout pas de disque à l'étape suivante) :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>lsblk</pre>
+      </div>
+      <p>Repérez son nom (par exemple <span class="hl">sda</span>), puis formatez-le en ext4 — cette commande <b>efface tout son contenu</b> :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo mkfs.ext4 /dev/sda1
+sudo mkdir -p /mnt/usbdata
+sudo blkid /dev/sda1</pre>
+      </div>
+      <p>Notez l'<span class="hl">UUID</span> affiché, puis ajoutez une ligne dans <span class="hl">/etc/fstab</span> pour que le montage survive aux redémarrages :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">/etc/fstab</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>UUID=<span class="accent">votre-uuid-ici</span>  /mnt/usbdata  ext4  defaults,nofail  0  2</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo mount -a
+df -h /mnt/usbdata</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">A</div>
+        <div>
+          <div class="step-title">Option légère — déplacer juste la configuration Home Assistant</div>
+          <div class="step-sub">Suffisant si seul l'historique déborde</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>cd ~/homeassistant
+docker compose down
+sudo rsync -aP config/ /mnt/usbdata/homeassistant-config/
+sudo chown -R $USER:$USER /mnt/usbdata/homeassistant-config</pre>
+      </div>
+      <p>Modifiez ensuite le volume dans <span class="hl">docker-compose.yml</span> :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">~/homeassistant/docker-compose.yml</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>    volumes:
+      - <span class="accent">/mnt/usbdata/homeassistant-config</span>:/config</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker compose up -d</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">B</div>
+        <div>
+          <div class="step-title">Option radicale — déplacer tout Docker sur le support USB</div>
+          <div class="step-sub">Libère un maximum de place sur l'eMMC</div>
+        </div>
+      </div>
+      <p>Cette option déplace <span class="hl">/var/lib/docker</span> dans son intégralité (images, conteneurs, et donc aussi la configuration Home Assistant si elle y était restée) :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo systemctl stop docker
+sudo mkdir -p /mnt/usbdata/docker
+sudo rsync -aP /var/lib/docker/ /mnt/usbdata/docker/</pre>
+      </div>
+      <p>Indiquez le nouvel emplacement à Docker :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">/etc/docker/daemon.json</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>{
+  "data-root": "<span class="accent">/mnt/usbdata/docker</span>"
+}</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo systemctl start docker
+docker info | grep "Docker Root Dir"</pre>
+      </div>
+      <p>Une fois <span class="hl">docker compose up -d</span> relancé et Home Assistant vérifié fonctionnel, libérez l'espace repris par l'ancien emplacement :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo rm -rf /var/lib/docker</pre>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="tag">Point de vigilance</span>
+      Un support USB reste un point de défaillance à part entière — débranchement accidentel, panne de la clé. Pensez à programmer des sauvegardes régulières (<span class="hl">Paramètres → Système → Sauvegardes</span> dans Home Assistant) vers un autre emplacement que ce même disque.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> Vérification</h2>
+    <p>Cette partie est terminée si toutes ces phrases sont vraies :</p>
+    <ul>
+      <li>La commande <span class="hl">docker run hello-world</span> fonctionne</li>
+      <li>La page <span class="hl">http://IP-DU-WYSE:8123</span> affiche l'assistant de création de compte Home Assistant</li>
+      <li>Vous avez un compte Home Assistant créé et fonctionnel</li>
+    </ul>
+    <div class="next-part">
+      <span class="tag">Étape suivante</span>
+      Rendez-vous dans <i>« Utiliser Home Assistant »</i> pour configurer un tableau de bord, appairer une clé Zigbee Sonoff avec un capteur de présence et un interrupteur, puis aller plus loin avec Node-RED et HACS.
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Sources</b></p>
+    <ul class="sources">
+      <li><a href="https://www.home-assistant.io/installation/linux" target="_blank" rel="noopener">Home Assistant — Installation on Linux (Container)</a></li>
+      <li><a href="https://www.home-assistant.io/installation/" target="_blank" rel="noopener">Home Assistant — Installation methods</a></li>
+      <li><a href="https://github.com/home-assistant/docker-base" target="_blank" rel="noopener">Home Assistant — Images Docker de base (Alpine/Debian/Ubuntu)</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.textContent;
+    function done(ok){
+      var original = btn.textContent;
+      btn.textContent = ok ? 'Copié' : 'Sélectionnez le texte';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  });
+});
+</script>
+</body>
+</html>

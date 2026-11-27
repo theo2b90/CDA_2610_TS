@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portes et horaires en Zigbee</title>
+</head>
+<body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#f2efe5;
+  --surface:#fffdf8;
+  --surface-alt:#e9e3d1;
+  --ink:#20262b;
+  --muted:#5c6670;
+  --line:#dcd4bd;
+  --accent:#a8501c;
+  --accent-ink:#fff8f0;
+  --ok:#2f7d67;
+  --ok-bg:#e4efe9;
+  --warn:#a3341f;
+  --warn-bg:#f5e5df;
+  --code-bg:#1b1f22;
+  --code-ink:#e6e1d3;
+  --code-accent:#e0954f;
+  --code-label:#9aa39a;
+  --shadow: 0 1px 2px rgba(30,25,15,0.06), 0 6px 20px -8px rgba(30,25,15,0.12);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171a;
+    --surface:#1b1f23;
+    --surface-alt:#22262a;
+    --ink:#e9e4d7;
+    --muted:#98a09a;
+    --line:#2b3033;
+    --accent:#e39358;
+    --accent-ink:#1b1207;
+    --ok:#5cb69c;
+    --ok-bg:#1c2925;
+    --warn:#e2735e;
+    --warn-bg:#2c1e1a;
+    --code-bg:#101315;
+    --code-ink:#e6e1d3;
+    --code-accent:#e39358;
+    --code-label:#7d867f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171a;
+  --surface:#1b1f23;
+  --surface-alt:#22262a;
+  --ink:#e9e4d7;
+  --muted:#98a09a;
+  --line:#2b3033;
+  --accent:#e39358;
+  --accent-ink:#1b1207;
+  --ok:#5cb69c;
+  --ok-bg:#1c2925;
+  --warn:#e2735e;
+  --warn-bg:#2c1e1a;
+  --code-bg:#101315;
+  --code-ink:#e6e1d3;
+  --code-accent:#e39358;
+  --code-label:#7d867f;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);}
+a:focus-visible, button:focus-visible, summary:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 20px 96px;
+}
+
+/* ---------- header ---------- */
+header.hero{
+  padding:56px 0 32px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:40px;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.78rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 14px;
+}
+h1{
+  font-size:clamp(2rem, 5vw, 2.75rem);
+  line-height:1.08;
+  margin:0 0 14px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.dek{
+  font-size:1.08rem;
+  color:var(--muted);
+  max-width:56ch;
+  margin:0 0 28px;
+  text-wrap:balance;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.chip{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.78rem;
+  color:var(--ink);
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:100px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip b{font-weight:600;}
+.chip.part{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+
+/* ---------- section scaffolding ---------- */
+section{margin-bottom:44px;}
+h2{
+  font-size:1.05rem;
+  font-weight:600;
+  margin:0 0 18px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+h2 .num{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.85rem;
+  color:var(--accent);
+  font-weight:600;
+}
+h3{font-size:1rem;font-weight:600;margin:22px 0 8px;}
+p{margin:0 0 14px;}
+ul, ol{margin:0 0 14px;padding-left:1.3em;}
+li{margin-bottom:6px;}
+.lead-block > p:last-child{margin-bottom:0;}
+
+/* ---------- part divider ---------- */
+.part-divider{
+  margin:64px 0 40px;
+  padding:28px 26px;
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-left:5px solid var(--accent);
+  border-radius:12px;
+}
+.part-divider .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:block;
+  margin-bottom:8px;
+  font-weight:600;
+}
+.part-divider h2{
+  font-size:1.5rem;
+  font-weight:700;
+  margin:0 0 10px;
+  letter-spacing:-0.01em;
+  display:block;
+}
+.part-divider p{margin:0;color:var(--muted);font-size:0.98rem;}
+
+/* ---------- step cards ---------- */
+.step{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:26px 26px 22px;
+  box-shadow:var(--shadow);
+}
+.step + .step{margin-top:18px;}
+.step-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:16px;
+}
+.step-no{
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+  font-size:0.95rem;
+  color:var(--accent-ink);
+  background:var(--accent);
+  width:34px;height:34px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.step-title{font-size:1.12rem;font-weight:700;letter-spacing:-0.005em;}
+.step-sub{font-family:"IBM Plex Mono", monospace;font-size:0.76rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* ---------- UI click path ---------- */
+.path{
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 14px;
+  margin:12px 0;
+  font-size:0.92rem;
+  line-height:1.7;
+}
+.path b{font-weight:600;}
+.path .sep{color:var(--accent);font-weight:600;padding:0 4px;}
+
+/* ---------- field list ---------- */
+.fields{
+  list-style:none;
+  margin:12px 0;
+  padding:0;
+  display:grid;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.fields li{
+  background:var(--surface);
+  padding:11px 16px;
+  margin:0;
+  display:grid;
+  grid-template-columns:minmax(120px,34%) 1fr;
+  gap:14px;
+  align-items:baseline;
+  font-size:0.94rem;
+}
+.fields .k{font-weight:600;}
+.fields .v{color:var(--muted);}
+@media (max-width:520px){
+  .fields li{grid-template-columns:1fr;gap:2px;}
+}
+
+/* ---------- callouts ---------- */
+.callout{
+  border-radius:10px;
+  padding:16px 18px;
+  margin:16px 0;
+  border:1px solid var(--line);
+  font-size:0.96rem;
+}
+.callout .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+.callout > *:last-child{margin-bottom:0;}
+.callout.warn{background:var(--warn-bg);border-color:color-mix(in srgb, var(--warn) 35%, var(--line));}
+.callout.warn .tag{color:var(--warn);}
+.callout.ok{background:var(--ok-bg);border-color:color-mix(in srgb, var(--ok) 35%, var(--line));}
+.callout.ok .tag{color:var(--ok);}
+.callout.note{background:var(--surface-alt);}
+.callout.note .tag{color:var(--muted);}
+.callout.info{background:var(--surface);}
+.callout.info .tag{color:var(--accent);}
+
+/* ---------- pros / cons ---------- */
+.duo{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin:18px 0;
+}
+@media (max-width:620px){ .duo{grid-template-columns:1fr;} }
+.duo .col{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 20px 14px;
+}
+.duo .col h4{
+  margin:0 0 12px;
+  font-size:0.95rem;
+  font-weight:700;
+}
+.duo ul{list-style:none;margin:0;padding:0;font-size:0.93rem;}
+.duo li{
+  margin-bottom:9px;
+  padding-left:20px;
+  position:relative;
+  line-height:1.5;
+}
+.duo li::before{
+  position:absolute;
+  left:0;
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+}
+.duo .pro li::before{content:"+";color:var(--ok);}
+.duo .con li::before{content:"–";color:var(--warn);}
+
+/* ---------- comparison table ---------- */
+.cmp{
+  width:100%;
+  border-collapse:collapse;
+  margin:18px 0;
+  font-size:0.93rem;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.cmp th{
+  text-align:left;
+  padding:11px 14px;
+  background:var(--surface-alt);
+  border-bottom:1px solid var(--line);
+  font-weight:600;
+  font-size:0.86rem;
+}
+.cmp td{
+  padding:11px 14px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+.cmp tr:last-child td{border-bottom:none;}
+.cmp td:first-child{font-weight:600;width:30%;}
+.table-scroll{overflow-x:auto;}
+
+/* ---------- code blocks ---------- */
+.code{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  border-radius:10px;
+  overflow:hidden;
+  margin:14px 0;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.85rem;
+}
+.code-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.code-label{color:var(--code-label);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;}
+.copy-btn{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  color:var(--code-ink);
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:6px;
+  padding:3px 9px;
+  cursor:pointer;
+}
+.copy-btn:hover{border-color:rgba(255,255,255,0.4);}
+.code pre{
+  margin:0;
+  padding:14px 16px 16px;
+  overflow-x:auto;
+  white-space:pre;
+  line-height:1.55;
+}
+.code .accent{color:var(--code-accent);}
+.code .cmt{color:var(--code-label);}
+
+.hl{
+  background:color-mix(in srgb, var(--accent) 16%, transparent);
+  padding:0.05em 0.35em;
+  border-radius:4px;
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.9em;
+}
+
+/* ---------- source list ---------- */
+.sources{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:0.92rem;
+}
+.sources li{margin-bottom:8px;}
+.sources a{text-decoration-color:color-mix(in srgb, var(--accent) 50%, transparent);}
+
+footer{
+  margin-top:56px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:0.86rem;
+}
+
+@media (max-width:520px){
+  .step{padding:20px 18px 18px;}
+  header.hero{padding:40px 0 26px;}
+  .part-divider{padding:22px 18px;}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Travaux pratiques · Home Assistant</p>
+    <h1>Portes et horaires en Zigbee</h1>
+    <p class="dek">Deux capteurs d'ouverture, deux interrupteurs Sonoff, un tableau de bord lisible et des plages horaires réglables à la souris. Le tout sans écrire une ligne de configuration obligatoire.</p>
+    <div class="meta">
+      <span class="chip part">Travaux pratiques</span>
+      <span class="chip">⏱ <b>2 à 3 h</b></span>
+      <span class="chip">Niveau <b>Débutant accompagné</b></span>
+      <span class="chip">Prérequis <b>ZHA en service</b></span>
+    </div>
+  </header>
+
+  <section class="lead-block">
+    <h2><span class="num">00</span> Ce qu'on va construire</h2>
+    <p>Un système complet et réaliste, monté en séance : deux portes surveillées, deux éclairages pilotés, et des horaires que l'on modifie sans toucher aux automatisations.</p>
+    <ul class="fields">
+      <li><span class="k">Deux portes</span><span class="v">Un capteur d'ouverture sur la porte d'entrée, un second sur la porte du local. Chacun sait dire <i>ouvert</i> ou <i>fermé</i>.</span></li>
+      <li><span class="k">Deux éclairages</span><span class="v">Un interrupteur Sonoff Zigbee par zone, pilotable depuis le tableau de bord comme depuis une automatisation.</span></li>
+      <li><span class="k">Un tableau de bord</span><span class="v">Trois blocs — portes, éclairages, horaires — lisibles d'un coup d'œil, sur ordinateur comme sur téléphone.</span></li>
+      <li><span class="k">Deux plannings</span><span class="v">Une grille hebdomadaire pour l'éclairage automatique, une seconde pour les heures d'ouverture normales.</span></li>
+      <li><span class="k">Quatre automatisations</span><span class="v">Deux pour le confort (allumer, éteindre), deux pour la surveillance (porte oubliée, ouverture hors horaires).</span></li>
+    </ul>
+    <div class="callout note">
+      <span class="tag">Prérequis</span>
+      Home Assistant tourne, la clé Zigbee Sonoff est branchée et l'intégration <span class="hl">ZHA</span> fonctionne. Tout cela est couvert par le document <i>« Utiliser Home Assistant »</i>, dont ce TP est la mise en application.
+    </div>
+    <h3>Le matériel</h3>
+    <ul class="kit">
+      <li><b>2 capteurs d'ouverture Zigbee</b> <span class="note">— type Sonoff SNZB-04 ; deux aimants à poser sur un dormant et un ouvrant</span></li>
+      <li><b>2 interrupteurs ou prises Zigbee</b> <span class="note">— type Sonoff S26/S40 (prise) ou ZBMINI (module encastré)</span></li>
+      <li><b>2 lampes</b> <span class="note">— n'importe quelle lampe branchée sur les prises, pour voir le résultat</span></li>
+      <li><b>Des piles CR2032 de rechange</b> <span class="note">— les capteurs en consomment une chacun</span></li>
+    </ul>
+    <div class="callout info">
+      <span class="tag">Adapter à d'autres marques</span>
+      Rien ici n'est propre à Sonoff. Tout capteur d'ouverture Zigbee crée une entité <span class="hl">binary_sensor</span> qui vaut <i>ouvert</i> ou <i>fermé</i>, et toute prise Zigbee crée une entité <span class="hl">switch</span>. Seuls les noms changent — c'est justement ce que l'étape 1 apprend à relever.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">01</span> Appairer et nommer le matériel</h2>
+    <p>L'étape la plus vite bâclée, et celle qui coûte le plus cher ensuite : un appareil mal nommé se retrouve introuvable au moment d'écrire l'automatisation.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Appairer les quatre appareils</div>
+          <div class="step-sub">Un par un, jamais en lot</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span>carte <b>ZHA</b><span class="sep">→</span><b>Ajouter un appareil</b>
+      </div>
+      <p>Home Assistant ouvre le réseau Zigbee pendant environ une minute. Mettez un seul appareil en mode appairage à la fois :</p>
+      <ul>
+        <li><b>Capteur SNZB-04</b> — appui long sur le bouton jusqu'au clignotement rapide (environ 5 secondes)</li>
+        <li><b>Prise Sonoff</b> — appui long sur le bouton jusqu'au clignotement</li>
+      </ul>
+      <p>Dès qu'un appareil apparaît, <b>nommez-le immédiatement</b> et affectez-lui une pièce. C'est le moment où l'on sait encore lequel est lequel.</p>
+      <div class="callout warn">
+        <span class="tag">Appairez les prises en premier</span>
+        Une prise Zigbee alimentée sur secteur sert aussi de <i>routeur</i> : elle relaie le signal des appareils à pile. En la mettant en service avant les capteurs, ceux-ci s'accrochent directement à elle et le réseau est plus solide dès le départ. Un capteur appairé trop loin du coordinateur, puis déplacé, garde parfois une mauvaise route pendant des heures.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Adopter une convention de nommage</div>
+          <div class="step-sub">Cinq minutes qui en font gagner deux heures</div>
+        </div>
+      </div>
+      <p>Nommez par <b>lieu puis fonction</b>, jamais par modèle. « Porte entrée » et non « SNZB-04 n°2 ». Voici la convention utilisée dans tout ce document :</p>
+      <ul class="fields">
+        <li><span class="k">Porte entrée</span><span class="v">Le capteur sur la porte d'entrée</span></li>
+        <li><span class="k">Porte local</span><span class="v">Le capteur sur la porte du local</span></li>
+        <li><span class="k">Lumière entrée</span><span class="v">La prise qui alimente la lampe d'entrée</span></li>
+        <li><span class="k">Lumière local</span><span class="v">La prise qui alimente la lampe du local</span></li>
+      </ul>
+      <p>Pour renommer après coup : <span class="hl">Paramètres</span> → <span class="hl">Appareils et services</span> → <span class="hl">Appareils</span> → l'appareil → l'icône crayon. Home Assistant propose alors de renommer aussi les entités qui en dépendent : <b>acceptez</b>.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Relever les noms techniques exacts</div>
+          <div class="step-sub">À garder sous la main pour la suite</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Outils de développement</b><span class="sep">→</span><b>États</b><span class="sep">→</span>filtrer sur <b>binary_sensor</b>, puis sur <b>switch</b>
+      </div>
+      <p>Vous devez retrouver quatre lignes ressemblant à ceci — les vôtres peuvent différer légèrement selon le modèle :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Les quatre entités du TP</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>binary_sensor.porte_entree_opening
+binary_sensor.porte_local_opening
+switch.lumiere_entree
+switch.lumiere_local</pre>
+      </div>
+      <div class="callout info">
+        <span class="tag">Le suffixe varie</span>
+        Selon le modèle, le capteur d'ouverture peut se terminer par <span class="hl">_opening</span>, <span class="hl">_contact</span> ou <span class="hl">_door</span>. Peu importe : ce qui compte est de noter <b>le nom exact que vous voyez</b>, car c'est lui qu'il faudra écrire. Un capteur à pile expose aussi une entité de batterie — utile plus tard pour surveiller son niveau.
+      </div>
+      <div class="callout ok">
+        <span class="tag">Le test qui valide l'étape</span>
+        Restez sur la page <span class="hl">États</span>, filtrez sur votre capteur, et ouvrez puis refermez la porte. La valeur doit basculer entre <span class="hl">on</span> (ouvert) et <span class="hl">off</span> (fermé) en une seconde ou deux. Tant que ce va-et-vient ne se voit pas ici, inutile de passer à la suite : rien ne fonctionnera.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Un tableau de bord vraiment lisible</h2>
+    <p>Home Assistant construit tout seul une page d'accueil correcte, mais impersonnelle. On va en créer une seconde, organisée pour ce TP — et surtout compréhensible par quelqu'un qui n'a pas monté l'installation.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Créer un tableau de bord à soi</div>
+          <div class="step-sub">Sans toucher à la page d'accueil</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Tableaux de bord</b><span class="sep">→</span><b>+ Ajouter un tableau de bord</b><span class="sep">→</span><b>Nouveau tableau de bord à partir de zéro</b>
+      </div>
+      <p>Appelez-le « Atelier », donnez-lui une icône, validez. Il apparaît dans le menu de gauche. Vous pouvez le casser, le refaire, le supprimer : la page d'accueil d'origine reste intacte.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Organiser en sections</div>
+          <div class="step-sub">La disposition moderne</div>
+        </div>
+      </div>
+      <p>Ouvrez le nouveau tableau de bord, cliquez sur le crayon en haut à droite pour passer en modification. La disposition <b>Sections</b> est celle proposée par défaut : elle range les cartes en blocs titrés que l'on déplace à la souris, et qui se réorganisent tout seuls sur un écran de téléphone.</p>
+      <p>Créez trois sections, avec pour chacune un titre par <b>+ Ajouter une carte</b> → <b>En-tête</b> :</p>
+      <ul class="fields">
+        <li><span class="k">Portes</span><span class="v">L'état des deux ouvertures, en un coup d'œil</span></li>
+        <li><span class="k">Éclairages</span><span class="v">Les deux interrupteurs, actionnables directement</span></li>
+        <li><span class="k">Horaires</span><span class="v">Les deux plannings, modifiables sans quitter la page</span></li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Poser des cartes Tuile</div>
+          <div class="step-sub">La carte à privilégier</div>
+        </div>
+      </div>
+      <p>Dans chaque section : <b>+ Ajouter une carte</b> → <b>Tuile</b>, puis choisissez l'entité. Une tuile affiche un nom, une icône colorée par l'état, et la valeur en clair — « Ouvert », « Fermé », « Allumé ».</p>
+      <p>Pour les deux tuiles d'éclairage, ajoutez de quoi les actionner sans ouvrir de fenêtre : dans l'éditeur de la tuile, section <b>Fonctionnalités</b> → <b>Ajouter une fonctionnalité</b> → <b>Interrupteur</b>. Un bouton bascule apparaît directement sur la tuile.</p>
+      <div class="callout ok">
+        <span class="tag">Ce qui rend un tableau de bord convivial</span>
+        <p>Quatre réglages, tous dans l'éditeur de la tuile, qui font toute la différence :</p>
+        <ul>
+          <li><b>Un nom court.</b> « Entrée » plutôt que « Capteur d'ouverture porte entrée ». Le titre de la section porte déjà le contexte.</li>
+          <li><b>Une icône parlante.</b> Une porte pour un capteur, une ampoule pour un éclairage — pas l'icône générique proposée d'office.</li>
+          <li><b>La couleur d'état.</b> Réglez la couleur de la tuile sur <span class="hl">rouge</span> pour les portes : elle ne s'allume alors que quand la porte est ouverte, et l'anomalie saute aux yeux.</li>
+          <li><b>Rien de superflu.</b> Le niveau de batterie n'a pas sa place au milieu des portes. Il ira dans un badge, ou nulle part.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">4</div>
+        <div>
+          <div class="step-title">Ajouter des badges en haut de page</div>
+          <div class="step-sub">L'information avant même de lire</div>
+        </div>
+      </div>
+      <p>Toujours en mode modification, <b>+ Ajouter un badge</b> en haut de la vue. Les badges sont de petites pastilles qui tiennent sur une seule ligne. Deux suffisent : le niveau de pile de chaque capteur.</p>
+      <p>Un badge de pile n'a d'intérêt que lorsqu'elle faiblit — c'est exactement ce que fait la couleur d'état : réglée sur rouge, la pastille reste discrète tant que tout va bien.</p>
+      <div class="callout note">
+        <span class="tag">Le vrai test d'un tableau de bord</span>
+        Faites-le regarder à quelqu'un qui n'a pas participé au montage, et demandez-lui : <i>est-ce qu'une porte est ouverte en ce moment ?</i> S'il hésite plus de deux secondes, la page est à revoir — pas lui.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> Les plannings horaires</h2>
+    <p>Le cœur du TP. Plutôt que d'écrire des heures dans les automatisations, on crée des <b>plannings</b> : des grilles hebdomadaires que l'on peint à la souris, et que l'automatisation se contente de consulter.</p>
+    <div class="callout info">
+      <span class="tag">Pourquoi c'est la bonne façon de faire</span>
+      Une heure écrite dans une automatisation n'est modifiable que par quelqu'un qui sait ouvrir l'éditeur d'automatisation. Une heure posée dans un planning se change à la souris, depuis le tableau de bord, par n'importe qui — sans risque de casser la logique. En formation comme en vrai, c'est la différence entre un système que l'on subit et un système que l'on règle.
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Créer les deux plannings</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span>onglet <b>Aides</b><span class="sep">→</span><b>+ Créer une aide</b><span class="sep">→</span><b>Planificateur</b>
+      </div>
+      <p>Créez-en deux, avec des rôles opposés — c'est tout l'intérêt de l'exercice :</p>
+      <ul class="fields">
+        <li><span class="k">Éclairage auto</span><span class="v">Les moments où l'on <b>veut</b> que la lumière s'allume seule. Typiquement les fins de journée : 17 h – 23 h en semaine, plus large le week-end.</span></li>
+        <li><span class="k">Heures ouvrées</span><span class="v">Les moments où une porte qui s'ouvre est <b>normale</b>. Typiquement 8 h – 18 h du lundi au vendredi, rien le week-end.</span></li>
+      </ul>
+      <p>L'éditeur affiche une grille : sept colonnes pour les jours, les heures en hauteur. On trace un bloc en glissant la souris, on l'ajuste par ses bords, on le supprime en le sélectionnant. Deux blocs ne peuvent pas se chevaucher sur une même journée.</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Les deux entités créées</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>schedule.eclairage_auto
+schedule.heures_ouvrees</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Comprendre ce qu'est un planning</div>
+          <div class="step-sub">Une notion simple, souvent mal comprise</div>
+        </div>
+      </div>
+      <p>Un planning n'est <b>rien d'autre qu'un interrupteur qui s'actionne tout seul selon l'heure</b>. Son entité vaut <span class="hl">on</span> quand l'instant présent tombe dans un bloc colorié, <span class="hl">off</span> le reste du temps. Il ne commande rien par lui-même : il se contente de dire <i>oui</i> ou <i>non</i> à qui le lui demande.</p>
+      <p>C'est ce qui le rend utilisable des deux façons, et c'est le point à faire passer en séance :</p>
+      <ul>
+        <li>« <b>Éclairage auto</b> est-il sur <i>on</i> ? » → alors j'ai le droit d'allumer.</li>
+        <li>« <b>Heures ouvrées</b> est-il sur <i>off</i> ? » → alors cette ouverture de porte est anormale.</li>
+      </ul>
+      <p>Un même outil, deux usages opposés, selon qu'on teste sa présence ou son absence.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Poser les plannings sur le tableau de bord</div>
+          <div class="step-sub">C'est là qu'ils deviennent utiles</div>
+        </div>
+      </div>
+      <p>Dans la section <b>Horaires</b> créée plus haut, ajoutez une carte <b>Tuile</b> pour chacune des deux entités <span class="hl">schedule</span>. La tuile affiche <i>Actif</i> ou <i>Inactif</i> selon le moment.</p>
+      <p>En cliquant sur la tuile, la fenêtre de détail s'ouvre sur <b>la grille hebdomadaire, directement modifiable</b>. C'est l'aboutissement du TP : changer les horaires du système sans jamais ouvrir une automatisation.</p>
+      <div class="callout ok">
+        <span class="tag">La démonstration à faire en séance</span>
+        Affichez la tuile du planning, faites constater qu'elle indique <i>Inactif</i>. Ouvrez-la, étirez le bloc du jour pour qu'il englobe l'heure courante, fermez. La tuile passe à <i>Actif</i> en direct — et le comportement du système entier vient de changer, sans une ligne de code.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> Scénario 1 — l'éclairage</h2>
+    <p>Deux automatisations symétriques : une qui allume, une qui éteint. On les construit à la souris, puis on lit le YAML produit — la méthode installée dans le guide précédent.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Allumer quand la porte s'ouvre</div>
+          <div class="step-sub">Mais seulement dans la plage horaire</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Automatisations et scènes</b><span class="sep">→</span><b>+ Créer une automatisation</b><span class="sep">→</span><b>Créer une nouvelle automatisation</b>
+      </div>
+      <ul class="fields">
+        <li><span class="k">Quand</span><span class="v">Entité → État → <b>Porte entrée</b>, champ <b>Vers</b> = « Ouvert »</span></li>
+        <li><span class="k">Et si</span><span class="v">Entité → État → <b>Éclairage auto</b>, état « Actif »</span></li>
+        <li><span class="k">Alors</span><span class="v">Autres actions → <b>Interrupteur : Allumer</b>, cible <b>Lumière entrée</b></span></li>
+      </ul>
+      <p>Enregistrez sous le nom <i>« Entrée — allumer à l'ouverture »</i>. Puis menu <span class="hl">⋮</span> → <span class="hl">Modifier en YAML</span> pour voir ce que les clics ont produit :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Entrée — allumer à l'ouverture
+triggers:
+  - trigger: state
+    entity_id: <span class="accent">binary_sensor.porte_entree_opening</span>
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: <span class="accent">schedule.eclairage_auto</span>
+    state: "on"
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: <span class="accent">switch.lumiere_entree</span>
+mode: single</pre>
+      </div>
+      <p>Sept lignes utiles, et toute la logique du scénario tient dedans : un déclencheur, une condition qui interroge le planning, une action.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Éteindre après la fermeture</div>
+          <div class="step-sub">Avec une temporisation</div>
+        </div>
+      </div>
+      <ul class="fields">
+        <li><span class="k">Quand</span><span class="v">Entité → État → <b>Porte entrée</b>, <b>Vers</b> = « Fermé », <b>Durée</b> = 2 minutes</span></li>
+        <li><span class="k">Et si</span><span class="v">Rien. On veut pouvoir éteindre à toute heure.</span></li>
+        <li><span class="k">Alors</span><span class="v"><b>Interrupteur : Éteindre</b>, cible <b>Lumière entrée</b></span></li>
+      </ul>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Entrée — éteindre 2 min après fermeture
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.porte_entree_opening
+    to: "off"
+    for: "00:02:00"
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.lumiere_entree
+mode: <span class="accent">restart</span></pre>
+      </div>
+      <div class="callout warn">
+        <span class="tag">Pourquoi mode: restart ici, et pas single</span>
+        Avec <span class="hl">single</span>, si quelqu'un rouvre la porte pendant les deux minutes d'attente, le compte à rebours en cours est ignoré et la lumière s'éteint quand même à l'heure prévue. Avec <span class="hl">restart</span>, chaque nouvelle fermeture relance les deux minutes depuis zéro — le comportement attendu d'une minuterie. C'est le réglage le plus utile de tout Home Assistant, et le plus souvent laissé de côté.
+      </div>
+      <p>Refaites les deux automatisations pour la porte du local, en remplaçant les trois entités. Vous avez alors quatre automatisations et un scénario d'éclairage complet.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> Scénario 2 — la surveillance</h2>
+    <p>Le même matériel, une intention différente : ne plus servir le confort mais signaler l'anomalie. Deux cas, très parlants en séance.</p>
+    <div class="callout note">
+      <span class="tag">Des notifications sans téléphone</span>
+      On utilise ici les <b>notifications persistantes</b>, qui s'affichent dans Home Assistant lui-même, sur la cloche du menu. Aucune application à installer sur un téléphone, aucun compte externe, aucune configuration réseau — idéal en salle. Le principe est exactement le même que pour une notification mobile : seule l'action appelée change.
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">La porte oubliée</div>
+          <div class="step-sub">Ouverte depuis trop longtemps</div>
+        </div>
+      </div>
+      <ul class="fields">
+        <li><span class="k">Quand</span><span class="v">Entité → État → <b>Porte local</b>, <b>Vers</b> = « Ouvert », <b>Durée</b> = 5 minutes</span></li>
+        <li><span class="k">Alors</span><span class="v">Autres actions → chercher <b>Notification persistante : Créer</b></span></li>
+      </ul>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Local — porte restée ouverte
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.porte_local_opening
+    to: "on"
+    <span class="accent">for: "00:05:00"</span>
+actions:
+  - action: persistent_notification.create
+    data:
+      title: Porte du local
+      message: La porte est ouverte depuis 5 minutes.
+mode: single</pre>
+      </div>
+      <p>Tout tient dans le champ <span class="hl">for</span>. Sans lui, l'automatisation se déclencherait à chaque passage — inutilisable. Avec lui, elle ne parle que si l'état <i>persiste</i> cinq minutes, ce qui distingue exactement un passage normal d'un oubli.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">L'ouverture hors horaires</div>
+          <div class="step-sub">Le planning utilisé à l'envers</div>
+        </div>
+      </div>
+      <p>Ici, on interroge le planning <b>Heures ouvrées</b> — mais on demande qu'il soit <b>inactif</b>. Une porte qui s'ouvre pendant les heures normales n'a rien d'anormal ; la même ouverture un dimanche à 3 h du matin, si.</p>
+      <ul class="fields">
+        <li><span class="k">Quand</span><span class="v">Entité → État → <b>Porte entrée</b>, <b>Vers</b> = « Ouvert »</span></li>
+        <li><span class="k">Et si</span><span class="v">Entité → État → <b>Heures ouvrées</b>, état « <b>Inactif</b> »</span></li>
+        <li><span class="k">Alors</span><span class="v"><b>Notification persistante : Créer</b></span></li>
+      </ul>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Entrée — ouverture hors horaires
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.porte_entree_opening
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: schedule.heures_ouvrees
+    state: <span class="accent">"off"</span>
+actions:
+  - action: persistent_notification.create
+    data:
+      title: Ouverture inattendue
+      message: La porte d'entrée vient de s'ouvrir en dehors des heures ouvrées.
+mode: single</pre>
+      </div>
+      <div class="callout ok">
+        <span class="tag">Le seul caractère qui change</span>
+        Comparez cette condition avec celle du scénario 1 : même forme, même entité de type planning, et <span class="hl">"off"</span> au lieu de <span class="hl">"on"</span>. C'est toute la différence entre « j'ai le droit » et « ce n'est pas normal ». Un bon moment pour faire chercher aux stagiaires ce qu'il faudrait changer pour alerter, au contraire, pendant les heures ouvrées.
+      </div>
+      <div class="callout info">
+        <span class="tag">Il existe aussi une écriture dédiée</span>
+        La documentation officielle propose des formes spécialisées, <span class="hl">condition: schedule.is_off</span> et <span class="hl">trigger: schedule.block_started</span>, qui font la même chose de façon plus explicite. Elles sont parfaitement valables. La forme « État » retenue ici a l'avantage d'être <b>la même que pour tout le reste</b> — une seule notion à retenir plutôt que deux.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> Tester sans attendre</h2>
+    <p>Un scénario horaire se teste mal en conditions réelles : personne ne va attendre dimanche 3 h du matin pour vérifier une alerte. Trois techniques, de la plus rapide à la plus fiable.</p>
+
+    <div class="table-scroll">
+      <table class="cmp">
+        <tr>
+          <th>Technique</th>
+          <th>Ce qu'elle prouve</th>
+          <th>Ce qu'elle ne prouve pas</th>
+        </tr>
+        <tr>
+          <td>Menu ⋮ → Exécuter</td>
+          <td>Que l'action fonctionne : la lampe s'allume, la notification s'affiche</td>
+          <td>Ni le déclencheur, ni les conditions — ils sont ignorés</td>
+        </tr>
+        <tr>
+          <td>Élargir le planning à la souris</td>
+          <td>Toute la chaîne, en conditions réelles, tout de suite</td>
+          <td>Rien : c'est la meilleure méthode. Pensez à remettre l'horaire ensuite</td>
+        </tr>
+        <tr>
+          <td>Outils de développement → États</td>
+          <td>Le comportement sans toucher au matériel, en forçant une valeur</td>
+          <td>Que le capteur physique remonte bien l'information</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="tag">Le piège des états forcés</span>
+      Dans <span class="hl">Outils de développement → États</span>, on peut écrire <span class="hl">on</span> dans un capteur pour simuler une porte ouverte. Mais cette valeur est <b>écrasée dès que le vrai capteur émet</b>, et un champ <span class="hl">for</span> de cinq minutes n'y survivra pas. Pratique pour un test immédiat, trompeur pour une temporisation. Préférez ouvrir réellement la porte.
+    </div>
+
+    <div class="callout ok">
+      <span class="tag">Quand rien ne se déclenche</span>
+      Le réflexe unique : ouvrir l'automatisation, menu <span class="hl">⋮</span> → <span class="hl">Traces</span>. La trace montre le chemin réellement suivi lors du dernier passage, et surligne l'endroit exact où ça s'est arrêté — presque toujours une condition qui n'était pas remplie. C'est plus rapide que n'importe quelle relecture du YAML.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span> Vérification finale</h2>
+    <p>Le TP est réussi si toutes ces phrases sont vraies :</p>
+    <ul>
+      <li>Les quatre appareils portent des noms compréhensibles et sont affectés à une pièce</li>
+      <li>Ouvrir une porte fait basculer sa tuile sur le tableau de bord, en moins de deux secondes</li>
+      <li>Les deux interrupteurs s'actionnent depuis leur tuile, sans ouvrir de fenêtre</li>
+      <li>Cliquer sur une tuile de planning ouvre la grille hebdomadaire, et la modifier change le comportement du système</li>
+      <li>Porte ouverte dans la plage « Éclairage auto » → la lampe s'allume ; hors plage → elle reste éteinte</li>
+      <li>Porte refermée → la lampe s'éteint 2 minutes après, et rouvrir la porte relance ce délai</li>
+      <li>Porte du local laissée ouverte 5 minutes → une notification apparaît sur la cloche</li>
+      <li>Porte d'entrée ouverte hors « Heures ouvrées » → une alerte apparaît ; pendant les heures ouvrées → rien</li>
+    </ul>
+
+    <h3>Pour aller plus loin, sans rien ajouter</h3>
+    <ul>
+      <li><b>Le week-end.</b> Que faut-il modifier pour que l'éclairage automatique reste actif plus tard le samedi ? Réponse attendue : rien dans les automatisations, tout dans la grille.</li>
+      <li><b>Deux portes, une seule alerte.</b> Comment n'être prévenu qu'une fois si les deux portes s'ouvrent coup sur coup ?</li>
+      <li><b>La pile.</b> Créer une automatisation qui prévient quand un capteur descend sous 20 % — l'occasion d'utiliser un déclencheur numérique et non un déclencheur d'état.</li>
+      <li><b>La porte comme interrupteur.</b> Que se passe-t-il si l'on remplace, dans le scénario 1, le capteur de porte par le planning lui-même comme déclencheur ? Un excellent révélateur de la différence entre déclencheur et condition.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><b>Sources</b></p>
+    <ul class="sources">
+      <li><a href="https://www.home-assistant.io/integrations/schedule/" target="_blank" rel="noopener">Home Assistant — Intégration Schedule (Planificateur)</a></li>
+      <li><a href="https://www.home-assistant.io/dashboards/sections/" target="_blank" rel="noopener">Home Assistant — Disposition en sections</a></li>
+      <li><a href="https://www.home-assistant.io/dashboards/tile/" target="_blank" rel="noopener">Home Assistant — Carte Tuile</a></li>
+      <li><a href="https://www.home-assistant.io/dashboards/badges/" target="_blank" rel="noopener">Home Assistant — Badges</a></li>
+      <li><a href="https://www.home-assistant.io/docs/automation/modes/" target="_blank" rel="noopener">Home Assistant — Modes d'automatisation (single, restart, queued, parallel)</a></li>
+      <li><a href="https://www.home-assistant.io/docs/automation/trigger/" target="_blank" rel="noopener">Home Assistant — Déclencheurs et le champ « for »</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/persistent_notification/" target="_blank" rel="noopener">Home Assistant — Notifications persistantes</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/zha/" target="_blank" rel="noopener">Home Assistant — Intégration ZHA (Zigbee Home Automation)</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.textContent;
+    function done(ok){
+      var original = btn.textContent;
+      btn.textContent = ok ? 'Copié' : 'Sélectionnez le texte';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  });
+});
+</script>
+</body>
+</html>

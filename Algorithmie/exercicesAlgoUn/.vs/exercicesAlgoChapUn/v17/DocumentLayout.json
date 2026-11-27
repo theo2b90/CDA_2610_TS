@@ -1,0 +1,54 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\tsuzzoni\\Documents\\CDA_1\\Algorithmie\\exercicesAlgoUn\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{AA5D66BC-2B19-43C5-B2B7-8E1430EF909D}|exercicesAlgo13.6\\exercicesAlgo13.6.csproj|c:\\users\\tsuzzoni\\documents\\cda_1\\algorithmie\\exercicesalgoun\\exercicesalgo13.6\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AA5D66BC-2B19-43C5-B2B7-8E1430EF909D}|exercicesAlgo13.6\\exercicesAlgo13.6.csproj|solutionrelative:exercicesalgo13.6\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C9B154B0-7B15-4044-A531-67C984E8B14E}|exercicesAlgo14\\exercicesAlgo14.csproj|c:\\users\\tsuzzoni\\documents\\cda_1\\algorithmie\\exercicesalgoun\\exercicesalgo14\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C9B154B0-7B15-4044-A531-67C984E8B14E}|exercicesAlgo14\\exercicesAlgo14.csproj|solutionrelative:exercicesalgo14\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\tsuzzoni\\Documents\\CDA_1\\Algorithmie\\exercicesAlgoUn\\exercicesAlgo14\\Program.cs",
+              "RelativeDocumentMoniker": "exercicesAlgo14\\Program.cs",
+              "ToolTip": "C:\\Users\\tsuzzoni\\Documents\\CDA_1\\Algorithmie\\exercicesAlgoUn\\exercicesAlgo14\\Program.cs",
+              "RelativeToolTip": "exercicesAlgo14\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAkwJ8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-16T13:22:18.694Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\tsuzzoni\\Documents\\CDA_1\\Algorithmie\\exercicesAlgoUn\\exercicesAlgo13.6\\Program.cs",
+              "RelativeDocumentMoniker": "exercicesAlgo13.6\\Program.cs",
+              "ToolTip": "C:\\Users\\tsuzzoni\\Documents\\CDA_1\\Algorithmie\\exercicesAlgoUn\\exercicesAlgo13.6\\Program.cs",
+              "RelativeToolTip": "exercicesAlgo13.6\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-16T10:59:09.175Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

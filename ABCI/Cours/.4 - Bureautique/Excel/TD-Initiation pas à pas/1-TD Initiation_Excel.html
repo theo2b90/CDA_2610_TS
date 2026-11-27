@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABC-i · Initiation à Excel</title>
+<style>
+:root{
+  --navy:#16243B; --navy2:#1F4E79; --blue:#2E74B5; --blue-d:#1F4D78;
+  --green:#217346; --green-b:#2FA964; --green-soft:#E7F4EC;
+  --amber:#C65911; --amber-soft:#FBEEE3;
+  --ink:#1F2937; --muted:#5B6976; --line:#D7DEE4; --line-2:#E8ECF0;
+  --paper:#FFFFFF; --bg:#EBEFF3; --kbd-bg:#2B3A4E;
+  --fs:16px; --radius:12px;
+  --mono:"Consolas","SFMono-Regular","Courier New",monospace;
+  --sans:Arial,"Helvetica Neue",Helvetica,sans-serif;
+}
+/* Accessibilité : contraste élevé */
+body.contrast{
+  --bg:#FFFFFF; --paper:#FFFFFF; --ink:#000000; --muted:#1a1a1a;
+  --line:#000000; --line-2:#444; --blue:#0a3d91; --green:#0c5a32; --navy:#000000;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:var(--sans); font-size:var(--fs); color:var(--ink);
+  background:var(--bg);
+  background-image:linear-gradient(var(--line-2) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--line-2) 1px,transparent 1px);
+  background-size:26px 26px; line-height:1.55;
+}
+body.contrast{background-image:none}
+
+/* ---------- BANDEAU type barre de formule Excel ---------- */
+header.app{
+  position:sticky; top:0; z-index:50;
+  background:var(--navy); color:#fff;
+  border-bottom:3px solid var(--green-b);
+  box-shadow:0 2px 14px rgba(0,0,0,.18);
+}
+.app-top{display:flex; align-items:center; gap:14px; padding:12px 18px; flex-wrap:wrap}
+.crm-chip{
+  width:48px; height:48px; flex:0 0 auto; border-radius:10px; background:#fff;
+  display:flex; align-items:center; justify-content:center; padding:4px;
+  box-shadow:0 1px 4px rgba(0,0,0,.25);
+}
+.crm-chip img{width:100%; height:100%; object-fit:contain; border-radius:6px}
+.titles h1{margin:0; font-size:20px; font-weight:800; letter-spacing:.3px}
+.titles h1 span{color:var(--green-b)}
+.titles .sub{font-size:11.5px; color:#aebfce; letter-spacing:.4px; text-transform:uppercase}
+.a11y{margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.a11y button{
+  background:#243650; color:#dfe8f1; border:1px solid #38506e; border-radius:8px;
+  padding:7px 11px; font:inherit; font-size:13px; cursor:pointer; font-weight:600;
+}
+.a11y button:hover{background:#2e4565}
+.a11y button:focus-visible{outline:3px solid var(--green-b); outline-offset:2px}
+
+/* fausse barre de formule = signature */
+.formula-bar{
+  display:flex; align-items:stretch; background:#0f1a2b; border-top:1px solid #25364c;
+  font-family:var(--mono); font-size:13px;
+}
+.name-box{
+  background:#243650; color:#9fe6bd; padding:6px 14px; min-width:74px; text-align:center;
+  font-weight:700; border-right:1px solid #25364c; display:flex; align-items:center; justify-content:center;
+}
+.fx{color:#7f93a8; padding:6px 10px; border-right:1px solid #25364c; display:flex; align-items:center; font-style:italic}
+.formula-bar .content{color:#cfe3ff; padding:6px 12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; flex:1}
+.formula-bar .content b{color:#9fe6bd; font-weight:700}
+
+/* ---------- NAV onglets (lettres de colonnes) ---------- */
+nav.tabs{
+  position:sticky; top:var(--navtop,0); z-index:40;
+  display:flex; gap:2px; overflow-x:auto; background:#dde4ea; padding:0 10px;
+  border-bottom:1px solid var(--line); scrollbar-width:thin;
+}
+nav.tabs button{
+  position:relative; border:none; background:transparent; font:inherit; cursor:pointer;
+  padding:11px 14px 13px; color:var(--muted); font-weight:600; white-space:nowrap;
+  border-bottom:3px solid transparent;
+}
+nav.tabs button .col{
+  display:inline-flex; width:20px; height:20px; margin-right:7px; border-radius:5px;
+  background:#c3ccd5; color:#46586a; font-size:11px; font-weight:800;
+  align-items:center; justify-content:center; vertical-align:middle;
+}
+nav.tabs button:hover{color:var(--ink); background:#e9eef2}
+nav.tabs button.active{color:var(--green); border-bottom-color:var(--green); background:var(--paper)}
+nav.tabs button.active .col{background:var(--green); color:#fff}
+nav.tabs button:focus-visible{outline:3px solid var(--blue); outline-offset:-3px}
+
+/* ---------- CONTENU ---------- */
+main{max-width:1060px; margin:0 auto; padding:30px 22px 90px}
+.panel{display:none; animation:fade .35s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12.5px;
+  color:var(--green); background:var(--green-soft); border:1px solid #bfe3cd;
+  padding:4px 11px; border-radius:20px; font-weight:700; margin-bottom:14px;
+}
+h2.mod{font-size:27px; margin:.1em 0 .15em; color:var(--navy2); letter-spacing:-.3px}
+body.contrast h2.mod{color:#000}
+.lead{color:var(--muted); font-size:17px; max-width:70ch; margin:0 0 22px}
+
+.card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px 24px; margin:18px 0; box-shadow:0 1px 2px rgba(20,36,59,.04);
+}
+.card h3{margin:.1em 0 .5em; color:var(--blue-d); font-size:19px}
+.card h4{margin:1.1em 0 .4em; color:var(--ink); font-size:16px}
+.card p{margin:.5em 0}
+ul.clean{margin:.4em 0; padding-left:1.25em}
+ul.clean li{margin:.32em 0}
+
+kbd{
+  font-family:var(--mono); font-size:.82em; background:var(--kbd-bg); color:#eaf2ff;
+  border-radius:6px; padding:3px 8px; border:1px solid #3b4d63;
+  box-shadow:0 2px 0 #0e1828; white-space:nowrap; font-weight:600;
+}
+body.contrast kbd{background:#000; color:#fff; border-color:#000; box-shadow:0 2px 0 #555}
+code.cell{font-family:var(--mono); background:#eef3f7; border:1px solid #dbe3ea; border-radius:5px; padding:1px 6px; color:var(--navy2); font-weight:600}
+.fx-code{font-family:var(--mono); background:#0f1a2b; color:#cfe3ff; padding:11px 14px; border-radius:9px; display:block; overflow-x:auto; font-size:14px; margin:.5em 0}
+.fx-code .eq{color:#9fe6bd}
+.fx-code .fn{color:#ffd479}
+.fx-code .ref{color:#7fd1ff}
+.fx-code .cm{color:#7f93a8; font-style:italic}
+
+/* encadrés pédagogiques */
+.note{border-left:4px solid var(--blue); background:#eff5fb; padding:13px 16px; border-radius:0 9px 9px 0; margin:14px 0}
+.tip{border-left:4px solid var(--green); background:var(--green-soft); padding:13px 16px; border-radius:0 9px 9px 0; margin:14px 0}
+.warn{border-left:4px solid var(--amber); background:var(--amber-soft); padding:13px 16px; border-radius:0 9px 9px 0; margin:14px 0}
+.note b,.tip b,.warn b{color:var(--ink)}
+.metier{display:flex; gap:10px; align-items:flex-start; border:1px dashed var(--blue); background:#f3f8fd; border-radius:10px; padding:12px 15px; margin:14px 0; font-size:15px}
+.metier .ic{font-size:20px; line-height:1.2}
+
+/* tableaux de démonstration (façon feuille de calcul) */
+.sheet{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:10px}
+table.xls{border-collapse:collapse; width:100%; font-size:14px; background:var(--paper)}
+table.xls th,table.xls td{border:1px solid #dde4ea; padding:7px 11px; text-align:left}
+table.xls thead th{background:#f1f5f8; color:var(--muted); font-weight:700; text-align:center; font-family:var(--mono)}
+table.xls tbody th{background:#f1f5f8; color:var(--muted); font-weight:700; text-align:center; font-family:var(--mono); width:34px}
+table.xls td.num{text-align:right; font-variant-numeric:tabular-nums}
+table.xls td.hl{background:var(--green-soft); font-weight:700}
+table.xls td.formula{font-family:var(--mono); color:var(--navy2); background:#fbfdff}
+
+/* grille de raccourcis */
+.toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:16px 0 6px}
+.toolbar input[type=search]{
+  flex:1; min-width:200px; padding:10px 14px; border:1px solid var(--line); border-radius:9px;
+  font:inherit; font-size:15px;
+}
+.toolbar input:focus-visible{outline:3px solid var(--blue); outline-offset:1px; border-color:var(--blue)}
+.chips{display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 4px}
+.chip{
+  border:1px solid var(--line); background:var(--paper); border-radius:20px; padding:6px 13px;
+  font:inherit; font-size:13.5px; cursor:pointer; color:var(--muted); font-weight:600;
+}
+.chip.on{background:var(--green); color:#fff; border-color:var(--green)}
+.chip:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.switch{display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:14px; font-weight:600; color:var(--ink); user-select:none}
+.switch input{width:38px; height:21px; appearance:none; background:#c3ccd5; border-radius:20px; position:relative; cursor:pointer; transition:.2s; flex:0 0 auto}
+.switch input:checked{background:var(--green)}
+.switch input::after{content:""; position:absolute; width:17px; height:17px; background:#fff; border-radius:50%; top:2px; left:2px; transition:.2s}
+.switch input:checked::after{left:19px}
+.switch input:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+
+.sc-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:11px; margin-top:14px}
+.sc{
+  border:1px solid var(--line); border-radius:11px; background:var(--paper); padding:13px 15px;
+  display:flex; flex-direction:column; gap:8px; transition:border-color .15s;
+}
+.sc:hover{border-color:var(--green-b)}
+.sc .act{font-weight:600; font-size:14.5px; color:var(--ink)}
+.sc .keys{display:flex; gap:5px; flex-wrap:wrap}
+.sc .cat-tag{font-size:11px; color:var(--muted); font-family:var(--mono); text-transform:uppercase; letter-spacing:.4px}
+/* mode révision : on masque les touches */
+body.review .sc .keys{filter:blur(7px); cursor:pointer; transition:filter .15s}
+body.review .sc .keys.shown{filter:none}
+body.review .sc::after{content:"👆 cliquer pour révéler"; font-size:11px; color:var(--muted); font-style:italic}
+body.review .sc.done::after{content:""}
+.sc-count{font-size:13px; color:var(--muted); margin-top:8px}
+
+/* exercices */
+.exo{border:1px solid var(--line); border-left:5px solid var(--green); border-radius:11px; background:var(--paper); margin:18px 0; overflow:hidden}
+.exo-head{display:flex; gap:13px; align-items:center; padding:15px 20px; background:linear-gradient(0deg,#fafdfb,#fff)}
+.exo-num{flex:0 0 auto; width:40px; height:40px; border-radius:9px; background:var(--green); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-family:var(--mono)}
+.exo-head h3{margin:0; font-size:18px; color:var(--navy2)}
+.exo-head .lvl{margin-left:auto; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:20px}
+.lvl.l1{background:var(--green-soft); color:var(--green)}
+.lvl.l2{background:#fff4e3; color:var(--amber)}
+.lvl.l3{background:#fbe7ec; color:#b3173e}
+.exo-body{padding:6px 20px 20px}
+.exo-body .metier{margin-top:14px}
+.search-first{border-left:4px solid var(--amber); background:var(--amber-soft); padding:11px 15px; border-radius:0 8px 8px 0; margin:14px 0; font-size:14.5px}
+.search-first b{color:var(--amber)}
+.solbtn{
+  background:var(--green); color:#fff; border:none; border-radius:9px; padding:11px 18px;
+  font:inherit; font-weight:700; cursor:pointer; margin-top:6px; display:inline-flex; align-items:center; gap:9px;
+}
+.solbtn:hover{background:#1b6039}
+.solbtn:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.sol{display:none; margin-top:16px; border-top:1px dashed var(--line); padding-top:16px}
+.sol.open{display:block; animation:fade .3s ease}
+.confront{display:flex; gap:11px; align-items:flex-start; background:#f0f6ff; border:1px solid #cfe0f3; border-radius:9px; padding:12px 15px; margin-top:14px; font-size:14.5px}
+.confront .ic{font-size:19px}
+
+/* quiz bonnes pratiques */
+.quiz{margin:14px 0}
+.q{border:1px solid var(--line); border-radius:10px; padding:14px 17px; margin:11px 0; background:var(--paper)}
+.q .stmt{font-weight:600; margin-bottom:10px}
+.q .opts{display:flex; gap:10px; flex-wrap:wrap}
+.q .opts button{
+  border:1px solid var(--line); background:#f7fafc; border-radius:8px; padding:8px 16px;
+  font:inherit; font-weight:600; cursor:pointer;
+}
+.q .opts button:hover{border-color:var(--green)}
+.q .opts button:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.q .opts button.ok{background:var(--green); color:#fff; border-color:var(--green)}
+.q .opts button.no{background:#fbe7ec; color:#b3173e; border-color:#e7a6b6}
+.q .fb{margin-top:11px; font-size:14.5px; display:none}
+.q .fb.show{display:block}
+
+footer.crm{
+  border-top:1px solid var(--line); background:var(--navy); color:#aebfce;
+  padding:18px 22px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:13px;
+}
+footer.crm .mark{width:32px; height:32px; border-radius:7px; background:#fff; display:flex; align-items:center; justify-content:center; padding:3px}
+footer.crm .mark img{width:100%; height:100%; object-fit:contain}
+footer.crm .ver{margin-left:auto; font-family:var(--mono); font-size:12px}
+
+.kgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:16px 0}
+.kgrid .obj{border:1px solid var(--line); border-radius:10px; padding:13px 15px; background:var(--paper)}
+.kgrid .obj .n{font-family:var(--mono); color:var(--green); font-weight:800; font-size:13px}
+.kgrid .obj p{margin:5px 0 0; font-size:14px}
+
+@media(max-width:640px){
+  main{padding:22px 14px 80px}
+  h2.mod{font-size:23px}
+  .titles h1{font-size:17px}
+  .formula-bar .content{font-size:12px}
+}
+
+/* mise en forme conditionnelle — démo visuelle */
+table.xls td.cf-green{background:#c6efce; color:#0c5a32; font-weight:700}
+table.xls td.cf-amber{background:#ffeb9c; color:#9c6500; font-weight:700}
+table.xls td.cf-red{background:#ffc7ce; color:#9c0006; font-weight:700}
+.databar{position:relative; display:inline-block; min-width:42px; padding:1px 6px; z-index:0; font-variant-numeric:tabular-nums}
+.databar::before{content:""; position:absolute; inset:0; right:auto; width:var(--w,50%); background:#9fd4ff; z-index:-1; border-radius:3px}
+.icoset{margin-right:4px}
+
+/* explorateur de fonctions (façon boîte « Insérer une fonction ») */
+.fx-finder{border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:16px 0; background:var(--paper)}
+.fx-finder .bar{display:flex; align-items:center; gap:11px; background:#eef3f7; padding:13px 16px; border-bottom:1px solid var(--line)}
+.fx-finder .bar .fxico{width:32px; height:32px; border-radius:8px; background:var(--green); color:#fff; font-style:italic; font-weight:800; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+.fx-finder input{flex:1; padding:10px 14px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:15px}
+.fx-finder input:focus-visible{outline:3px solid var(--blue); outline-offset:1px; border-color:var(--blue)}
+.fx-list{max-height:360px; overflow-y:auto}
+.fx-item{padding:13px 16px; border-bottom:1px solid var(--line-2)}
+.fx-item:last-child{border-bottom:none}
+.fx-item .top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:3px}
+.fx-item .nm{font-family:var(--mono); font-weight:800; color:var(--navy2); font-size:15px}
+.fx-item .ct{font-size:11px; color:#fff; background:var(--blue); border-radius:20px; padding:2px 9px; font-weight:700}
+.fx-item .ds{font-size:14px; color:var(--ink); margin-bottom:5px}
+.fx-item .sy{font-family:var(--mono); font-size:12.5px; color:var(--green); background:var(--green-soft); border-radius:5px; padding:2px 8px; display:inline-block}
+.fx-empty{padding:20px 16px; color:var(--muted); font-style:italic}
+
+/* info-bulle d'arguments simulée (ScreenTip) */
+.screentip{display:inline-block; font-family:var(--mono); font-size:13px; background:#fffbe6; border:1px solid #e6d8a0; border-radius:6px; padding:6px 12px; color:#5a4a00; margin:4px 0}
+.screentip b{color:#000; background:#ffe08a; padding:0 4px; border-radius:3px}
+.screentip .opt{color:#9a9377}
+
+/* listes d'étapes numérotées */
+ol.steps{counter-reset:st; padding-left:0; list-style:none; margin:.6em 0}
+ol.steps li{counter-increment:st; position:relative; padding:6px 0 6px 40px; margin:0}
+ol.steps li::before{content:counter(st); position:absolute; left:0; top:4px; width:27px; height:27px; background:var(--green); color:#fff; border-radius:7px; font-weight:800; font-family:var(--mono); font-size:13px; display:flex; align-items:center; justify-content:center}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="app-top">
+    <div class="crm-chip"><img src="data:image/png;base64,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V151cypVWlev5577x0Rp4sknx8+euWj/A3b505/u+usV99XUtLn77ueWL1+1194jvaixtHjJyvGvvfnLX57VuWPVkGF9771v8m57jXrs0ecu+cUdZKhfv26/+fVN77y9YHPD5rvufHLo8CFvT5n+zjsz+gzs3HdAl5dfefvvf3+8srzknvueq65pv/CD5ZdffmN1dcWUKbPiyZLL/3IrQDNmzSqvrFj0wdJXxk8cNWbE6d/92dKP6hd/tPbhh1/aZ/+dp7wz67un/o44NXXq9Ccen3zU1/aa/Pbc00/5nZBOmzHn8UffOvTwvV55efL1199fURF/8sk3Ghr8wCG977rr2eO+ddBbb8+IJ1Lde9ZedNHlYJ46Y9Z773ywx27D2RjSqJUj/yuEtv/CZlKZ7MbN9cuXr5k540Mjfup7s95/f9FZZ515yW9uaF/bdeDQ3g2Z8LVX5wS2aso7s88//0zD9rEnxj/44EuvjX/74l/9+MB9h05898MfnXdlx65Vd945Z8CgQSKydOVHNiGxBK6/+bb/+/XZB+03dNm6TTHmW++8P1HGN93424Sls3/w18paM3qnXp17BhdcdOQuQ/rc99jrPXoMmT3nw2kz3r/p5ks61lZee/OjzzzzBrGt7VT+t5sv6FhT9p3TNs2etWDUTn3jgZkwaeZDD710+ne/26NHpylT73/hhcnjxo2YOW3xny49VwGBJ/IAli9b/+6UZaec/Od1a5cfc8zBbduWL5i/8tab/9i+Xcmfr3j86acm775Pn/ada66/9cedaxN/+PMDhxxywFWXf+/9ReuPP/bCi3970bjRfb531hXzF81Zsb7zg48+8Js//HLc6D4vvj7j5xf9efCI3jNnvV9WbS/+vxPqsrJqZbpzp57X33D/d04/7LSTDl6ybsMZ3/nVgkVrVq1e++P/O/7kbx44aETXO+94UkQ4yACppcuXN9b711+ZG4vJw48807FT54GDOl36h5nf+97x5593yM1/f7SuvvnmW35TWmIu/tWNL788ZdzuO783bcGffnv2snV111z1wBFHHD56dP+FizY+8vDzPXt3SqfduN33HDmy7zvvzJk958PDjjjotDNP6FpbdtEvrx2+08i7732yQ/tuV195gSGc/N2fT5g4c9nSTQcdss/Vfz1jxYb0Scf/fO2mTfMWzdrvwDFXX3Hu8g2Np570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" alt="Logo CRM — Centre de Réadaptation de Mulhouse"></div>
+    <div class="titles">
+      <h1>Initiation à <span>Excel</span></h1>
+      <div class="sub">CRM · Groupe Numérique et Industrie · section ABC-i</div>
+    </div>
+    <div class="a11y" role="group" aria-label="Accessibilité">
+      <button onclick="fs(-1)" aria-label="Réduire la taille du texte">A−</button>
+      <button onclick="fs(1)" aria-label="Augmenter la taille du texte">A+</button>
+      <button id="ctBtn" onclick="toggleContrast()" aria-pressed="false">◑ Contraste</button>
+    </div>
+  </div>
+  <div class="formula-bar" aria-hidden="true">
+    <div class="name-box" id="nameBox">A1</div>
+    <div class="fx"><i>ƒx</i></div>
+    <div class="content"><b>=</b>INITIATION(<span style="color:#ffd479">"Excel"</span>; <span style="color:#7fd1ff">bonnes_pratiques</span>; <span style="color:#7fd1ff">raccourcis</span>; <span style="color:#7fd1ff">exercices_opérationnels</span>)</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Modules du cours"></nav>
+
+<main id="main"></main>
+
+<footer class="crm">
+  <span class="mark"><img src="data:image/png;base64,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V151cypVWlev5577x0Rp4sknx8+euWj/A3b505/u+usV99XUtLn77ueWL1+1194jvaixtHjJyvGvvfnLX57VuWPVkGF9771v8m57jXrs0ecu+cUdZKhfv26/+fVN77y9YHPD5rvufHLo8CFvT5n+zjsz+gzs3HdAl5dfefvvf3+8srzknvueq65pv/CD5ZdffmN1dcWUKbPiyZLL/3IrQDNmzSqvrFj0wdJXxk8cNWbE6d/92dKP6hd/tPbhh1/aZ/+dp7wz67un/o44NXXq9Ccen3zU1/aa/Pbc00/5nZBOmzHn8UffOvTwvV55efL1199fURF/8sk3Ghr8wCG977rr2eO+ddBbb8+IJ1Lde9ZedNHlYJ46Y9Z773ywx27D2RjSqJUj/yuEtv/CZlKZ7MbN9cuXr5k540Mjfup7s95/f9FZZ515yW9uaF/bdeDQ3g2Z8LVX5wS2aso7s88//0zD9rEnxj/44EuvjX/74l/9+MB9h05898MfnXdlx65Vd945Z8CgQSKydOVHNiGxBK6/+bb/+/XZB+03dNm6TTHmW++8P1HGN93424Sls3/w18paM3qnXp17BhdcdOQuQ/rc99jrPXoMmT3nw2kz3r/p5ks61lZee/OjzzzzBrGt7VT+t5sv6FhT9p3TNs2etWDUTn3jgZkwaeZDD710+ne/26NHpylT73/hhcnjxo2YOW3xny49VwGBJ/IAli9b/+6UZaec/Od1a5cfc8zBbduWL5i/8tab/9i+Xcmfr3j86acm775Pn/ada66/9cedaxN/+PMDhxxywFWXf+/9ReuPP/bCi3970bjRfb531hXzF81Zsb7zg48+8Js//HLc6D4vvj7j5xf9efCI3jNnvV9WbS/+vxPqsrJqZbpzp57X33D/d04/7LSTDl6ybsMZ3/nVgkVrVq1e++P/O/7kbx44aETXO+94UkQ4yACppcuXN9b711+ZG4vJw48807FT54GDOl36h5nf+97x5593yM1/f7SuvvnmW35TWmIu/tWNL788ZdzuO783bcGffnv2snV111z1wBFHHD56dP+FizY+8vDzPXt3SqfduN33HDmy7zvvzJk958PDjjjotDNP6FpbdtEvrx2+08i7732yQ/tuV195gSGc/N2fT5g4c9nSTQcdss/Vfz1jxYb0Scf/fO2mTfMWzdrvwDFXX3Hu8g2Np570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" alt="Logo CRM"></span>
+  <span>CRM · Centre de Réadaptation de Mulhouse — Groupe Numérique et Industrie · section ABC-i</span>
+  <span class="ver">Initiation Excel — v1.0 · 06/2026 · gf</span>
+</footer>
+
+<script>
+/* ============================== DONNÉES ============================== */
+
+const RACCOURCIS = [
+  // Navigation
+  {c:"Navigation", a:"Aller au bord des données (haut/bas/gauche/droite)", k:["Ctrl","↑ ↓ ← →"]},
+  {c:"Navigation", a:"Revenir à la cellule A1", k:["Ctrl","Origine"]},
+  {c:"Navigation", a:"Aller à la dernière cellule utilisée", k:["Ctrl","Fin"]},
+  {c:"Navigation", a:"Feuille suivante / précédente", k:["Ctrl","Pg.Suiv / Pg.Préc"]},
+  {c:"Navigation", a:"Atteindre une cellule (boîte « Atteindre »)", k:["Ctrl","T"]},
+  // Sélection
+  {c:"Sélection", a:"Étendre la sélection jusqu'au bord des données", k:["Ctrl","Maj","↑ ↓ ← →"]},
+  {c:"Sélection", a:"Sélectionner toute la colonne", k:["Ctrl","Espace"]},
+  {c:"Sélection", a:"Sélectionner toute la ligne", k:["Maj","Espace"]},
+  {c:"Sélection", a:"Sélectionner toute la plage / la feuille", k:["Ctrl","A"]},
+  // Saisie & édition
+  {c:"Saisie & édition", a:"Modifier la cellule active", k:["F2"]},
+  {c:"Saisie & édition", a:"Valider et rester sur la cellule", k:["Ctrl","Entrée"]},
+  {c:"Saisie & édition", a:"Saut de ligne à l'intérieur d'une cellule", k:["Alt","Entrée"]},
+  {c:"Saisie & édition", a:"Insérer la date du jour", k:["Ctrl",";"]},
+  {c:"Saisie & édition", a:"Insérer l'heure", k:["Ctrl","Maj",":"]},
+  {c:"Saisie & édition", a:"Recopier la cellule du dessus", k:["Ctrl","D"]},
+  {c:"Saisie & édition", a:"Annuler / Rétablir", k:["Ctrl","Z","/","Y"]},
+  // Copier / coller
+  {c:"Copier / coller", a:"Copier / Couper / Coller", k:["Ctrl","C / X / V"]},
+  {c:"Copier / coller", a:"Collage spécial (valeurs, formats…)", k:["Ctrl","Alt","V"]},
+  // Formules
+  {c:"Formules", a:"Somme automatique de la plage", k:["Alt","="]},
+  {c:"Formules", a:"Figer une référence ($) — bascule relative/absolue", k:["F4"]},
+  {c:"Formules", a:"Afficher / masquer les formules", k:["Ctrl","`"]},
+  {c:"Formules", a:"Recalculer le classeur", k:["F9"]},
+  // Mise en forme
+  {c:"Mise en forme", a:"Boîte « Format de cellule »", k:["Ctrl","1"]},
+  {c:"Mise en forme", a:"Gras / Italique / Souligné", k:["Ctrl","B / I / U"]},
+  {c:"Mise en forme", a:"Format monétaire (€)", k:["Ctrl","Maj","$"]},
+  {c:"Mise en forme", a:"Format pourcentage", k:["Ctrl","Maj","%"]},
+  // Tableaux & données
+  {c:"Tableaux & données", a:"Convertir la plage en Tableau structuré", k:["Ctrl","L"]},
+  {c:"Tableaux & données", a:"Activer / désactiver les filtres", k:["Ctrl","Maj","L"]},
+  // Fichier & général
+  {c:"Fichier & général", a:"Enregistrer", k:["Ctrl","S"]},
+  {c:"Fichier & général", a:"Rechercher / Remplacer", k:["Ctrl","F / H"]},
+  {c:"Fichier & général", a:"Nouvelle feuille de calcul", k:["Maj","F11"]},
+  {c:"Fichier & général", a:"Imprimer / Aperçu", k:["Ctrl","P"]},
+];
+
+const CATS = ["Tout","Navigation","Sélection","Saisie & édition","Copier / coller","Formules","Mise en forme","Tableaux & données","Fichier & général"];
+
+const QUIZ = [
+  { s:"Pour qu'un tableau soit exploitable (tri, filtre, calcul), il est conseillé de fusionner les cellules d'en-tête pour faire « plus joli ».",
+    ok:false, fb:"<b>Faux.</b> Les cellules fusionnées cassent le tri, les filtres et la sélection par colonne. On garde une <b>seule cellule d'en-tête par colonne</b> ; pour centrer un titre, on utilise « Centrer sur plusieurs colonnes » dans le format, pas la fusion." },
+  { s:"On doit laisser des lignes ou colonnes vides au milieu d'un tableau pour aérer les données.",
+    ok:false, fb:"<b>Faux.</b> Une ligne/colonne vide coupe la plage : Excel pense que le tableau s'arrête là. On garde les données <b>en un seul bloc continu</b> et on aère avec la hauteur de ligne ou les bordures." },
+  { s:"Une colonne ne doit contenir qu'un seul type d'information (ex. la colonne « Date » ne contient que des dates).",
+    ok:true, fb:"<b>Vrai.</b> Une donnée par cellule, un type par colonne : c'est la base d'un tableau « propre » qui se trie, se filtre et se calcule sans erreur." },
+  { s:"Dans une formule, il vaut mieux écrire la TVA directement (ex. <code>=B2*0,2</code>) plutôt que de la mettre dans une cellule de paramètre.",
+    ok:false, fb:"<b>Faux.</b> Écrire une valeur « en dur » oblige à modifier <b>toutes</b> les formules si le taux change. On place le taux dans une cellule (ex. <code class='cell'>$F$1</code>) et on y fait référence : un seul endroit à mettre à jour." },
+  { s:"Donner un nom clair aux feuilles et enregistrer le fichier avec une date/version (ex. <code>parc_2026-06.xlsx</code>) fait partie des bonnes pratiques.",
+    ok:true, fb:"<b>Vrai.</b> Un nommage cohérent des feuilles, des fichiers et des plages rend le classeur lisible, partageable et maintenable — une compétence attendue en milieu professionnel." },
+];
+
+const EXOS = [
+  {
+    n:"X1", lvl:1, lvlTxt:"Découverte",
+    titre:"Inventaire d'un parc informatique",
+    metier:"💻 Technicien support / gestionnaire de parc — tenir à jour la liste des postes.",
+    enonce:`<p>On vous remet la liste des postes ci-dessous. Construisez une formule qui calcule, en bas du tableau, le <b>nombre total de postes</b> et le <b>nombre de postes « En panne »</b>.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Poste</td><td>Service</td><td>État</td></tr>
+        <tr><th>2</th><td>PC-001</td><td>Accueil</td><td>OK</td></tr>
+        <tr><th>3</th><td>PC-002</td><td>Compta</td><td>En panne</td></tr>
+        <tr><th>4</th><td>PC-003</td><td>Atelier</td><td>OK</td></tr>
+        <tr><th>5</th><td>PC-004</td><td>Compta</td><td>En panne</td></tr>
+        <tr><th>6</th><td>PC-005</td><td>Accueil</td><td>OK</td></tr>
+      </tbody></table></div>`,
+    chercher:"Quelle fonction compte des cellules <i>non vides</i> ? Et laquelle compte selon un <i>critère</i> (le texte « En panne ») ? Testez, comparez vos réponses.",
+    sol:`
+      <p>Total des postes — on compte les cellules de la colonne A qui contiennent une valeur :</p>
+      <span class="fx-code"><span class="eq">=</span><span class="fn">NBVAL</span>(<span class="ref">A2:A6</span>) <span class="cm">→ 5</span></span>
+      <p>Postes en panne — on compte selon un critère :</p>
+      <span class="fx-code"><span class="eq">=</span><span class="fn">NB.SI</span>(<span class="ref">C2:C6</span>; <span style="color:#ffd479">"En panne"</span>) <span class="cm">→ 2</span></span>
+      <p><b>À retenir :</b> <code class="cell">NBVAL</code> compte tout ce qui n'est pas vide ; <code class="cell">NB</code> ne compte que les nombres ; <code class="cell">NB.SI</code> compte selon une condition.</p>`,
+    confront:"En sous-groupes : comparez la formule pour « postes en panne » avec celle qui compterait les postes « OK ». Que faudrait-il changer pour compter les postes du service « Compta » ?"
+  },
+  {
+    n:"X2", lvl:1, lvlTxt:"Découverte",
+    titre:"Suivi de tickets — temps de résolution",
+    metier:"🎫 Helpdesk / support N1 — mesurer la charge et les délais.",
+    enonce:`<p>Voici des tickets avec leur durée de traitement (en minutes). Calculez le <b>temps total</b>, le <b>temps moyen</b>, le <b>plus long</b> et le <b>plus court</b>.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Ticket</td><td>Durée (min)</td></tr>
+        <tr><th>2</th><td>#1024</td><td class="num">25</td></tr>
+        <tr><th>3</th><td>#1025</td><td class="num">12</td></tr>
+        <tr><th>4</th><td>#1026</td><td class="num">48</td></tr>
+        <tr><th>5</th><td>#1027</td><td class="num">8</td></tr>
+        <tr><th>6</th><td>#1028</td><td class="num">33</td></tr>
+      </tbody></table></div>`,
+    chercher:"Cherchez les quatre fonctions statistiques de base. Astuce : pour le total, le raccourci <kbd>Alt</kbd> <kbd>=</kbd> propose la bonne formule tout seul.",
+    sol:`
+      <span class="fx-code"><span class="eq">=</span><span class="fn">SOMME</span>(<span class="ref">B2:B6</span>) <span class="cm">→ 126</span></span>
+      <span class="fx-code"><span class="eq">=</span><span class="fn">MOYENNE</span>(<span class="ref">B2:B6</span>) <span class="cm">→ 25,2</span></span>
+      <span class="fx-code"><span class="eq">=</span><span class="fn">MAX</span>(<span class="ref">B2:B6</span>) <span class="cm">→ 48</span></span>
+      <span class="fx-code"><span class="eq">=</span><span class="fn">MIN</span>(<span class="ref">B2:B6</span>) <span class="cm">→ 8</span></span>`,
+    confront:"Confrontez vos résultats. Comment afficheriez-vous ces durées en heures:minutes plutôt qu'en minutes ? (piste : format de cellule personnalisé)."
+  },
+  {
+    n:"X3", lvl:2, lvlTxt:"Intermédiaire",
+    titre:"Budget licences — références absolues ($)",
+    metier:"📊 Gestion de parc logiciel — calculer un coût TTC à partir d'un taux unique.",
+    enonce:`<p>Le taux de TVA est saisi <b>une seule fois</b> en <code class="cell">F1</code> (20 %). Écrivez en colonne C une formule de prix TTC <b>recopiable vers le bas</b>, qui fait toujours référence au même taux.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>…</th><th>F</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Licence</td><td>Prix HT</td><td>Prix TTC</td><td></td><td class="hl">0,20</td></tr>
+        <tr><th>2</th><td>Antivirus</td><td class="num">45</td><td class="formula">=?</td><td></td><td></td></tr>
+        <tr><th>3</th><td>Office</td><td class="num">120</td><td class="formula">=?</td><td></td><td></td></tr>
+        <tr><th>4</th><td>VPN</td><td class="num">30</td><td class="formula">=?</td><td></td><td></td></tr>
+      </tbody></table></div>`,
+    chercher:"Si vous écrivez <code class='cell'>=B2*F1</code> puis recopiez vers le bas, que devient <code class='cell'>F1</code> en ligne 3 ? Testez… puis cherchez le rôle des <b>$</b> et du raccourci <kbd>F4</kbd>.",
+    sol:`
+      <p>On <b>fige</b> la référence au taux avec des <code class="cell">$</code> (touche <kbd>F4</kbd> après avoir cliqué F1) :</p>
+      <span class="fx-code"><span class="eq">=</span><span class="ref">B2</span>*(1+<span class="ref">$F$1</span>) <span class="cm">→ recopiable : F1 reste figé, B2 suit</span></span>
+      <p>En recopiant vers le bas : ligne 3 donne <code class="cell">=B3*(1+$F$1)</code>, ligne 4 <code class="cell">=B4*(1+$F$1)</code>. La référence <code class="cell">B</code> est <b>relative</b> (elle s'adapte), <code class="cell">$F$1</code> est <b>absolue</b> (elle ne bouge pas).</p>
+      <div class="tip"><b>Bonne pratique :</b> un seul endroit à modifier. Si le taux passe à 21 %, on change <code class="cell">F1</code> et tout se recalcule.</div>`,
+    confront:"Discutez : quelle serait la conséquence d'avoir écrit <code class='cell'>0,20</code> en dur dans chaque formule, sur un tableau de 200 licences ?"
+  },
+  {
+    n:"X4", lvl:2, lvlTxt:"Intermédiaire",
+    titre:"Tableau de bord conditionnel — SI",
+    metier:"🛠️ Maintenance préventive — signaler ce qui doit être traité.",
+    enonce:`<p>Pour chaque équipement, affichez en colonne C la mention <b>« À remplacer »</b> si l'âge dépasse 5 ans, sinon <b>« OK »</b>.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Équipement</td><td>Âge (ans)</td><td>Statut</td></tr>
+        <tr><th>2</th><td>Switch</td><td class="num">7</td><td class="formula">=?</td></tr>
+        <tr><th>3</th><td>Routeur</td><td class="num">3</td><td class="formula">=?</td></tr>
+        <tr><th>4</th><td>Onduleur</td><td class="num">6</td><td class="formula">=?</td></tr>
+      </tbody></table></div>`,
+    chercher:"La fonction <code class='cell'>SI</code> prend 3 arguments : <i>(test ; valeur si vrai ; valeur si faux)</i>. Écrivez le test, puis comparez vos versions.",
+    sol:`
+      <span class="fx-code"><span class="eq">=</span><span class="fn">SI</span>(<span class="ref">B2</span>&gt;5; <span style="color:#ffd479">"À remplacer"</span>; <span style="color:#ffd479">"OK"</span>)</span>
+      <p>Ligne 2 → « À remplacer » (7 &gt; 5) · ligne 3 → « OK » · ligne 4 → « À remplacer ».</p>
+      <div class="note"><b>Pour aller plus loin :</b> la <b>mise en forme conditionnelle</b> permet en plus de colorer automatiquement en rouge les cellules « À remplacer », sans formule supplémentaire.</div>`,
+    confront:"En groupe : comment géreriez-vous trois niveaux (« OK », « À surveiller » entre 4 et 5 ans, « À remplacer » au-delà) ? Cherchez la fonction <code class='cell'>SI</code> imbriquée."
+  },
+  {
+    n:"X5", lvl:3, lvlTxt:"Avancé",
+    titre:"Plan d'adressage — RECHERCHEX",
+    metier:"🌐 Administration réseau — retrouver une info dans une table de référence (lien direct avec le cours Réseaux).",
+    enonce:`<p>À partir d'un nom de service saisi en <code class="cell">E2</code>, retrouvez automatiquement son <b>réseau IP</b> dans la table de gauche.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th><th>…</th><th>E</th><th>F</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Service</td><td>Réseau IP</td><td></td><td>Recherche</td><td>Résultat</td></tr>
+        <tr><th>2</th><td>Accueil</td><td>192.168.1.0/24</td><td></td><td class="hl">Atelier</td><td class="formula">=?</td></tr>
+        <tr><th>3</th><td>Compta</td><td>192.168.2.0/24</td><td></td><td></td><td></td></tr>
+        <tr><th>4</th><td>Atelier</td><td>192.168.3.0/24</td><td></td><td></td><td></td></tr>
+      </tbody></table></div>`,
+    chercher:"On veut « chercher la valeur de E2 dans la colonne A, et renvoyer ce qu'il y a en face dans la colonne B ». Cherchez <code class='cell'>RECHERCHEX</code> (Excel M365) et ses 3 premiers arguments.",
+    sol:`
+      <span class="fx-code"><span class="eq">=</span><span class="fn">RECHERCHEX</span>(<span class="ref">E2</span>; <span class="ref">A2:A4</span>; <span class="ref">B2:B4</span>) <span class="cm">→ 192.168.3.0/24</span></span>
+      <p>Lecture : <i>(valeur cherchée ; où la chercher ; quoi renvoyer)</i>. <code class="cell">RECHERCHEX</code> remplace l'ancienne <code class="cell">RECHERCHEV</code> et fonctionne dans les deux sens.</p>
+      <div class="tip"><b>Bonne pratique :</b> on ajoute un 4ᵉ argument pour gérer l'absence : <code class="cell">RECHERCHEX(E2;A2:A4;B2:B4;"Inconnu")</code>.</div>`,
+    confront:"Confrontation : certains connaissent peut-être <code class='cell'>RECHERCHEV</code>. Comparez les deux syntaxes — laquelle est la plus lisible, et pourquoi ?"
+  },
+  {
+    n:"X6", lvl:1, lvlTxt:"Découverte",
+    titre:"Tableau de bord — coloration automatique",
+    metier:"📦 Supervision / suivi de stock — repérer l'urgent en un coup d'œil.",
+    enonce:`<p>Voici un suivi de consommables. <b>Sans colorier à la main</b>, faites en sorte que le stock se colore : <b>rouge</b> si &lt; 5, <b>orange</b> si &lt; 15, <b>vert</b> sinon.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Consommable</td><td>Stock</td></tr>
+        <tr><th>2</th><td>Toner</td><td class="num">2</td></tr>
+        <tr><th>3</th><td>Câbles RJ45</td><td class="num">12</td></tr>
+        <tr><th>4</th><td>Souris</td><td class="num">34</td></tr>
+      </tbody></table></div>`,
+    chercher:"Ce n'est pas une formule, c'est un <b>outil</b>. Cherchez dans l'onglet <b>Accueil</b> de quoi colorer des cellules « selon leur valeur ». Quel menu ?",
+    sol:`
+      <ol class="steps">
+        <li>Sélectionnez la plage des stocks <code class="cell">B2:B4</code>.</li>
+        <li>Onglet <b>Accueil → Mise en forme conditionnelle → Règles de mise en surbrillance → Inférieur à…</b></li>
+        <li>Règle « inférieur à 5 » → remplissage rouge ; puis une 2<sup>e</sup> règle « inférieur à 15 » → orange.</li>
+        <li>Règle « supérieur ou égal à 15 » → vert (ou laissez le fond neutre).</li>
+      </ol>
+      <div class="sheet"><table class="xls"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>
+        <tr><th>2</th><td>Toner</td><td class="num cf-red">2</td></tr>
+        <tr><th>3</th><td>Câbles RJ45</td><td class="num cf-amber">12</td></tr>
+        <tr><th>4</th><td>Souris</td><td class="num cf-green">34</td></tr>
+      </tbody></table></div>
+      <div class="tip">L'intérêt : changez un stock, la couleur suit <b>toute seule</b>. Aucune retouche manuelle.</div>`,
+    confront:"En groupe : l'un de vous a peut-être utilisé une <b>échelle de couleurs</b> au lieu de 3 règles. Comparez les deux approches — laquelle est la plus claire ici ?"
+  },
+  {
+    n:"X7", lvl:2, lvlTxt:"Intermédiaire",
+    titre:"Plage nommée — un barème lisible",
+    metier:"💶 Facturation interne — appliquer un taux unique, formule lisible.",
+    enonce:`<p>Nommez la cellule du taux horaire <code class="cell">B1</code> en <code class="cell">TauxHoraire</code>, puis calculez en colonne C le coût de chaque intervention <b>en utilisant ce nom</b> dans la formule.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Taux horaire (€)</td><td class="hl">45</td><td></td></tr>
+        <tr><th>2</th><td>Intervention</td><td>Heures</td><td>Coût</td></tr>
+        <tr><th>3</th><td>Install. poste</td><td class="num">2</td><td class="formula">=?</td></tr>
+        <tr><th>4</th><td>Câblage</td><td class="num">5</td><td class="formula">=?</td></tr>
+      </tbody></table></div>`,
+    chercher:"Comment donner un <b>nom</b> à B1 ? (piste : la zone Nom, en haut à gauche). Une fois nommée, comment l'appeler dans la formule ?",
+    sol:`
+      <p>On sélectionne <code class="cell">B1</code>, on clique dans la <b>zone Nom</b>, on tape <code class="cell">TauxHoraire</code> puis <kbd>Entrée</kbd>. Ensuite :</p>
+      <span class="fx-code"><span class="eq">=</span><span class="ref">B3</span>*<span class="ref">TauxHoraire</span> <span class="cm">→ recopiable, le nom reste valable partout</span></span>
+      <p>Ligne 3 → 90 · ligne 4 → 225. Un nom de plage équivaut à une référence <b>absolue</b> : pas besoin de <code class="cell">$</code>.</p>
+      <div class="tip"><b>Pourquoi c'est mieux :</b> <code class="cell">=B3*TauxHoraire</code> se lit tout seul, là où <code class="cell">=B3*$B$1</code> oblige à aller vérifier ce qu'est B1.</div>`,
+    confront:"Discutez : nom de plage (<code class='cell'>TauxHoraire</code>) ou référence absolue (<code class='cell'>$B$1</code>) — dans quels cas préférez-vous l'un ou l'autre ?"
+  },
+  {
+    n:"X8", lvl:2, lvlTxt:"Intermédiaire",
+    titre:"Consolider plusieurs feuilles",
+    metier:"🏢 Multi-sites — une feuille par agence, une synthèse globale.",
+    enonce:`<p>Le classeur a trois feuilles : <code class="cell">Mulhouse</code>, <code class="cell">Colmar</code>, <code class="cell">Strasbourg</code>. Chacune indique le nombre de tickets traités en <code class="cell">B2</code>. Sur la feuille <code class="cell">Synthèse</code>, totalisez les trois.</p>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th>Feuille</th><th>B2 (tickets)</th></tr></thead>
+      <tbody>
+        <tr><td>Mulhouse</td><td class="num">120</td></tr>
+        <tr><td>Colmar</td><td class="num">85</td></tr>
+        <tr><td>Strasbourg</td><td class="num">64</td></tr>
+        <tr><td class="hl">Synthèse → Total</td><td class="formula">=?</td></tr>
+      </tbody></table></div>`,
+    chercher:"Comment pointer vers une cellule d'<b>une autre feuille</b> ? Quel caractère sépare le nom de la feuille de la cellule ? Astuce : commencez la formule, puis cliquez sur l'onglet voulu.",
+    sol:`
+      <span class="fx-code"><span class="eq">=</span><span class="ref">Mulhouse</span>!<span class="ref">B2</span> + <span class="ref">Colmar</span>!<span class="ref">B2</span> + <span class="ref">Strasbourg</span>!<span class="ref">B2</span> <span class="cm">→ 269</span></span>
+      <p>Le point d'exclamation <code class="cell">!</code> sépare la <b>feuille</b> de la <b>cellule</b>. Plus court avec une référence 3D si les feuilles sont côte à côte :</p>
+      <span class="fx-code"><span class="eq">=</span><span class="fn">SOMME</span>(<span class="ref">Mulhouse:Strasbourg</span>!<span class="ref">B2</span>)</span>
+      <div class="note">Le geste le plus sûr : tapez <code class="cell">=</code>, cliquez l'onglet « Mulhouse », cliquez B2, tapez <code class="cell">+</code>, etc. Excel écrit les références correctement.</div>`,
+    confront:"En groupe : si une 4<sup>e</sup> agence ouvre, quelle méthode (somme explicite vs référence 3D) demande le moins de modifications ? Pourquoi ?"
+  },
+  {
+    n:"X9", lvl:1, lvlTxt:"Autonomie",
+    titre:"Trouver la fonction par soi-même",
+    metier:"🧭 Toutes activités — savoir chercher une fonction inconnue.",
+    enonce:`<p>Pour chaque besoin, <b>trouvez la fonction</b> sans qu'on vous la donne — via l'explorateur du module « Trouver une fonction », ou dans Excel avec le bouton <b>ƒx</b> :</p>
+      <ol class="steps">
+        <li>Obtenir la <b>date du jour</b> dans une cellule.</li>
+        <li>Compter <b>combien de postes</b> sont « En panne » dans une colonne.</li>
+        <li>Afficher <b>« Critique »</b> si une valeur dépasse un seuil, sinon « OK ».</li>
+        <li>Retrouver le <b>réseau IP</b> d'un service depuis une table de référence.</li>
+      </ol>`,
+    table:``,
+    chercher:"Décrivez chaque besoin en quelques mots dans l'explorateur (onglet H) ou dans le bouton ƒx d'Excel, et lisez l'info-bulle des arguments pour vérifier.",
+    sol:`
+      <p>Les fonctions attendues (vous avez pu en trouver d'autres valables — on en discute) :</p>
+      <span class="fx-code">1 · <span class="eq">=</span><span class="fn">AUJOURDHUI</span>()</span>
+      <span class="fx-code">2 · <span class="eq">=</span><span class="fn">NB.SI</span>(<span class="ref">C2:C50</span>; <span style="color:#ffd479">"En panne"</span>)</span>
+      <span class="fx-code">3 · <span class="eq">=</span><span class="fn">SI</span>(<span class="ref">B2</span>&gt;<span class="ref">Seuil</span>; <span style="color:#ffd479">"Critique"</span>; <span style="color:#ffd479">"OK"</span>)</span>
+      <span class="fx-code">4 · <span class="eq">=</span><span class="fn">RECHERCHEX</span>(<span class="ref">E2</span>; <span class="ref">Services</span>; <span class="ref">Reseaux</span>)</span>
+      <div class="tip"><b>L'objectif n'est pas de connaître ces fonctions par cœur</b>, mais d'avoir su les <b>retrouver</b> seul. C'est la compétence clé.</div>`,
+    confront:"Confrontation : comparez vos chemins de recherche. Qui a utilisé l'autocomplétion, qui le bouton ƒx, qui l'info-bulle ? Quelle méthode vous a paru la plus efficace ?"
+  },
+  {
+    n:"X10", lvl:2, lvlTxt:"Autonomie +",
+    titre:"Élargir sa boîte à outils",
+    metier:"🧰 Multi-métiers IT — découvrir des fonctions encore jamais vues.",
+    enonce:`<p>Six besoins issus du terrain. Pour chacun, <b>trouvez la fonction adaptée</b> — aucune n'a encore été présentée dans le cours — via l'explorateur (onglet H) ou le bouton <b>ƒx</b> d'Excel :</p>
+      <ol class="steps">
+        <li><b>Extraire le code site</b> d'un nom de machine : <code class="cell">MULPC042</code> → <code class="cell">MUL</code> (les 3 premières lettres).</li>
+        <li><b>Construire un e-mail</b> <code class="cell">prenom.nom@crm.fr</code> à partir d'une colonne Prénom et d'une colonne Nom.</li>
+        <li><b>Nettoyer</b> un identifiant importé truffé d'espaces : <code class="cell">"&nbsp;&nbsp;jdupont&nbsp;"</code> → <code class="cell">jdupont</code>.</li>
+        <li><b>Compter les incidents</b> à la fois « Critique » <b>et</b> « Non résolu » (deux colonnes, deux critères).</li>
+        <li><b>Trouver la 2<sup>e</sup> plus grande</b> valeur de trafic parmi les serveurs (un « top 2 »).</li>
+        <li><b>Calculer l'ancienneté</b> en années d'un poste à partir de sa date d'achat.</li>
+      </ol>`,
+    table:`
+      <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A · Machine</th><th>B · Date d'achat</th></tr></thead>
+      <tbody>
+        <tr><th>2</th><td>MULPC042</td><td>14/03/2021</td></tr>
+        <tr><th>3</th><td>COLSRV007</td><td>02/09/2023</td></tr>
+      </tbody></table></div>`,
+    chercher:"Décrivez chaque besoin avec des mots simples dans l'explorateur : « extraire texte », « assembler texte », « nettoyer espaces », « compter plusieurs critères », « top / classement », « ancienneté / écart de dates ». Lisez l'info-bulle pour vérifier l'ordre des arguments.",
+    sol:`
+      <p>Une solution possible pour chaque besoin (d'autres écritures sont valables — on en discute) :</p>
+      <span class="fx-code">1 · <span class="eq">=</span><span class="fn">GAUCHE</span>(<span class="ref">A2</span>; 3) <span class="cm">→ MUL</span></span>
+      <span class="fx-code">2 · <span class="eq">=</span><span class="ref">A2</span> &amp; "." &amp; <span class="ref">B2</span> &amp; "@crm.fr" <span class="cm">(ou =CONCAT(A2;".";B2;"@crm.fr"))</span></span>
+      <span class="fx-code">3 · <span class="eq">=</span><span class="fn">SUPPRESPACE</span>(<span class="ref">A2</span>) <span class="cm">→ jdupont</span></span>
+      <span class="fx-code">4 · <span class="eq">=</span><span class="fn">NB.SI.ENS</span>(<span class="ref">C:C</span>; "Critique"; <span class="ref">D:D</span>; "Non résolu")</span>
+      <span class="fx-code">5 · <span class="eq">=</span><span class="fn">GRANDE.VALEUR</span>(<span class="ref">B2:B20</span>; 2)</span>
+      <span class="fx-code">6 · <span class="eq">=</span><span class="fn">DATEDIF</span>(<span class="ref">B2</span>; <span class="fn">AUJOURDHUI</span>(); "y") <span class="cm">→ ancienneté en années</span></span>
+      <div class="tip">Aucune de ces fonctions n'avait été présentée : l'important est d'avoir su les <b>découvrir</b>. Notez l'opérateur <code class="cell">&amp;</code> qui colle des textes, et le 3<sup>e</sup> argument <code class="cell">"y"</code> (years) de DATEDIF.</div>`,
+    confront:"Confrontation : pour l'e-mail, certains ont utilisé <code class='cell'>&amp;</code>, d'autres <code class='cell'>CONCAT</code> ou <code class='cell'>JOINDRE.TEXTE</code> ; pour l'ancienneté, d'autres ont écrit <code class='cell'>=ANNEE(AUJOURDHUI())-ANNEE(B2)</code>. Comparez : quelle écriture est la plus claire et la plus robuste dans le temps ?"
+  },
+];
+
+const FONCTIONS = [
+  {nm:"SOMME", ct:"Maths", ds:"Additionne des nombres ou une plage de cellules.", sy:"=SOMME(plage)", mc:["additionner","total","ajouter","somme","cumul","plus"]},
+  {nm:"MOYENNE", ct:"Stat", ds:"Calcule la moyenne arithmétique d'une plage.", sy:"=MOYENNE(plage)", mc:["moyenne","moyen"]},
+  {nm:"MIN  ·  MAX", ct:"Stat", ds:"Renvoie la plus petite / la plus grande valeur.", sy:"=MAX(plage)", mc:["minimum","maximum","plus petit","plus grand","mini","maxi"]},
+  {nm:"NBVAL", ct:"Stat", ds:"Compte les cellules non vides (textes ou nombres).", sy:"=NBVAL(plage)", mc:["compter","denombrer","combien","non vide","nombre de"]},
+  {nm:"NB", ct:"Stat", ds:"Compte uniquement les cellules contenant des nombres.", sy:"=NB(plage)", mc:["compter nombres","combien de nombres"]},
+  {nm:"NB.SI", ct:"Stat", ds:"Compte les cellules qui respectent un critère.", sy:'=NB.SI(plage;"critère")', mc:["compter si","combien de","condition","critere"]},
+  {nm:"SOMME.SI", ct:"Maths", ds:"Additionne les cellules qui respectent un critère.", sy:'=SOMME.SI(plage;"critère";somme)', mc:["additionner si","total conditionnel","somme si"]},
+  {nm:"SI", ct:"Logique", ds:"Renvoie une valeur si un test est vrai, une autre sinon.", sy:'=SI(test;"si vrai";"si faux")', mc:["si","condition","test","alors","sinon","selon"]},
+  {nm:"SI.CONDITIONS", ct:"Logique", ds:"Teste plusieurs conditions à la suite (remplace les SI imbriqués).", sy:"=SI.CONDITIONS(test1;val1;test2;val2)", mc:["plusieurs conditions","cas multiples","plusieurs si","niveaux"]},
+  {nm:"SIERREUR", ct:"Logique", ds:"Affiche une valeur de remplacement en cas d'erreur.", sy:'=SIERREUR(formule;"—")', mc:["erreur","gerer erreur","masquer erreur","div0"]},
+  {nm:"RECHERCHEX", ct:"Recherche", ds:"Retrouve une information dans une table à partir d'une clé.", sy:"=RECHERCHEX(clé;col_cherchée;col_renvoyée)", mc:["rechercher","retrouver","correspondance","chercher valeur","table","associer"]},
+  {nm:"AUJOURDHUI", ct:"Date", ds:"Renvoie la date du jour (se met à jour automatiquement).", sy:"=AUJOURDHUI()", mc:["date du jour","aujourdhui","date actuelle"]},
+  {nm:"MAINTENANT", ct:"Date", ds:"Renvoie la date ET l'heure actuelles.", sy:"=MAINTENANT()", mc:["heure","maintenant","horodatage","date et heure"]},
+  {nm:"GAUCHE · DROITE · STXT", ct:"Texte", ds:"Extrait une partie d'un texte (début, fin, milieu).", sy:"=GAUCHE(texte;n)", mc:["extraire texte","couper texte","caracteres","morceau","partie de texte"]},
+  {nm:"CONCAT", ct:"Texte", ds:"Assemble plusieurs textes ou cellules en un seul.", sy:'=CONCAT(A2;" ";B2)', mc:["concatener","assembler","joindre","fusionner texte","coller texte"]},
+  {nm:"NBCAR", ct:"Texte", ds:"Compte le nombre de caractères d'un texte.", sy:"=NBCAR(texte)", mc:["longueur","nombre de caracteres","taille texte"]},
+  {nm:"MAJUSCULE · MINUSCULE", ct:"Texte", ds:"Convertit un texte en majuscules ou minuscules.", sy:"=MAJUSCULE(texte)", mc:["majuscule","minuscule","casse"]},
+  {nm:"ARRONDI", ct:"Maths", ds:"Arrondit un nombre au nombre de décimales voulu.", sy:"=ARRONDI(nombre;décimales)", mc:["arrondir","arrondi","decimales"]},
+  {nm:"ET · OU", ct:"Logique", ds:"Combinent plusieurs conditions : ET (toutes vraies), OU (au moins une vraie).", sy:"=ET(test1;test2)", mc:["et","ou","plusieurs conditions","toutes les conditions","combiner conditions","conforme"]},
+  {nm:"NB.SI.ENS", ct:"Stat", ds:"Compte les cellules selon plusieurs critères à la fois.", sy:'=NB.SI.ENS(plageA;"crA";plageB;"crB")', mc:["compter plusieurs criteres","compter selon","combien si","deux conditions","criteres multiples"]},
+  {nm:"SOMME.SI.ENS", ct:"Maths", ds:"Additionne selon plusieurs critères à la fois.", sy:'=SOMME.SI.ENS(somme;plageA;"crA";plageB;"crB")', mc:["additionner plusieurs criteres","total selon","somme conditionnelle multiple"]},
+  {nm:"MOYENNE.SI", ct:"Stat", ds:"Moyenne des cellules qui respectent un critère.", sy:'=MOYENNE.SI(plage;"critere";valeurs)', mc:["moyenne si","moyenne selon","moyenne conditionnelle"]},
+  {nm:"GRANDE.VALEUR · PETITE.VALEUR", ct:"Stat", ds:"Renvoie la n-ième plus grande (ou plus petite) valeur — pour un top 3.", sy:"=GRANDE.VALEUR(plage;3)", mc:["top","classement","n plus grand","deuxieme plus grand","podium","plus petite valeur","meilleur"]},
+  {nm:"RANG", ct:"Stat", ds:"Donne le rang (la position) d'une valeur dans une liste.", sy:"=RANG(valeur;plage)", mc:["rang","classer","position","classement","place","ordre"]},
+  {nm:"SUPPRESPACE", ct:"Texte", ds:"Supprime les espaces inutiles (début, fin, doublons) — idéal après un import.", sy:"=SUPPRESPACE(texte)", mc:["nettoyer","espaces","supprimer espaces","import","propre","trim"]},
+  {nm:"SUBSTITUE", ct:"Texte", ds:"Remplace une portion de texte par une autre.", sy:'=SUBSTITUE(texte;"-";"_")', mc:["remplacer texte","substituer","changer caractere","anonymiser"]},
+  {nm:"JOINDRE.TEXTE", ct:"Texte", ds:"Assemble une plage de textes avec un séparateur choisi.", sy:'=JOINDRE.TEXTE(";";VRAI;plage)', mc:["joindre","assembler liste","separateur","concatener plage","fusionner liste"]},
+  {nm:"ANNEE · MOIS · JOUR", ct:"Date", ds:"Extraient l'année, le mois ou le jour d'une date.", sy:"=ANNEE(date)", mc:["annee","mois","jour","extraire date","partie de date"]},
+  {nm:"DATEDIF", ct:"Date", ds:"Calcule l'écart entre deux dates (années, mois, jours) — ancienneté, âge d'un matériel.", sy:'=DATEDIF(debut;fin;"y")', mc:["anciennete","age","ecart de dates","difference de dates","duree","depuis combien"]},
+  {nm:"NB.JOURS.OUVRES", ct:"Date", ds:"Compte les jours ouvrés entre deux dates (hors week-ends).", sy:"=NB.JOURS.OUVRES(debut;fin)", mc:["jours ouvres","delai","jours travailles","entre deux dates","ouvrables"]},
+  {nm:"ARRONDI.SUP · ARRONDI.INF", ct:"Maths", ds:"Arrondissent toujours vers le haut / vers le bas (ex. licences à acheter).", sy:"=ARRONDI.SUP(nombre;0)", mc:["arrondir au superieur","arrondir au dessus","plafond","arrondir en haut","licences"]},
+  {nm:"ENT · MOD", ct:"Maths", ds:"ENT = partie entière ; MOD = reste d'une division.", sy:"=MOD(nombre;diviseur)", mc:["reste","modulo","partie entiere","quotient","division","pair impair"]},
+  {nm:"INDEX · EQUIV", ct:"Recherche", ds:"Duo de recherche puissant : EQUIV trouve la position, INDEX renvoie la valeur.", sy:"=INDEX(colonne;EQUIV(cle;col_cle;0))", mc:["index","equiv","recherche avancee","croiser","position et valeur","alternative recherchev"]},
+];
+
+/* ============================== MODULES ============================== */
+
+const MODULES = [
+  { id:"accueil", col:"A", titre:"Accueil", build:buildAccueil },
+  { id:"interface", col:"B", titre:"L'interface", build:buildInterface },
+  { id:"saisie", col:"C", titre:"Saisie & données", build:buildSaisie },
+  { id:"pratiques", col:"D", titre:"Bonnes pratiques", build:buildPratiques },
+  { id:"formules", col:"E", titre:"Formules", build:buildFormules },
+  { id:"plages", col:"F", titre:"Plages & feuilles", build:buildPlages },
+  { id:"miseenforme", col:"G", titre:"Mise en forme", build:buildMiseEnForme },
+  { id:"aide", col:"H", titre:"Trouver une fonction", build:buildAide },
+  { id:"raccourcis", col:"I", titre:"Raccourcis ⌨", build:buildRaccourcis },
+  { id:"exercices", col:"J", titre:"Exercices", build:buildExercices },
+];
+
+/* ============================== RENDU ============================== */
+
+function el(tag, attrs={}, html=""){ const e=document.createElement(tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(html) e.innerHTML=html; return e; }
+
+function buildAccueil(){
+  return `
+  <span class="eyebrow">ƒx  Module A · Bienvenue</span>
+  <h2 class="mod">Maîtriser les bases d'Excel</h2>
+  <p class="lead">Excel est l'outil que vous croiserez dans presque tous les métiers de l'informatique : inventaire de parc, suivi de tickets, plan d'adressage, budget, reporting. Ce cours pose des <b>bases solides et professionnelles</b> — pas seulement « cliquer », mais travailler proprement.</p>
+
+  <div class="card">
+    <h3>Ce que vous saurez faire à la fin</h3>
+    <div class="kgrid">
+      <div class="obj"><span class="n">B</span><p>Vous repérer dans l'interface et le vocabulaire (cellule, plage, référence A1).</p></div>
+      <div class="obj"><span class="n">C</span><p>Saisir et typer les bonnes données (texte, nombre, date).</p></div>
+      <div class="obj"><span class="n">D</span><p>Structurer un tableau selon les <b>bonnes pratiques</b> exploitables.</p></div>
+      <div class="obj"><span class="n">E</span><p>Écrire les formules essentielles et gérer les références <code class="cell">$</code>.</p></div>
+      <div class="obj"><span class="n">F</span><p>Manier les <b>plages</b>, les plages nommées et les <b>références entre feuilles</b>.</p></div>
+      <div class="obj"><span class="n">G</span><p>Mettre en forme : formats, <b>mise en forme conditionnelle</b>, tableaux.</p></div>
+      <div class="obj"><span class="n">H</span><p><b>Trouver une fonction</b> par soi-même grâce à l'aide d'Excel.</p></div>
+      <div class="obj"><span class="n">I</span><p>Gagner en vitesse avec les <b>raccourcis clavier</b> clés.</p></div>
+      <div class="obj"><span class="n">J</span><p>Traiter des <b>cas concrets</b> issus des métiers IT.</p></div>
+    </div>
+  </div>
+
+  <div class="tip"><b>Méthode de travail.</b> Pour chaque exercice : vous <b>cherchez d'abord</b>, en binôme ou en petit groupe. On ne révèle la solution qu'après. On <b>confronte ensuite les réponses</b> : il y a souvent plusieurs chemins corrects, et c'est en les comparant qu'on apprend.</div>
+
+  <div class="note"><b>Outil.</b> Le cours vise <b>Excel (Microsoft 365)</b>, disponible via votre licence. Les raccourcis sont donnés pour Windows. La plupart fonctionnent à l'identique dans LibreOffice Calc ; quelques fonctions récentes (comme <code class="cell">RECHERCHEX</code>) sont propres à Excel.</div>
+
+  <div class="metier"><span class="ic">🧭</span><div>Servez-vous des onglets en haut (<b>colonnes A à G</b>) pour naviguer. Les boutons <b>A−／A+／Contraste</b> en haut à droite adaptent l'affichage si besoin.</div></div>
+  `;
+}
+
+function buildInterface(){
+  return `
+  <span class="eyebrow">ƒx  Module B</span>
+  <h2 class="mod">L'interface et le vocabulaire</h2>
+  <p class="lead">Avant de calculer, il faut nommer ce qu'on voit. Trois mots reviennent sans cesse : <b>cellule</b>, <b>plage</b>, <b>référence</b>.</p>
+
+  <div class="card">
+    <h3>Le classeur, les feuilles, les cellules</h3>
+    <ul class="clean">
+      <li>Un <b>classeur</b> = le fichier <code class="cell">.xlsx</code>. Il contient une ou plusieurs <b>feuilles</b> (onglets en bas).</li>
+      <li>Une feuille est une grille de <b>colonnes</b> (lettres A, B, C…) et de <b>lignes</b> (numéros 1, 2, 3…).</li>
+      <li>L'intersection d'une colonne et d'une ligne est une <b>cellule</b>. Son adresse = lettre + numéro : <code class="cell">B3</code> (colonne B, ligne 3).</li>
+      <li>Un ensemble de cellules est une <b>plage</b>, notée avec deux-points : <code class="cell">A1:C10</code> (du coin haut-gauche au coin bas-droit).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Trois repères à connaître</h3>
+    <ul class="clean">
+      <li><b>La zone Nom</b> (en haut à gauche) affiche l'adresse de la cellule active. Tapez-y une adresse pour y sauter directement.</li>
+      <li><b>La barre de formule</b> (le ƒx en haut) montre le <b>vrai contenu</b> d'une cellule — utile : une cellule peut afficher <code class="cell">25,2</code> alors qu'elle contient en réalité une formule.</li>
+      <li><b>Le ruban</b> (en haut) regroupe les commandes par onglets : Accueil, Insertion, Formules, Données…</li>
+    </ul>
+    <div class="note">La barre tout en haut de cette page imite la <b>zone Nom</b> et la <b>barre de formule</b> d'Excel : c'est exactement ce que vous retrouverez dans le logiciel.</div>
+  </div>
+
+  <div class="metier"><span class="ic">💡</span><div><b>Réflexe métier :</b> une cellule a toujours une <b>adresse</b>. Quand un collègue dit « le total est faux en D12 », vous savez précisément où regarder.</div></div>
+  `;
+}
+
+function buildSaisie(){
+  return `
+  <span class="eyebrow">ƒx  Module C</span>
+  <h2 class="mod">Saisir et typer les données</h2>
+  <p class="lead">Excel ne « voit » pas vos données comme vous. Un nombre, une date et un texte sont traités très différemment — et c'est la source d'erreur n°1 des débutants.</p>
+
+  <div class="card">
+    <h3>Trois grands types de données</h3>
+    <ul class="clean">
+      <li><b>Texte</b> — aligné à gauche par défaut. Tout ce qui n'est pas calculable (noms, références « PC-001 »…).</li>
+      <li><b>Nombre</b> — aligné à droite. Attention : la <b>virgule</b> est le séparateur décimal en France (<code class="cell">3,5</code>), pas le point.</li>
+      <li><b>Date / heure</b> — Excel les stocke comme des <b>nombres</b> et permet donc de les calculer (différence entre deux dates, etc.).</li>
+    </ul>
+    <div class="warn"><b>Piège classique :</b> si un nombre s'aligne à <b>gauche</b>, c'est qu'Excel l'a pris pour du <b>texte</b> → il ne sera pas calculé. Souvent dû à une virgule/point mal placé ou à un espace.</div>
+  </div>
+
+  <div class="card">
+    <h3>Saisir vite et juste</h3>
+    <ul class="clean">
+      <li><kbd>Entrée</kbd> descend, <kbd>Tab</kbd> va à droite. <kbd>Ctrl</kbd> <kbd>Entrée</kbd> valide en restant sur place.</li>
+      <li><kbd>Alt</kbd> <kbd>Entrée</kbd> fait un <b>saut de ligne dans la cellule</b>.</li>
+      <li><kbd>Ctrl</kbd> <kbd>;</kbd> insère la <b>date du jour</b> (fixe), <kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>:</kbd> l'heure.</li>
+      <li>La <b>poignée de recopie</b> (petit carré en bas à droite de la sélection) prolonge une série : lundi, mardi… ou 1, 2, 3…</li>
+    </ul>
+  </div>
+
+  <div class="metier"><span class="ic">📅</span><div><b>Cas réel :</b> dans un suivi d'incidents, saisir les dates au <b>vrai format date</b> (et non en texte) permet ensuite de calculer un délai de résolution. C'est ce qu'on fera dans les exercices.</div></div>
+  `;
+}
+
+function buildPratiques(){
+  return `
+  <span class="eyebrow">ƒx  Module D · Le cœur du cours</span>
+  <h2 class="mod">Les bonnes pratiques</h2>
+  <p class="lead">Un beau tableau n'est pas forcément un <b>bon</b> tableau. Les règles ci-dessous distinguent un fichier amateur d'un fichier professionnel — exploitable, fiable, maintenable.</p>
+
+  <div class="card">
+    <h3>1 · Structurer un tableau « propre »</h3>
+    <ul class="clean">
+      <li><b>Une seule ligne d'en-tête</b>, claire, en haut de chaque colonne.</li>
+      <li><b>Une donnée par cellule</b> (pas « Dupont Jean 06… » dans une seule case).</li>
+      <li><b>Un seul type par colonne</b> (la colonne Date ne contient que des dates).</li>
+      <li><b>Pas de ligne ni de colonne vide</b> au milieu : ça coupe la plage et casse tri/filtre.</li>
+      <li><b>Pas de cellules fusionnées</b> dans les zones de données ou de calcul.</li>
+    </ul>
+    <div class="warn"><b>Pourquoi la fusion pose problème :</b> elle empêche de sélectionner une colonne entière, fausse le tri et bloque les filtres. Pour centrer un titre, utilisez <kbd>Ctrl</kbd> <kbd>1</kbd> → « Centrer sur plusieurs colonnes » plutôt que la fusion.</div>
+  </div>
+
+  <div class="card">
+    <h3>2 · Séparer données, calculs et présentation</h3>
+    <ul class="clean">
+      <li>Gardez vos <b>données brutes</b> intactes ; faites les calculs <b>à côté</b> ou sur une autre feuille.</li>
+      <li>Mettez les <b>paramètres</b> (taux de TVA, seuils…) dans des cellules dédiées, et faites-y référence.</li>
+      <li>N'écrivez jamais une valeur « en dur » dans une formule si elle peut changer.</li>
+    </ul>
+    <div class="tip"><b>Le réflexe en or :</b> une valeur qui peut évoluer = <b>une cellule</b>, pas un nombre tapé dans 50 formules. On le verra avec les références absolues <code class="cell">$</code>.</div>
+  </div>
+
+  <div class="card">
+    <h3>3 · Nommer, organiser, sauvegarder</h3>
+    <ul class="clean">
+      <li><b>Renommez vos feuilles</b> (double-clic sur l'onglet) : « Parc », « Tickets »… plutôt que « Feuil1 ».</li>
+      <li><b>Nommez vos fichiers</b> avec un format date lisible : <code class="cell">parc_2026-06.xlsx</code>.</li>
+      <li>Utilisez les <b>Tableaux structurés</b> (<kbd>Ctrl</kbd> <kbd>L</kbd>) : la plage s'étend toute seule et les formules se recopient.</li>
+      <li><b>Enregistrez souvent</b> (<kbd>Ctrl</kbd> <kbd>S</kbd>). Mieux : activez l'enregistrement automatique.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>À vous — repérez la bonne pratique</h3>
+    <p>Vrai ou faux ? Répondez avant de cliquer, puis confrontez en groupe.</p>
+    <div class="quiz" id="quizBox"></div>
+  </div>
+  `;
+}
+
+function buildFormules(){
+  return `
+  <span class="eyebrow">ƒx  Module E</span>
+  <h2 class="mod">Formules et fonctions essentielles</h2>
+  <p class="lead">Une formule commence <b>toujours</b> par le signe <code class="cell">=</code>. Excel calcule alors le résultat à votre place et le recalcule à chaque changement.</p>
+
+  <div class="card">
+    <h3>Opérateurs de base</h3>
+    <p>Comme une calculatrice, mais avec des <b>adresses de cellules</b> au lieu de nombres figés :</p>
+    <span class="fx-code"><span class="eq">=</span><span class="ref">A2</span>+<span class="ref">B2</span>   ·   <span class="eq">=</span><span class="ref">A2</span>*<span class="ref">B2</span>   ·   <span class="eq">=</span>(<span class="ref">A2</span>+<span class="ref">B2</span>)/2</span>
+    <p>L'intérêt : si <code class="cell">A2</code> change, le résultat se met à jour automatiquement.</p>
+  </div>
+
+  <div class="card">
+    <h3>Les fonctions à connaître absolument</h3>
+    <div class="sheet"><table class="xls">
+      <thead><tr><th>Fonction</th><th>Rôle</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td><code class="cell">SOMME</code></td><td>additionne une plage</td><td class="formula">=SOMME(B2:B6)</td></tr>
+        <tr><td><code class="cell">MOYENNE</code></td><td>calcule la moyenne</td><td class="formula">=MOYENNE(B2:B6)</td></tr>
+        <tr><td><code class="cell">MIN / MAX</code></td><td>plus petite / grande valeur</td><td class="formula">=MAX(B2:B6)</td></tr>
+        <tr><td><code class="cell">NBVAL</code></td><td>compte les cellules non vides</td><td class="formula">=NBVAL(A2:A6)</td></tr>
+        <tr><td><code class="cell">NB.SI</code></td><td>compte selon un critère</td><td class="formula">=NB.SI(C2:C6;"OK")</td></tr>
+        <tr><td><code class="cell">SI</code></td><td>renvoie une valeur selon un test</td><td class="formula">=SI(B2&gt;5;"Alerte";"OK")</td></tr>
+        <tr><td><code class="cell">RECHERCHEX</code></td><td>retrouve une info dans une table</td><td class="formula">=RECHERCHEX(E2;A:A;B:B)</td></tr>
+      </tbody></table></div>
+    <div class="note">Astuce : <kbd>Alt</kbd> <kbd>=</kbd> insère automatiquement une <code class="cell">SOMME</code> sur la plage juste au-dessus.</div>
+  </div>
+
+  <div class="card">
+    <h3>Références relatives vs absolues — le rôle des <code class="cell">$</code></h3>
+    <p>Quand on <b>recopie</b> une formule, les références s'<b>adaptent</b> par défaut (relatives). Pour qu'une référence ne bouge pas, on la <b>fige</b> avec des <code class="cell">$</code> — touche <kbd>F4</kbd>.</p>
+    <ul class="clean">
+      <li><code class="cell">B2</code> = relative → devient B3, B4… en recopiant vers le bas.</li>
+      <li><code class="cell">$F$1</code> = absolue → reste F1, toujours.</li>
+      <li><code class="cell">$F1</code> / <code class="cell">F$1</code> = mixte (on fige seulement la colonne ou la ligne).</li>
+    </ul>
+    <div class="tip"><b>C'est LE concept qui débloque Excel.</b> On le pratique dans l'exercice X3 (budget licences).</div>
+  </div>
+
+  <div class="metier"><span class="ic">🔎</span><div><b>Réflexe métier :</b> <kbd>Ctrl</kbd> <kbd>\`</kbd> affiche toutes les formules d'un coup. Indispensable pour <b>auditer</b> un fichier qu'on n'a pas créé et comprendre d'où vient un résultat.</div></div>
+  `;
+}
+
+function buildRaccourcis(){
+  return `
+  <span class="eyebrow">ƒx  Module F</span>
+  <h2 class="mod">Les raccourcis clavier</h2>
+  <p class="lead">Les raccourcis ne sont pas un gadget : ils font la différence entre quelqu'un qui « se débrouille » et quelqu'un d'<b>efficace</b>. Voici les principaux, classés par usage.</p>
+
+  <div class="toolbar">
+    <input type="search" id="scSearch" placeholder="🔍 Rechercher une action (ex. « somme », « date », « format »)…" aria-label="Rechercher un raccourci" oninput="renderShortcuts()">
+    <label class="switch"><input type="checkbox" id="reviewMode" onchange="toggleReview()" aria-label="Mode révision"> Mode révision</label>
+  </div>
+  <div class="chips" id="scChips" role="group" aria-label="Filtrer par catégorie"></div>
+  <div class="note" id="reviewHint" style="display:none"><b>Mode révision actif :</b> les combinaisons sont masquées. Lisez l'action, retrouvez le raccourci de mémoire, puis <b>cliquez</b> pour vérifier. Parfait pour s'entraîner en binôme.</div>
+  <div class="sc-count" id="scCount"></div>
+  <div class="sc-grid" id="scGrid"></div>
+  `;
+}
+
+function buildExercices(){
+  return `
+  <span class="eyebrow">ƒx  Module G · Mise en pratique</span>
+  <h2 class="mod">Exercices opérationnels</h2>
+  <p class="lead">Cinq cas tirés du quotidien des métiers IT. Pour chacun : <b>cherchez d'abord</b> en groupe, écrivez vos formules, <b>puis</b> révélez la solution et confrontez vos approches.</p>
+
+  <div class="warn"><b>Règle du jeu (apprentissage actif).</b> Aucune solution n'est juste « la bonne ». Avant d'ouvrir le corrigé, chaque binôme propose sa formule au tableau. On compare, on discute les écarts — c'est là que l'apprentissage se fait.</div>
+
+  <div id="exoBox"></div>
+
+  <div class="card" style="margin-top:26px">
+    <h3>Pour aller plus loin</h3>
+    <p>Une fois ces cinq exercices maîtrisés, le pont est tout tracé vers vos autres modules : un <b>plan d'adressage</b> (cours Réseaux), un <b>suivi de tickets</b> avec calcul de délais, ou un <b>budget de projet</b> (démarche de projet). Excel devient alors un outil transversal de tous vos métiers.</p>
+  </div>
+  `;
+}
+
+function buildPlages(){
+  return `
+  <span class="eyebrow">ƒx  Module F</span>
+  <h2 class="mod">Plages et références entre feuilles</h2>
+  <p class="lead">Savoir désigner précisément <b>où</b> sont les données — une plage, une plage nommée, ou une cellule sur une autre feuille — rend vos formules lisibles et vos classeurs organisés.</p>
+
+  <div class="card">
+    <h3>1 · Travailler avec les plages</h3>
+    <ul class="clean">
+      <li>Une <b>plage</b> = un rectangle de cellules, noté <code class="cell">A2:B6</code> (coin haut-gauche : coin bas-droit).</li>
+      <li>Sélection rapide au clavier : cliquez une cellule puis <kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>↓</kbd> pour aller jusqu'au bas des données.</li>
+      <li>Plage <b>entière</b> d'une colonne : <code class="cell">B:B</code> · d'une ligne : <code class="cell">3:3</code>.</li>
+      <li>Plusieurs zones d'un coup (non contiguës) : sélectionnez la 1<sup>re</sup>, gardez <kbd>Ctrl</kbd> enfoncé et sélectionnez les autres.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>2 · Nommer une plage</h3>
+    <p>Plutôt que <code class="cell">=SOMME(B2:B100)</code>, on peut donner un <b>nom</b> à la plage et écrire <code class="cell">=SOMME(Ventes)</code> — bien plus lisible.</p>
+    <ol class="steps">
+      <li>Sélectionnez la plage.</li>
+      <li>Cliquez dans la <b>zone Nom</b> (en haut à gauche), tapez un nom sans espace (ex. <code class="cell">Ventes</code>), puis <kbd>Entrée</kbd>.</li>
+      <li>Le nom est réutilisable partout : <code class="cell">=MOYENNE(Ventes)</code>. (Gestion fine : onglet <b>Formules → Gestionnaire de noms</b>.)</li>
+    </ol>
+    <div class="tip"><b>Bonne pratique :</b> un nom parlant (<code class="cell">TauxTVA</code>, <code class="cell">SeuilAlerte</code>) documente la formule. On lit <code class="cell">=Prix*TauxTVA</code> sans avoir à deviner ce qu'est « $F$1 ».</div>
+  </div>
+
+  <div class="card">
+    <h3>3 · Référencer une cellule sur une autre feuille</h3>
+    <p>Pour pointer vers une cellule d'une autre feuille, on écrit le <b>nom de la feuille</b>, un point d'exclamation <code class="cell">!</code>, puis la cellule :</p>
+    <span class="fx-code"><span class="eq">=</span><span class="ref">Parc</span>!<span class="ref">B2</span>   <span class="cm">→ la cellule B2 de la feuille « Parc »</span></span>
+    <span class="fx-code"><span class="eq">=</span><span class="fn">SOMME</span>(<span class="ref">Janvier</span>!<span class="ref">B2:B30</span>) <span class="cm">→ somme d'une plage située sur la feuille « Janvier »</span></span>
+    <ul class="clean">
+      <li>Le plus simple : commencez la formule, puis <b>cliquez sur l'onglet</b> de l'autre feuille et sélectionnez la cellule — Excel écrit la référence pour vous.</li>
+      <li>Si le nom de feuille contient un <b>espace</b>, Excel ajoute des apostrophes : <code class="cell">='Suivi tickets'!B2</code>.</li>
+    </ul>
+    <div class="note"><b>Référence « 3D » :</b> pour additionner la même cellule sur plusieurs feuilles consécutives : <code class="cell">=SOMME(Jan:Déc!B2)</code> additionne B2 de toutes les feuilles de Jan à Déc.</div>
+  </div>
+
+  <div class="metier"><span class="ic">🗂️</span><div><b>Cas réel :</b> un classeur avec une feuille par site (ou par mois) et une feuille <b>« Synthèse »</b> qui consolide tout par référence inter-feuilles. On le construit dans l'exercice X8.</div></div>
+  `;
+}
+
+function buildMiseEnForme(){
+  return `
+  <span class="eyebrow">ƒx  Module G</span>
+  <h2 class="mod">La mise en forme</h2>
+  <p class="lead">La mise en forme change l'<b>apparence</b> d'une cellule, jamais sa valeur. Bien menée, elle rend un tableau lisible en un coup d'œil — et peut même réagir toute seule aux données.</p>
+
+  <div class="card">
+    <h3>1 · Format ≠ valeur</h3>
+    <p>Le raccourci <kbd>Ctrl</kbd> <kbd>1</kbd> ouvre la boîte <b>Format de cellule</b>. Point essentiel : une cellule peut <b>afficher</b> « 25 % » tout en <b>contenant</b> la valeur 0,25, ou afficher « 1 250,00 € » en contenant 1250. La mise en forme habille la valeur sans la modifier.</p>
+    <div class="sheet"><table class="xls">
+      <thead><tr><th>Valeur réelle</th><th>Format appliqué</th><th>Affichage</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0,25</td><td>Pourcentage</td><td class="num hl">25 %</td></tr>
+        <tr><td class="num">1250</td><td>Monétaire €</td><td class="num hl">1 250,00 €</td></tr>
+        <tr><td class="num">45678</td><td>Date</td><td class="hl">15/01/2025</td></tr>
+      </tbody></table></div>
+    <p>Raccourcis : <kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>$</kbd> (monétaire) · <kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>%</kbd> (pourcentage).</p>
+  </div>
+
+  <div class="card">
+    <h3>2 · Lisibilité de base</h3>
+    <ul class="clean">
+      <li><b>En-têtes</b> en gras (<kbd>Ctrl</kbd> <kbd>B</kbd>), fond contrasté, texte centré.</li>
+      <li><b>Bordures</b> pour délimiter ; <b>alignement à droite</b> des nombres (lecture des chiffres).</li>
+      <li><b>Renvoi à la ligne automatique</b> pour un texte long, plutôt que d'élargir à l'excès.</li>
+      <li>Le <b>pinceau « Reproduire la mise en forme »</b> copie l'habillage d'une cellule vers d'autres.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>3 · La mise en forme conditionnelle</h3>
+    <p>L'outil le plus utile pour un tableau de suivi : la cellule <b>change de couleur selon sa valeur</b>, automatiquement. Onglet <b>Accueil → Mise en forme conditionnelle</b>.</p>
+    <h4>Exemple — stock coloré selon un seuil</h4>
+    <div class="sheet"><table class="xls">
+      <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>Consommable</td><td>Stock</td></tr>
+        <tr><th>2</th><td>Toner</td><td class="num cf-red">2</td></tr>
+        <tr><th>3</th><td>Câbles RJ45</td><td class="num cf-amber">12</td></tr>
+        <tr><th>4</th><td>Souris</td><td class="num cf-green">34</td></tr>
+      </tbody></table></div>
+    <p style="font-size:14px;color:var(--muted)">Règle : rouge si &lt; 5, orange si &lt; 15, vert sinon. On saisit la règle <b>une fois</b> ; toutes les cellules se colorent et se recolorent à chaque mise à jour.</p>
+    <h4>Autres styles automatiques</h4>
+    <div class="sheet"><table class="xls">
+      <thead><tr><th>Style</th><th>Aperçu</th></tr></thead>
+      <tbody>
+        <tr><td>Barres de données</td><td><span class="databar" style="--w:25%">12</span> &nbsp; <span class="databar" style="--w:100%">48</span></td></tr>
+        <tr><td>Jeux d'icônes</td><td><span class="icoset">🔴</span>2 &nbsp; <span class="icoset">🟠</span>12 &nbsp; <span class="icoset">🟢</span>34</td></tr>
+      </tbody></table></div>
+    <div class="tip"><b>Bonne pratique :</b> on ne colorie <b>jamais à la main</b> un tableau qui évolue. La mise en forme conditionnelle s'en charge et reste juste quand les données changent.</div>
+  </div>
+
+  <div class="card">
+    <h3>4 · Les Tableaux structurés (<kbd>Ctrl</kbd> <kbd>L</kbd>)</h3>
+    <p>Convertir une plage en <b>Tableau</b> apporte d'un coup : un style à bandes lisible, des <b>filtres</b> automatiques, une <b>ligne de total</b>, et surtout des formules et une mise en forme qui <b>s'étendent toutes seules</b> quand on ajoute une ligne.</p>
+    <div class="note">Bonus : dans un Tableau, les formules s'écrivent avec les <b>noms de colonnes</b> (<code class="cell">=[@Quantité]*[@Prix]</code>) — encore plus lisible que des A2*B2.</div>
+  </div>
+
+  <div class="metier"><span class="ic">📈</span><div><b>Cas réel :</b> un tableau de bord de supervision où les services « En panne » passent en rouge et les stocks faibles s'allument seuls. À pratiquer dans l'exercice X6.</div></div>
+  `;
+}
+
+function buildAide(){
+  return `
+  <span class="eyebrow">ƒx  Module H · Autonomie</span>
+  <h2 class="mod">Trouver une fonction grâce à l'aide</h2>
+  <p class="lead">Personne ne connaît les centaines de fonctions d'Excel par cœur. La vraie compétence, c'est de savoir <b>retrouver</b> la bonne fonction au moment voulu. Excel vous y aide de quatre façons.</p>
+
+  <div class="card">
+    <h3>1 · Le bouton « Insérer une fonction » (ƒx)</h3>
+    <p>À gauche de la barre de formule se trouve le bouton <b>ƒx</b>. Il ouvre une boîte où vous <b>décrivez ce que vous voulez faire</b> en français : Excel propose alors les fonctions correspondantes, avec une explication, puis vous guide pour remplir chaque argument.</p>
+    <ol class="steps">
+      <li>Cliquez sur <b>ƒx</b> (ou onglet <b>Formules → Insérer une fonction</b>).</li>
+      <li>Tapez une description : « compter selon une condition » → Excel suggère <code class="cell">NB.SI</code>.</li>
+      <li>Choisissez la fonction : l'assistant affiche un <b>champ par argument</b>, avec une phrase d'aide pour chacun.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>2 · L'autocomplétion (le plus rapide)</h3>
+    <p>Tapez <code class="cell">=</code> puis les premières lettres : Excel déroule la liste des fonctions qui commencent ainsi, chacune avec une courte description. <kbd>Tab</kbd> ou double-clic pour valider celle qui convient.</p>
+    <span class="fx-code"><span class="eq">=</span>MOY<span class="cm">▌   → MOYENNE · MOYENNE.SI · MOYENNE.REDUITE …</span></span>
+  </div>
+
+  <div class="card">
+    <h3>3 · L'info-bulle d'arguments</h3>
+    <p>Dès que vous ouvrez la parenthèse, Excel affiche la <b>syntaxe attendue</b> et met en <b>gras l'argument en cours de saisie</b>. Les arguments entre crochets <code class="cell">[ ]</code> sont <b>facultatifs</b>.</p>
+    <div class="screentip">RECHERCHEX(<b>valeur_cherchée</b>; tableau_recherche; tableau_renvoyé; <span class="opt">[si_non_trouvé]</span>; <span class="opt">[mode]</span>)</div>
+    <p style="font-size:14px;color:var(--muted)">Ici Excel attend la <b>valeur_cherchée</b> (en gras) ; les deux derniers arguments, entre crochets, sont optionnels.</p>
+  </div>
+
+  <div class="card">
+    <h3>4 · L'aide complète (<kbd>F1</kbd>)</h3>
+    <p>Sur une fonction sélectionnée, <kbd>F1</kbd> (ou le lien « Aide sur cette fonction » dans l'assistant) ouvre la documentation officielle, avec la description détaillée et des <b>exemples concrets</b> à copier.</p>
+  </div>
+
+  <div class="card">
+    <h3>À vous — l'explorateur de fonctions</h3>
+    <p>Reproduisons la démarche du bouton ƒx. <b>Décrivez ce que vous cherchez à faire</b> (ex. « additionner », « compter si », « date du jour », « extraire du texte ») et voyez ce qu'Excel proposerait.</p>
+    <div class="fx-finder">
+      <div class="bar"><span class="fxico">ƒx</span><input type="text" id="fnSearch" placeholder="Décrivez ce que vous voulez faire…" aria-label="Rechercher une fonction" oninput="renderFnExplorer()"></div>
+      <div class="fx-list" id="fnList"></div>
+    </div>
+    <div class="search-first"><b>🔍 En atelier :</b> chaque binôme reçoit un besoin (« je veux la moyenne des durées », « je veux compter les postes en panne ») et doit <b>retrouver seul</b> la fonction, ici puis dans Excel via le bouton ƒx. On confronte ensuite les trouvailles.</div>
+  </div>
+
+  <div class="metier"><span class="ic">🧭</span><div><b>Réflexe métier :</b> face à un besoin nouveau, on ne bloque pas — on décrit le besoin à l'assistant ƒx, on lit l'info-bulle des arguments, et on teste. C'est l'autonomie attendue en poste.</div></div>
+  `;
+}
+
+/* ---------- explorateur de fonctions (module Aide) ---------- */
+function norm(s){ return (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function renderFnExplorer(){
+  const list=document.getElementById('fnList'); if(!list) return;
+  const q=norm(document.getElementById('fnSearch').value.trim());
+  let data=FONCTIONS;
+  if(q!==""){
+    data=FONCTIONS.filter(fn=>
+      norm(fn.nm).includes(q) || norm(fn.ds).includes(q) ||
+      norm(fn.ct).includes(q) || fn.mc.some(k=>norm(k).includes(q))
+    );
+  }
+  if(data.length===0){
+    list.innerHTML='<div class="fx-empty">Aucune fonction ne correspond. Essayez d\u2019autres mots : « total », « moyenne », « compter », « si », « rechercher », « date », « texte »…</div>';
+    return;
+  }
+  list.innerHTML=data.map(fn=>`
+    <div class="fx-item">
+      <div class="top"><span class="nm">${fn.nm}</span><span class="ct">${fn.ct}</span></div>
+      <div class="ds">${fn.ds}</div>
+      <div><span class="sy">${fn.sy}</span></div>
+    </div>`).join('');
+}
+
+/* ---------- rendu des raccourcis ---------- */
+let activeCat = "Tout";
+
+function renderChips(){
+  const box=document.getElementById('scChips'); if(!box) return;
+  box.innerHTML="";
+  CATS.forEach(c=>{
+    const b=el('button',{class:'chip'+(c===activeCat?' on':''),'aria-pressed':c===activeCat});
+    b.textContent=c;
+    b.onclick=()=>{activeCat=c; renderChips(); renderShortcuts();};
+    box.appendChild(b);
+  });
+}
+function renderShortcuts(){
+  const grid=document.getElementById('scGrid'); if(!grid) return;
+  const q=(document.getElementById('scSearch').value||"").toLowerCase().trim();
+  grid.innerHTML="";
+  const list=RACCOURCIS.filter(s=>
+    (activeCat==="Tout"||s.c===activeCat) &&
+    (q===""||s.a.toLowerCase().includes(q)||s.c.toLowerCase().includes(q)||s.k.join(" ").toLowerCase().includes(q))
+  );
+  list.forEach(s=>{
+    const card=el('div',{class:'sc'});
+    card.innerHTML=`<span class="cat-tag">${s.c}</span><span class="act">${s.a}</span>
+      <span class="keys">${s.k.map(k=>k.match(/^[/]$/)?`<span style="color:#5B6976">${k}</span>`:`<kbd>${k}</kbd>`).join(" ")}</span>`;
+    // mode révision : cliquer pour révéler
+    card.querySelector('.keys').addEventListener('click',function(){
+      if(document.body.classList.contains('review')){ this.classList.toggle('shown'); card.classList.add('done'); }
+    });
+    grid.appendChild(card);
+  });
+  document.getElementById('scCount').textContent=`${list.length} raccourci${list.length>1?'s':''} affiché${list.length>1?'s':''}.`;
+}
+function toggleReview(){
+  const on=document.getElementById('reviewMode').checked;
+  document.body.classList.toggle('review',on);
+  document.getElementById('reviewHint').style.display=on?'block':'none';
+  renderShortcuts();
+}
+
+/* ---------- rendu du quiz ---------- */
+function renderQuiz(){
+  const box=document.getElementById('quizBox'); if(!box) return;
+  box.innerHTML="";
+  QUIZ.forEach((item,i)=>{
+    const q=el('div',{class:'q'});
+    q.innerHTML=`<div class="stmt">${i+1}. ${item.s}</div>
+      <div class="opts">
+        <button data-v="true">Vrai</button>
+        <button data-v="false">Faux</button>
+      </div>
+      <div class="fb">${item.fb}</div>`;
+    q.querySelectorAll('.opts button').forEach(btn=>{
+      btn.onclick=()=>{
+        const choice=btn.dataset.v==="true";
+        const correct=choice===item.ok;
+        q.querySelectorAll('.opts button').forEach(b=>b.classList.remove('ok','no'));
+        btn.classList.add(correct?'ok':'no');
+        const fb=q.querySelector('.fb'); fb.classList.add('show');
+        fb.innerHTML=(correct?'✅ ':'❌ ')+item.fb;
+      };
+    });
+    box.appendChild(q);
+  });
+}
+
+/* ---------- rendu des exercices ---------- */
+function renderExos(){
+  const box=document.getElementById('exoBox'); if(!box) return;
+  box.innerHTML="";
+  EXOS.forEach((e,i)=>{
+    const d=el('div',{class:'exo'});
+    d.innerHTML=`
+      <div class="exo-head">
+        <div class="exo-num">${e.n}</div>
+        <h3>${e.titre}</h3>
+        <span class="lvl l${e.lvl}">${e.lvlTxt}</span>
+      </div>
+      <div class="exo-body">
+        <div class="metier"><span class="ic">${e.metier.slice(0,2)}</span><div>${e.metier.slice(2).trim()}</div></div>
+        ${e.enonce}
+        ${e.table}
+        <div class="search-first"><b>🔍 Cherchez d'abord :</b> ${e.chercher}</div>
+        <button class="solbtn" aria-expanded="false">▸ Afficher la solution</button>
+        <div class="sol">
+          ${e.sol}
+          <div class="confront"><span class="ic">👥</span><div><b>Confrontation de groupe — </b>${e.confront}</div></div>
+        </div>
+      </div>`;
+    const btn=d.querySelector('.solbtn'), sol=d.querySelector('.sol');
+    btn.onclick=()=>{
+      const open=sol.classList.toggle('open');
+      btn.setAttribute('aria-expanded',open);
+      btn.innerHTML=(open?'▾ Masquer la solution':'▸ Afficher la solution');
+    };
+    box.appendChild(d);
+  });
+}
+
+/* ============================== NAV & A11Y ============================== */
+function buildTabs(){
+  const nav=document.getElementById('tabs'), main=document.getElementById('main');
+  MODULES.forEach((m,i)=>{
+    const b=el('button',{role:'tab','data-id':m.id,'aria-selected':i===0?'true':'false'});
+    b.innerHTML=`<span class="col">${m.col}</span>${m.titre}`;
+    b.onclick=()=>show(m.id);
+    nav.appendChild(b);
+    const p=el('section',{class:'panel'+(i===0?' active':''),id:'p-'+m.id,role:'tabpanel'});
+    p.innerHTML=m.build();
+    main.appendChild(p);
+  });
+  // post-render hooks (1er panneau)
+  renderChips(); renderShortcuts(); renderQuiz(); renderExos(); renderFnExplorer();
+}
+function show(id){
+  MODULES.forEach(m=>{
+    const tab=document.querySelector(`[data-id="${m.id}"]`);
+    const pan=document.getElementById('p-'+m.id);
+    const on=m.id===id;
+    tab.classList.toggle('active',on); tab.setAttribute('aria-selected',on);
+    pan.classList.toggle('active',on);
+    if(on){ document.getElementById('nameBox').textContent = m.col + "1"; }
+  });
+  // (re)brancher les blocs interactifs du panneau affiché
+  renderChips(); renderShortcuts(); renderQuiz(); renderExos(); renderFnExplorer();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let fontSize=16;
+function fs(d){ fontSize=Math.max(13,Math.min(22,fontSize+d)); document.documentElement.style.setProperty('--fs',fontSize+'px'); }
+function toggleContrast(){
+  const on=document.body.classList.toggle('contrast');
+  document.getElementById('ctBtn').setAttribute('aria-pressed',on);
+}
+
+/* hauteur du header pour le sticky des onglets */
+function setNavTop(){
+  const h=document.querySelector('header.app').offsetHeight;
+  document.documentElement.style.setProperty('--navtop',h+'px');
+}
+window.addEventListener('resize',setNavTop);
+window.addEventListener('load',()=>{ buildTabs(); setNavTop(); });
+</script>
+</body>
+</html>

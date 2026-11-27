@@ -1,0 +1,734 @@
+<title>Ressusciter le Wyse 3040</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#f2efe5;
+  --surface:#fffdf8;
+  --surface-alt:#e9e3d1;
+  --ink:#20262b;
+  --muted:#5c6670;
+  --line:#dcd4bd;
+  --accent:#a8501c;
+  --accent-ink:#fff8f0;
+  --ok:#2f7d67;
+  --ok-bg:#e4efe9;
+  --warn:#a3341f;
+  --warn-bg:#f5e5df;
+  --code-bg:#1b1f22;
+  --code-ink:#e6e1d3;
+  --code-accent:#e0954f;
+  --code-label:#9aa39a;
+  --shadow: 0 1px 2px rgba(30,25,15,0.06), 0 6px 20px -8px rgba(30,25,15,0.12);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171a;
+    --surface:#1b1f23;
+    --surface-alt:#22262a;
+    --ink:#e9e4d7;
+    --muted:#98a09a;
+    --line:#2b3033;
+    --accent:#e39358;
+    --accent-ink:#1b1207;
+    --ok:#5cb69c;
+    --ok-bg:#1c2925;
+    --warn:#e2735e;
+    --warn-bg:#2c1e1a;
+    --code-bg:#101315;
+    --code-ink:#e6e1d3;
+    --code-accent:#e39358;
+    --code-label:#7d867f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171a;
+  --surface:#1b1f23;
+  --surface-alt:#22262a;
+  --ink:#e9e4d7;
+  --muted:#98a09a;
+  --line:#2b3033;
+  --accent:#e39358;
+  --accent-ink:#1b1207;
+  --ok:#5cb69c;
+  --ok-bg:#1c2925;
+  --warn:#e2735e;
+  --warn-bg:#2c1e1a;
+  --code-bg:#101315;
+  --code-ink:#e6e1d3;
+  --code-accent:#e39358;
+  --code-label:#7d867f;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);}
+a:focus-visible, button:focus-visible, summary:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 20px 96px;
+}
+
+/* ---------- header ---------- */
+header.hero{
+  padding:56px 0 32px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:40px;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.78rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 14px;
+}
+h1{
+  font-size:clamp(2rem, 5vw, 2.75rem);
+  line-height:1.08;
+  margin:0 0 14px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.dek{
+  font-size:1.08rem;
+  color:var(--muted);
+  max-width:56ch;
+  margin:0 0 28px;
+  text-wrap:balance;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.chip{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.78rem;
+  color:var(--ink);
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:100px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip b{font-weight:600;}
+
+/* ---------- section scaffolding ---------- */
+section{margin-bottom:44px;}
+h2{
+  font-size:1.05rem;
+  font-weight:600;
+  margin:0 0 18px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+h2 .num{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.85rem;
+  color:var(--accent);
+  font-weight:600;
+}
+h3{font-size:1rem;font-weight:600;margin:22px 0 8px;}
+p{margin:0 0 14px;}
+ul, ol{margin:0 0 14px;padding-left:1.3em;}
+li{margin-bottom:6px;}
+.lead-block > p:last-child{margin-bottom:0;}
+
+/* ---------- materials checklist ---------- */
+.kit{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.kit li{
+  background:var(--surface);
+  padding:12px 16px;
+  margin:0;
+  display:flex;
+  gap:12px;
+  align-items:baseline;
+}
+.kit li::before{
+  content:"—";
+  color:var(--accent);
+  font-family:"IBM Plex Mono", monospace;
+  flex:none;
+}
+.kit b{font-weight:600;}
+.kit span.note{color:var(--muted);font-size:0.92rem;}
+
+/* ---------- step cards ---------- */
+.step{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:26px 26px 22px;
+  box-shadow:var(--shadow);
+}
+.step + .step{margin-top:18px;}
+.step-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:16px;
+}
+.step-no{
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+  font-size:0.95rem;
+  color:var(--accent-ink);
+  background:var(--accent);
+  width:34px;height:34px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.step-title{font-size:1.12rem;font-weight:700;letter-spacing:-0.005em;}
+.step-sub{font-family:"IBM Plex Mono", monospace;font-size:0.76rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* ---------- callouts ---------- */
+.callout{
+  border-radius:10px;
+  padding:16px 18px;
+  margin:16px 0;
+  border:1px solid var(--line);
+  font-size:0.96rem;
+}
+.callout .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+.callout > *:last-child{margin-bottom:0;}
+.callout.warn{background:var(--warn-bg);border-color:color-mix(in srgb, var(--warn) 35%, var(--line));}
+.callout.warn .tag{color:var(--warn);}
+.callout.ok{background:var(--ok-bg);border-color:color-mix(in srgb, var(--ok) 35%, var(--line));}
+.callout.ok .tag{color:var(--ok);}
+.callout.note{background:var(--surface-alt);}
+.callout.note .tag{color:var(--muted);}
+
+/* ---------- code blocks ---------- */
+.code{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  border-radius:10px;
+  overflow:hidden;
+  margin:14px 0;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.85rem;
+}
+.code-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.code-label{color:var(--code-label);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;}
+.copy-btn{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  color:var(--code-ink);
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:6px;
+  padding:3px 9px;
+  cursor:pointer;
+}
+.copy-btn:hover{border-color:rgba(255,255,255,0.4);}
+.code pre{
+  margin:0;
+  padding:14px 16px 16px;
+  overflow-x:auto;
+  white-space:pre;
+  line-height:1.55;
+}
+.code .accent{color:var(--code-accent);}
+
+.hl{
+  background:color-mix(in srgb, var(--accent) 16%, transparent);
+  padding:0.05em 0.35em;
+  border-radius:4px;
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.9em;
+}
+
+/* ---------- source list ---------- */
+.sources{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:0.92rem;
+}
+.sources li{margin-bottom:8px;}
+.sources a{text-decoration-color:color-mix(in srgb, var(--accent) 50%, transparent);}
+
+footer{
+  margin-top:56px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:0.86rem;
+}
+
+@media (max-width:520px){
+  .step{padding:20px 18px 18px;}
+  header.hero{padding:40px 0 26px;}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Guide matériel · Dell Wyse 3040</p>
+    <h1>Ressusciter le Wyse 3040</h1>
+    <p class="dek">Transformer ce client léger en petit serveur Debian pour y faire tourner Home&nbsp;Assistant — en tenant compte de ses 2&nbsp;Go de RAM et de ses ~7,8&nbsp;Go de stockage, tous deux soudés.</p>
+    <div class="meta">
+      <span class="chip">⏱ <b>Environ 1h30</b></span>
+      <span class="chip">Niveau <b>Intermédiaire</b></span>
+      <span class="chip">Debian <b>13 « Trixie »</b></span>
+      <span class="chip">Home Assistant <b>Container</b></span>
+    </div>
+  </header>
+
+  <section class="lead-block">
+    <h2><span class="num">00</span> À savoir avant de commencer</h2>
+    <p>Le Wyse 3040 embarque un Atom x5-Z8350 (4&nbsp;cœurs, 1,44&nbsp;GHz), 2&nbsp;Go de RAM et environ 7,8&nbsp;Go d'eMMC — l'un comme l'autre soudés à la carte mère, donc non extensibles en interne. Deux conséquences directes sur ce guide :</p>
+    <div class="callout warn">
+      <span class="tag">Choix technique</span>
+      Avec seulement ~7,8&nbsp;Go de disque, <b>Home Assistant OS n'est pas une bonne option</b> : il prend la main sur le disque entier et vise plutôt 32&nbsp;Go et plus. On installe donc Debian « nu », puis <b>Home Assistant Container</b> (Docker) par-dessus — l'empreinte disque et RAM est bien plus légère, au prix du Supervisor et de son magasin d'extensions.
+    </div>
+    <p>Le firmware UEFI du 3040 a aussi un bug connu et documenté par la communauté : il ne sait pas lire le chemin de boot standard que Debian installe par défaut. L'étape 4 ci-dessous neutralise ce piège — sans elle, l'installation se termine mais la machine ne redémarre jamais dessus.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">01</span> Matériel nécessaire</h2>
+    <ul class="kit">
+      <li><b>Le Wyse 3040</b> <span class="note">— avec son bloc secteur d'origine</span></li>
+      <li><b>Un écran + adaptateur DisplayPort actif</b> <span class="note">— un adaptateur passif donne souvent un écran noir sur ce modèle</span></li>
+      <li><b>Un clavier USB</b> <span class="note">— pour le temps de l'installation seulement</span></li>
+      <li><b>Un câble Ethernet</b> <span class="note">— plus fiable qu'un dongle Wi-Fi USB pour l'installation</span></li>
+      <li><b>Une clé USB de 4&nbsp;Go minimum</b> <span class="note">— pour l'installateur Debian</span></li>
+      <li><b>Un ordinateur</b> <span class="note">— pour préparer la clé USB</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Étapes</h2>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Préparer la clé USB d'installation</div>
+          <div class="step-sub">Sur votre ordinateur</div>
+        </div>
+      </div>
+      <p>Téléchargez l'image d'installation réseau (<i>netinst</i>) de Debian 13 « Trixie », l'actuelle version stable, pour architecture <span class="hl">amd64</span> (le Z8350 est un CPU 64 bits) sur <a href="https://www.debian.org/distrib/" target="_blank" rel="noopener">debian.org/distrib</a>.</p>
+      <p>Gravez-la sur la clé USB avec <a href="https://etcher.balena.io/" target="_blank" rel="noopener">Balena Etcher</a>, Rufus, ou <a href="https://ventoy.net/" target="_blank" rel="noopener">Ventoy</a> si vous préférez garder plusieurs images sur la même clé.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Configurer le BIOS/UEFI</div>
+          <div class="step-sub">Sur le Wyse 3040</div>
+        </div>
+      </div>
+      <p>Branchez écran, clavier, câble Ethernet et clé USB. Allumez la machine et appuyez sur <span class="hl">F2</span> pendant le tout premier écran pour entrer dans le setup (mot de passe par défaut : <span class="hl">Fireport</span>, si un mot de passe est demandé).</p>
+      <ul>
+        <li>Désactivez le <b>Secure Boot</b> — sans quoi la clé Debian, non signée, ne démarrera pas.</li>
+        <li>Vérifiez que le démarrage USB est autorisé.</li>
+        <li>Enregistrez et quittez, puis martelez <span class="hl">F12</span> au redémarrage pour choisir la clé USB dans le menu de boot.</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Installer Debian</div>
+          <div class="step-sub">Assistant d'installation</div>
+        </div>
+      </div>
+      <p>Dans le menu de démarrage de la clé, choisissez <span class="hl">Advanced options</span> → <span class="hl">Expert install</span> plutôt que l'installation graphique par défaut : c'est ce mode qui vous posera explicitement la question du GRUB nécessaire à l'étape&nbsp;4 (en installation standard, elle reste masquée et le piège vous attend au premier redémarrage).</p>
+      <p>Suivez l'assistant normalement — langue, clavier, réseau (détecté automatiquement via Ethernet), nom de machine. Aux étapes suivantes, soyez attentif :</p>
+      <ul>
+        <li><b>Mot de passe root</b> : laissez ce champ <b>vide</b> et validez. Debian installe alors automatiquement <span class="hl">sudo</span> et l'active pour le premier compte utilisateur que vous créez juste après. Si vous renseignez un mot de passe root, <span class="hl">sudo</span> ne sera ni installé ni configuré — voir la remise à niveau à l'étape&nbsp;5 si c'est déjà fait.</li>
+        <li><b>Partitionnement</b> : choisissez le disque interne <span class="hl">mmcblk0</span> (~7,8&nbsp;Go), surtout pas la clé USB. Partitionnement assisté, « tout dans une seule partition » suffit — chaque Go compte, inutile de complexifier avec du LVM ou du chiffrement.</li>
+        <li><b>Sélection de logiciels</b> : décochez tout environnement de bureau. Ne gardez que <i>Utilitaires système standard</i> et cochez <i>Serveur SSH</i> — l'espace disque est trop compté pour se permettre une interface graphique.</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">4</div>
+        <div>
+          <div class="step-title">Corriger le bug de boot UEFI</div>
+          <div class="step-sub">L'étape qui évite le mur</div>
+        </div>
+      </div>
+      <p>Quand l'installateur pose ces deux questions pendant l'installation de GRUB, répondez exactement ceci :</p>
+      <ul>
+        <li>« <i>Forcer l'installation supplémentaire sur le chemin EFI amovible ?</i> » → <b>Oui</b></li>
+        <li>« <i>Mettre à jour les variables NVRAM pour démarrer automatiquement sur Debian ?</i> » → <b>Non</b></li>
+      </ul>
+      <p>Cela installe GRUB sur <span class="hl">\EFI\boot\bootx64.efi</span>, le seul chemin que le firmware du 3040 sait retrouver — au lieu de <span class="hl">\EFI\debian\grubx64.efi</span> qu'il ignore silencieusement.</p>
+      <div class="callout warn">
+        <span class="tag">Si c'est déjà trop tard</span>
+        Installation terminée mais rien ne boot ? Redémarrez sur la clé USB, choisissez <span class="hl">Rescue mode</span>, puis relancez l'installation de GRUB en répondant cette fois comme ci-dessus.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">5</div>
+        <div>
+          <div class="step-title">Premier démarrage et finitions</div>
+          <div class="step-sub">En SSH depuis votre ordinateur</div>
+        </div>
+      </div>
+      <p>Retirez la clé USB et redémarrez. Des messages « invalid parameter » ou des avertissements de firmware Intel peuvent apparaître au boot : ils sont sans conséquence sur ce modèle. Connectez-vous ensuite en SSH (récupérez l'IP attribuée par votre routeur, ou branchez l'écran le temps de la retrouver avec <span class="hl">ip a</span>).</p>
+      <div class="callout warn">
+        <span class="tag">L'interface réseau est « DOWN », pas d'IP ?</span>
+        Branchez écran et clavier sur le Wyse (sans IP, pas de SSH possible) et regardez l'état de la carte réseau :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal — sur l'écran du Wyse</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ip a</pre>
+        </div>
+        Repérez le nom de l'interface filaire (souvent <span class="hl">enp1s0</span> ou <span class="hl">eth0</span>, jamais <span class="hl">lo</span>). Si elle est marquée <span class="hl">DOWN</span> ou n'a pas de ligne <span class="hl">inet</span>, forcez son activation :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>ip link set <span class="accent">enp1s0</span> up
+dhclient <span class="accent">enp1s0</span>
+ip a</pre>
+        </div>
+        Une ligne <span class="hl">inet 192.168...</span> doit apparaître. Si <span class="hl">NO-CARRIER</span> s'affiche à la place, c'est le câble ou le port du switch/routeur qu'il faut vérifier — testez un autre câble ou un autre port.
+        Si ça fonctionne mais retombe après un redémarrage, la configuration n'est pas persistée : vérifiez <span class="hl">/etc/network/interfaces</span>. Il doit contenir, avec le <b>vrai</b> nom de votre interface :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">/etc/network/interfaces</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>auto <span class="accent">enp1s0</span>
+iface <span class="accent">enp1s0</span> inet dhcp</pre>
+        </div>
+        Corrigez si besoin, puis <span class="hl">systemctl restart networking</span> (ou redémarrez) pour vérifier que ça tient.
+      </div>
+      <div class="callout warn">
+        <span class="tag">Pas de sudo, pas de usermod ?</span>
+        Si vous avez défini un mot de passe root à l'installation, <span class="hl">sudo</span> n'existe pas encore et les commandes ci-dessous échoueront. C'est aussi pour ça que <span class="hl">usermod</span> semble introuvable : ce binaire vit dans <span class="hl">/usr/sbin</span>, un dossier absent du <span class="hl">PATH</span> d'un utilisateur normal — seul root y accède directement. Réglez ça une bonne fois :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal — connectez-vous d'abord en root</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>su -
+apt update
+apt install -y sudo
+usermod -aG sudo <span class="accent">votre_utilisateur</span>
+exit</pre>
+        </div>
+        Déconnectez-vous puis reconnectez-vous en SSH (le nouveau groupe n'est pris en compte qu'à la reconnexion), et vérifiez avec <span class="hl">sudo whoami</span> — la réponse doit être <span class="hl">root</span>. Vous pouvez ensuite reprendre le guide normalement, <span class="hl">sudo</span> compris.
+      </div>
+      <div class="callout warn">
+        <span class="tag">« Impossible de trouver le paquet sudo » ?</span>
+        Ça veut dire qu'<span class="hl">apt</span> n'a aucun dépôt à interroger — le miroir réseau n'a pas été configuré pendant l'installation (question posée uniquement en <i>Expert install</i>, facile à décliner par erreur). Vérifiez d'abord :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal — toujours en root</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>cat /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null</pre>
+        </div>
+        Si c'est vide ou incomplet, recréez le fichier des dépôts (Debian&nbsp;13 utilise le nouveau format <span class="hl">deb822</span>) :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">/etc/apt/sources.list.d/debian.sources</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>tee /etc/apt/sources.list.d/debian.sources > /dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: http://deb.debian.org/debian/
+Suites: trixie trixie-updates
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.debian.org/debian-security/
+Suites: trixie-security
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF</pre>
+        </div>
+        Puis relancez la mise à jour et l'installation :
+        <div class="code">
+          <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+          <pre>apt update
+apt install -y sudo</pre>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal — sur le Wyse, via SSH</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y</pre>
+      </div>
+      <p>Le 3040 a un second défaut documenté par la communauté : certains modèles se figent au redémarrage ou à l'extinction à cause du module <span class="hl">dw_dmac</span>. On le neutralise une fois pour toutes :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">/etc/modprobe.d/blacklist-dwdmac.conf</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>blacklist dw_dmac_core
+install dw_dmac /bin/true
+install dw_dmac_core /bin/true</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo update-initramfs -u
+sudo reboot</pre>
+      </div>
+      <p>Vérifiez qu'un <span class="hl">sudo reboot</span> et un <span class="hl">sudo poweroff</span> se déroulent bien sans blocage avant de continuer, et gardez un œil sur l'espace restant avec <span class="hl">df -h</span> tout au long de l'installation.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">6</div>
+        <div>
+          <div class="step-title">Installer Docker Engine</div>
+          <div class="step-sub">Toujours en SSH</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER</pre>
+      </div>
+      <p>Déconnectez-vous et reconnectez-vous en SSH pour que l'appartenance au groupe <span class="hl">docker</span> prenne effet, puis vérifiez :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker run hello-world</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">7</div>
+        <div>
+          <div class="step-title">Déployer Home Assistant Container</div>
+          <div class="step-sub">La partie domotique</div>
+        </div>
+      </div>
+      <p>Créez un dossier pour la configuration, puis un fichier <span class="hl">docker-compose.yml</span> à côté :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>mkdir -p ~/homeassistant/config
+cd ~/homeassistant</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">~/homeassistant/docker-compose.yml</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>services:
+  homeassistant:
+    container_name: homeassistant
+    image: <span class="accent">ghcr.io/home-assistant/home-assistant:stable</span>
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    network_mode: host
+    environment:
+      TZ: <span class="accent">Europe/Paris</span></pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker compose up -d</pre>
+      </div>
+      <p>Le montage de <span class="hl">/run/dbus</span> n'est utile que si vous comptez utiliser le Bluetooth intégré ; vous pouvez retirer cette ligne sinon. Laissez une à deux minutes au conteneur pour son tout premier démarrage.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">8</div>
+        <div>
+          <div class="step-title">Ouvrir l'interface et finaliser</div>
+          <div class="step-sub">Depuis n'importe quel appareil du réseau</div>
+        </div>
+      </div>
+      <p>Rendez-vous sur <span class="hl">http://IP-DU-WYSE:8123</span> — l'assistant de première configuration de Home Assistant vous guide pour créer votre compte.</p>
+      <div class="callout ok">
+        <span class="tag">Astuce</span>
+        Réservez l'adresse IP du Wyse dans votre routeur (bail DHCP fixe) pour ne pas avoir à la rechercher à chaque fois.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> Limites à garder en tête</h2>
+    <p>Le facteur limitant restera toujours le disque et la RAM :</p>
+    <ul>
+      <li>Réduisez la rétention de l'historique (<span class="hl">recorder: purge_keep_days</span> dans la configuration) pour ne pas remplir les 7,8&nbsp;Go disponibles.</li>
+      <li>Évitez d'ajouter des services annexes gourmands (base InfluxDB locale, Node-RED, add-ons multiples) sur la même machine — Home Assistant Container seul est déjà un choix pensé pour rester léger.</li>
+      <li>Le 3040 n'a pas de radio Zigbee/Z-Wave intégrée : prévoyez une clé USB dédiée (type ConBee ou Sonoff) si vous en avez besoin, éventuellement via un petit hub USB alimenté.</li>
+      <li>Besoin de plus de marge disque ? Voir le chapitre <i>Pour aller plus loin</i> ci-dessous.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> Pour aller plus loin — étendre le stockage avec une clé ou un disque USB</h2>
+    <p>Les 7,8&nbsp;Go d'eMMC se remplissent vite dès que l'historique de Home Assistant grandit. Plutôt que de purger sans arrêt, vous pouvez déporter tout ou partie des données sur un support USB externe.</p>
+    <div class="callout note">
+      <span class="tag">Quel support choisir</span>
+      Préférez un petit disque SSD USB à une simple clé de supermarché : Home Assistant écrit très régulièrement dans sa base (l'historique des capteurs), ce qui use vite la mémoire flash bas de gamme. Branchez-le sur l'unique port <span class="hl">USB 3.0</span> du 3040 (à l'avant) plutôt que sur un des trois ports USB 2.0, pour éviter le goulot d'étranglement.
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Préparer le support</div>
+          <div class="step-sub">Formatage et montage permanent</div>
+        </div>
+      </div>
+      <p>Branchez le disque ou la clé, puis identifiez-le (ne vous trompez surtout pas de disque à l'étape suivante) :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>lsblk</pre>
+      </div>
+      <p>Repérez son nom (par exemple <span class="hl">sda</span>), puis formatez-le en ext4 — cette commande <b>efface tout son contenu</b> :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo mkfs.ext4 /dev/sda1
+sudo mkdir -p /mnt/usbdata
+sudo blkid /dev/sda1</pre>
+      </div>
+      <p>Notez l'<span class="hl">UUID</span> affiché, puis ajoutez une ligne dans <span class="hl">/etc/fstab</span> pour que le montage survive aux redémarrages :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">/etc/fstab</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>UUID=<span class="accent">votre-uuid-ici</span>  /mnt/usbdata  ext4  defaults,nofail  0  2</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo mount -a
+df -h /mnt/usbdata</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">A</div>
+        <div>
+          <div class="step-title">Option légère — déplacer juste la configuration Home Assistant</div>
+          <div class="step-sub">Suffisant si seul l'historique déborde</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>cd ~/homeassistant
+docker compose down
+sudo rsync -aP config/ /mnt/usbdata/homeassistant-config/
+sudo chown -R $USER:$USER /mnt/usbdata/homeassistant-config</pre>
+      </div>
+      <p>Modifiez ensuite le volume dans <span class="hl">docker-compose.yml</span> :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">~/homeassistant/docker-compose.yml</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>    volumes:
+      - <span class="accent">/mnt/usbdata/homeassistant-config</span>:/config</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>docker compose up -d</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">B</div>
+        <div>
+          <div class="step-title">Option radicale — déplacer tout Docker sur le support USB</div>
+          <div class="step-sub">Libère un maximum de place sur l'eMMC</div>
+        </div>
+      </div>
+      <p>Cette option déplace <span class="hl">/var/lib/docker</span> dans son intégralité (images, conteneurs, et donc aussi la configuration Home Assistant si elle y était restée) :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo systemctl stop docker
+sudo mkdir -p /mnt/usbdata/docker
+sudo rsync -aP /var/lib/docker/ /mnt/usbdata/docker/</pre>
+      </div>
+      <p>Indiquez le nouvel emplacement à Docker :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">/etc/docker/daemon.json</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>{
+  "data-root": "<span class="accent">/mnt/usbdata/docker</span>"
+}</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo systemctl start docker
+docker info | grep "Docker Root Dir"</pre>
+      </div>
+      <p>Une fois <span class="hl">docker compose up -d</span> relancé et Home Assistant vérifié fonctionnel, libérez l'espace repris par l'ancien emplacement :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Terminal</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sudo rm -rf /var/lib/docker</pre>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="tag">Point de vigilance</span>
+      Un support USB reste un point de défaillance à part entière — débranchement accidentel, panne de la clé. Pensez à programmer des sauvegardes régulières (<span class="hl">Paramètres → Système → Sauvegardes</span> dans Home Assistant) vers un autre emplacement que ce même disque.
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Sources</b></p>
+    <ul class="sources">
+      <li><a href="https://wiki.debian.org/InstallingDebianOn/Dell/Wyse%203040" target="_blank" rel="noopener">Debian Wiki — InstallingDebianOn/Dell/Wyse 3040</a></li>
+      <li><a href="https://nickcharlton.net/posts/installing-debian-12-dell-wyse-3040" target="_blank" rel="noopener">Nick Charlton — Installing Debian 12 on a Dell Wyse 3040 Thin Client</a></li>
+      <li><a href="https://mcgarrah.org/dell-wyse-3040-debian12/" target="_blank" rel="noopener">McGarrah Technical Blog — Debian 12 on Dell Wyse 3040s</a></li>
+      <li><a href="https://github.com/jmoskalik/dell-wyse-3040-debian" target="_blank" rel="noopener">jmoskalik — A Quick Guide to Installing Debian on DELL Wyse 3040 (GitHub)</a></li>
+      <li><a href="https://docs.meteyou.wtf/dell-wyse-3040/install-os/" target="_blank" rel="noopener">Klipper Misc Docs — Install Debian 12 on Dell Wyse 3040</a></li>
+      <li><a href="https://www.home-assistant.io/installation/linux" target="_blank" rel="noopener">Home Assistant — Installation on Linux (Container)</a></li>
+      <li><a href="https://www.home-assistant.io/installation/" target="_blank" rel="noopener">Home Assistant — Installation methods</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.textContent;
+    function done(ok){
+      var original = btn.textContent;
+      btn.textContent = ok ? 'Copié' : 'Sélectionnez le texte';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  });
+});
+</script>

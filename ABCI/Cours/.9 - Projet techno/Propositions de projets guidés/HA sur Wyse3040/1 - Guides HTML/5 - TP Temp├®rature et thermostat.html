@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Température et thermostat</title>
+</head>
+<body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#f2efe5;
+  --surface:#fffdf8;
+  --surface-alt:#e9e3d1;
+  --ink:#20262b;
+  --muted:#5c6670;
+  --line:#dcd4bd;
+  --accent:#a8501c;
+  --accent-ink:#fff8f0;
+  --ok:#2f7d67;
+  --ok-bg:#e4efe9;
+  --warn:#a3341f;
+  --warn-bg:#f5e5df;
+  --code-bg:#1b1f22;
+  --code-ink:#e6e1d3;
+  --code-accent:#e0954f;
+  --code-label:#9aa39a;
+  --shadow: 0 1px 2px rgba(30,25,15,0.06), 0 6px 20px -8px rgba(30,25,15,0.12);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171a;
+    --surface:#1b1f23;
+    --surface-alt:#22262a;
+    --ink:#e9e4d7;
+    --muted:#98a09a;
+    --line:#2b3033;
+    --accent:#e39358;
+    --accent-ink:#1b1207;
+    --ok:#5cb69c;
+    --ok-bg:#1c2925;
+    --warn:#e2735e;
+    --warn-bg:#2c1e1a;
+    --code-bg:#101315;
+    --code-ink:#e6e1d3;
+    --code-accent:#e39358;
+    --code-label:#7d867f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171a;
+  --surface:#1b1f23;
+  --surface-alt:#22262a;
+  --ink:#e9e4d7;
+  --muted:#98a09a;
+  --line:#2b3033;
+  --accent:#e39358;
+  --accent-ink:#1b1207;
+  --ok:#5cb69c;
+  --ok-bg:#1c2925;
+  --warn:#e2735e;
+  --warn-bg:#2c1e1a;
+  --code-bg:#101315;
+  --code-ink:#e6e1d3;
+  --code-accent:#e39358;
+  --code-label:#7d867f;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);}
+a:focus-visible, button:focus-visible, summary:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 20px 96px;
+}
+
+/* ---------- header ---------- */
+header.hero{
+  padding:56px 0 32px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:40px;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.78rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 14px;
+}
+h1{
+  font-size:clamp(2rem, 5vw, 2.75rem);
+  line-height:1.08;
+  margin:0 0 14px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.dek{
+  font-size:1.08rem;
+  color:var(--muted);
+  max-width:56ch;
+  margin:0 0 28px;
+  text-wrap:balance;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.chip{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.78rem;
+  color:var(--ink);
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:100px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip b{font-weight:600;}
+.chip.part{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+
+/* ---------- section scaffolding ---------- */
+section{margin-bottom:44px;}
+h2{
+  font-size:1.05rem;
+  font-weight:600;
+  margin:0 0 18px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+h2 .num{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.85rem;
+  color:var(--accent);
+  font-weight:600;
+}
+h3{font-size:1rem;font-weight:600;margin:22px 0 8px;}
+p{margin:0 0 14px;}
+ul, ol{margin:0 0 14px;padding-left:1.3em;}
+li{margin-bottom:6px;}
+.lead-block > p:last-child{margin-bottom:0;}
+
+/* ---------- part divider ---------- */
+.part-divider{
+  margin:64px 0 40px;
+  padding:28px 26px;
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-left:5px solid var(--accent);
+  border-radius:12px;
+}
+.part-divider .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:block;
+  margin-bottom:8px;
+  font-weight:600;
+}
+.part-divider h2{
+  font-size:1.5rem;
+  font-weight:700;
+  margin:0 0 10px;
+  letter-spacing:-0.01em;
+  display:block;
+}
+.part-divider p{margin:0;color:var(--muted);font-size:0.98rem;}
+
+/* ---------- step cards ---------- */
+.step{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:26px 26px 22px;
+  box-shadow:var(--shadow);
+}
+.step + .step{margin-top:18px;}
+.step-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:16px;
+}
+.step-no{
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+  font-size:0.95rem;
+  color:var(--accent-ink);
+  background:var(--accent);
+  width:34px;height:34px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.step-title{font-size:1.12rem;font-weight:700;letter-spacing:-0.005em;}
+.step-sub{font-family:"IBM Plex Mono", monospace;font-size:0.76rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* ---------- UI click path ---------- */
+.path{
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 14px;
+  margin:12px 0;
+  font-size:0.92rem;
+  line-height:1.7;
+}
+.path b{font-weight:600;}
+.path .sep{color:var(--accent);font-weight:600;padding:0 4px;}
+
+/* ---------- field list ---------- */
+.fields{
+  list-style:none;
+  margin:12px 0;
+  padding:0;
+  display:grid;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.fields li{
+  background:var(--surface);
+  padding:11px 16px;
+  margin:0;
+  display:grid;
+  grid-template-columns:minmax(120px,34%) 1fr;
+  gap:14px;
+  align-items:baseline;
+  font-size:0.94rem;
+}
+.fields .k{font-weight:600;}
+.fields .v{color:var(--muted);}
+@media (max-width:520px){
+  .fields li{grid-template-columns:1fr;gap:2px;}
+}
+
+/* ---------- callouts ---------- */
+.callout{
+  border-radius:10px;
+  padding:16px 18px;
+  margin:16px 0;
+  border:1px solid var(--line);
+  font-size:0.96rem;
+}
+.callout .tag{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:6px;
+  font-weight:600;
+}
+.callout > *:last-child{margin-bottom:0;}
+.callout.warn{background:var(--warn-bg);border-color:color-mix(in srgb, var(--warn) 35%, var(--line));}
+.callout.warn .tag{color:var(--warn);}
+.callout.ok{background:var(--ok-bg);border-color:color-mix(in srgb, var(--ok) 35%, var(--line));}
+.callout.ok .tag{color:var(--ok);}
+.callout.note{background:var(--surface-alt);}
+.callout.note .tag{color:var(--muted);}
+.callout.info{background:var(--surface);}
+.callout.info .tag{color:var(--accent);}
+
+/* ---------- pros / cons ---------- */
+.duo{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin:18px 0;
+}
+@media (max-width:620px){ .duo{grid-template-columns:1fr;} }
+.duo .col{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 20px 14px;
+}
+.duo .col h4{
+  margin:0 0 12px;
+  font-size:0.95rem;
+  font-weight:700;
+}
+.duo ul{list-style:none;margin:0;padding:0;font-size:0.93rem;}
+.duo li{
+  margin-bottom:9px;
+  padding-left:20px;
+  position:relative;
+  line-height:1.5;
+}
+.duo li::before{
+  position:absolute;
+  left:0;
+  font-family:"IBM Plex Mono", monospace;
+  font-weight:600;
+}
+.duo .pro li::before{content:"+";color:var(--ok);}
+.duo .con li::before{content:"–";color:var(--warn);}
+
+/* ---------- comparison table ---------- */
+.cmp{
+  width:100%;
+  border-collapse:collapse;
+  margin:18px 0;
+  font-size:0.93rem;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.cmp th{
+  text-align:left;
+  padding:11px 14px;
+  background:var(--surface-alt);
+  border-bottom:1px solid var(--line);
+  font-weight:600;
+  font-size:0.86rem;
+}
+.cmp td{
+  padding:11px 14px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+.cmp tr:last-child td{border-bottom:none;}
+.cmp td:first-child{font-weight:600;width:30%;}
+.table-scroll{overflow-x:auto;}
+
+/* ---------- code blocks ---------- */
+.code{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  border-radius:10px;
+  overflow:hidden;
+  margin:14px 0;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:0.85rem;
+}
+.code-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.code-label{color:var(--code-label);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;}
+.copy-btn{
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.72rem;
+  color:var(--code-ink);
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:6px;
+  padding:3px 9px;
+  cursor:pointer;
+}
+.copy-btn:hover{border-color:rgba(255,255,255,0.4);}
+.code pre{
+  margin:0;
+  padding:14px 16px 16px;
+  overflow-x:auto;
+  white-space:pre;
+  line-height:1.55;
+}
+.code .accent{color:var(--code-accent);}
+.code .cmt{color:var(--code-label);}
+
+.hl{
+  background:color-mix(in srgb, var(--accent) 16%, transparent);
+  padding:0.05em 0.35em;
+  border-radius:4px;
+  font-family:"IBM Plex Mono", monospace;
+  font-size:0.9em;
+}
+
+/* ---------- source list ---------- */
+.sources{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:0.92rem;
+}
+.sources li{margin-bottom:8px;}
+.sources a{text-decoration-color:color-mix(in srgb, var(--accent) 50%, transparent);}
+
+footer{
+  margin-top:56px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:0.86rem;
+}
+
+@media (max-width:520px){
+  .step{padding:20px 18px 18px;}
+  header.hero{padding:40px 0 26px;}
+  .part-divider{padding:22px 18px;}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Travaux pratiques · Home Assistant</p>
+    <h1>Température et thermostat</h1>
+    <p class="dek">Mesurer, tracer, réguler, alerter. On construit d'abord un thermostat à la main pour comprendre ce qu'est une hystérésis, puis on le refait avec l'outil intégré qui fait tout — et on compare.</p>
+    <div class="meta">
+      <span class="chip part">Travaux pratiques</span>
+      <span class="chip">⏱ <b>3 h</b></span>
+      <span class="chip">Niveau <b>Débutant accompagné</b></span>
+      <span class="chip">Prérequis <b>ZHA en service</b></span>
+    </div>
+  </header>
+
+  <section class="lead-block">
+    <h2><span class="num">00</span> Ce qu'on va construire</h2>
+    <p>Un thermostat complet, monté deux fois de deux façons différentes, plus un volet surveillance. La grande différence avec le TP précédent : on ne travaille plus sur des états <i>ouvert / fermé</i>, mais sur des <b>valeurs chiffrées</b> — ce qui change tout, à commencer par les déclencheurs.</p>
+    <ul class="fields">
+      <li><span class="k">Deux capteurs</span><span class="v">Température et humidité, dans deux endroits différents — pour pouvoir comparer.</span></li>
+      <li><span class="k">Un tableau de bord de mesure</span><span class="v">Jauges, courbes d'historique, badges. C'est le sujet idéal pour apprendre à lire des données dans le temps.</span></li>
+      <li><span class="k">Un thermostat fait main</span><span class="v">Deux consignes réglables, deux automatisations. Tout est visible, rien n'est caché.</span></li>
+      <li><span class="k">Un thermostat intégré</span><span class="v">La même chose en une seule aide, avec un vrai cadran sur le tableau de bord.</span></li>
+      <li><span class="k">Trois alertes</span><span class="v">Risque de gel, surchauffe, et humidité propice aux moisissures.</span></li>
+    </ul>
+    <div class="callout note">
+      <span class="tag">Prérequis</span>
+      Home Assistant tourne, la clé Zigbee est branchée et l'intégration <span class="hl">ZHA</span> fonctionne. Le TP <i>« Portes et horaires en Zigbee »</i> est un bon échauffement, mais n'est pas obligatoire : celui-ci se tient tout seul.
+    </div>
+    <h3>Le matériel</h3>
+    <ul class="kit">
+      <li><b>2 capteurs de température Zigbee</b> <span class="note">— type Sonoff SNZB-02 ; ils mesurent aussi l'humidité</span></li>
+      <li><b>1 prise Zigbee</b> <span class="note">— celle qui jouera le rôle du chauffage</span></li>
+      <li><b>1 lampe</b> <span class="note">— branchée sur la prise : c'est notre « radiateur » témoin</span></li>
+      <li><b>Une canette froide</b> <span class="note">— oui, vraiment : c'est l'outil de test le plus efficace de ce TP</span></li>
+    </ul>
+    <div class="callout warn">
+      <span class="tag">Pourquoi une lampe, et pas un vrai chauffage</span>
+      <p>Un chauffage d'appoint consomme 1500 à 2000 W <b>en continu</b>. C'est à la limite haute de ce qu'accepte une prise connectée grand public, et surtout une charge résistive permanente, très différente des appareils que ces prises sont conçues à piloter. Le risque d'échauffement du connecteur est réel.</p>
+      <p>Une lampe consomme quelques watts, s'allume instantanément, et se voit de toute la salle. Elle apprend exactement la même chose. Pour piloter un vrai chauffage, on passe par un relais ou un contacteur dimensionné pour la charge — ce qui sort du cadre de ce TP.</p>
+    </div>
+    <div class="callout info">
+      <span class="tag">La convention de ce document</span>
+      Dans tout ce qui suit, « allumer le chauffage » veut dire « allumer la lampe ». Le raisonnement, les automatisations et les pièges sont rigoureusement identiques à ceux d'une vraie installation.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">01</span> Appairer et relever les entités</h2>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Appairer les trois appareils</div>
+          <div class="step-sub">La prise d'abord</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span>carte <b>ZHA</b><span class="sep">→</span><b>Ajouter un appareil</b>
+      </div>
+      <p>Comme toujours : la prise en premier, elle servira de relais aux capteurs à pile. Puis les deux capteurs, un par un. Sur un SNZB-02, l'appairage se lance par un appui long d'environ 5 secondes sur le bouton, jusqu'au clignotement.</p>
+      <p>Nommez immédiatement, par lieu : <b>Atelier</b> et <b>Réserve</b> pour les capteurs, <b>Chauffage atelier</b> pour la prise.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Un capteur, trois entités</div>
+          <div class="step-sub">La nouveauté de ce TP</div>
+        </div>
+      </div>
+      <p>Un capteur de porte ne créait qu'une entité utile. Un capteur de température en crée <b>trois</b> — c'est le bon moment pour faire comprendre la distinction entre un <i>appareil</i> et ses <i>entités</i> :</p>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Les entités du TP</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>sensor.atelier_temperature      <span class="cmt"># en °C, avec une décimale</span>
+sensor.atelier_humidity         <span class="cmt"># en %</span>
+sensor.atelier_battery          <span class="cmt"># en %</span>
+sensor.reserve_temperature
+sensor.reserve_humidity
+sensor.reserve_battery
+switch.chauffage_atelier</pre>
+      </div>
+      <div class="path">
+        <b>Outils de développement</b><span class="sep">→</span><b>États</b><span class="sep">→</span>filtrer sur le nom de votre capteur
+      </div>
+      <div class="callout warn">
+        <span class="tag">Un capteur de température ne parle pas en continu</span>
+        Contrairement à un capteur de porte, qui réagit instantanément, un capteur de température à pile <b>n'émet que de temps en temps</b> — souvent toutes les quelques minutes, ou lorsque la valeur bouge d'au moins un demi-degré. C'est ce qui économise sa pile. Conséquence directe pour la suite : entre le moment où vous réchauffez le capteur et celui où Home Assistant le voit, il peut s'écouler plusieurs minutes. Ce n'est pas une panne.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Le tableau de bord de mesure</h2>
+    <p>Une valeur chiffrée ne se lit pas comme un état. « Ouvert » se comprend seul ; « 18,4 °C » ne veut rien dire sans savoir si ça monte, si ça descend, et par rapport à quoi. D'où trois types de cartes plutôt qu'un seul.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">La jauge — la valeur maintenant</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>+ Ajouter une carte</b><span class="sep">→</span><b>Jauge</b><span class="sep">→</span>entité <b>Atelier température</b>
+      </div>
+      <p>Réglez le minimum sur <span class="hl">0</span> et le maximum sur <span class="hl">30</span> : une jauge graduée de −50 à +50 n'apprend rien, l'aiguille ne bougeant jamais. Ajoutez ensuite des <b>seuils de gravité</b> — par exemple bleu en dessous de 16, vert entre 16 et 24, rouge au-dessus. La couleur fait alors le travail à la place de la lecture du chiffre.</p>
+      <div class="callout ok">
+        <span class="tag">Le principe à retenir</span>
+        Une bonne jauge est réglée sur <b>la plage réellement observée</b>, pas sur la plage théorique du capteur. C'est ce qui rend un écart visible.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">La courbe — la valeur dans le temps</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>+ Ajouter une carte</b><span class="sep">→</span><b>Historique</b><span class="sep">→</span>ajouter <b>les deux</b> températures
+      </div>
+      <p>Mettez les deux capteurs sur <b>la même carte</b> plutôt qu'une carte chacun : superposées, les deux courbes se comparent d'un coup d'œil, et l'on voit immédiatement laquelle des deux pièces chauffe, refroidit, ou reste stable. Réglez la période sur 24 heures.</p>
+      <p>Ajoutez une seconde carte Historique avec, cette fois, la température de l'atelier <b>et</b> l'interrupteur du chauffage. On voit alors les créneaux d'allumage sous la courbe — c'est la meilleure image de ce que fait un thermostat, et elle servira à vérifier tout le reste du TP.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Les badges — les piles, discrètement</div>
+        </div>
+      </div>
+      <p>En haut de la vue, <b>+ Ajouter un badge</b> pour chacune des deux piles, avec une couleur d'état rouge. Ils restent invisibles tant que tout va bien.</p>
+      <div class="callout note">
+        <span class="tag">Le réflexe à donner</span>
+        Un capteur dont la pile faiblit ne s'arrête pas net : il commence par émettre moins souvent, puis renvoie des valeurs aberrantes. Un thermostat qui « devient capricieux » est très souvent un problème de pile, pas de logique. Le badge évite une heure de recherche dans les automatisations.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> Le thermostat fait main</h2>
+    <p>On construit maintenant la régulation nous-mêmes, avec les outils déjà connus. L'objectif n'est pas l'efficacité — l'outil intégré du chapitre suivant fait mieux — mais de rendre <b>visible</b> ce qu'un thermostat fait réellement.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Deux consignes, pas une</div>
+          <div class="step-sub">Et c'est tout l'enjeu</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span>onglet <b>Aides</b><span class="sep">→</span><b>+ Créer une aide</b><span class="sep">→</span><b>Nombre</b>
+      </div>
+      <p>Créez-en deux, avec ces réglages :</p>
+      <ul class="fields">
+        <li><span class="k">Consigne basse</span><span class="v">Minimum 5, maximum 30, pas de 0,5, unité °C, affichage <b>curseur</b>. Valeur de départ : 19.</span></li>
+        <li><span class="k">Consigne haute</span><span class="v">Mêmes réglages. Valeur de départ : 20.</span></li>
+      </ul>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Les deux entités créées</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>input_number.consigne_basse
+input_number.consigne_haute</pre>
+      </div>
+      <div class="callout ok">
+        <span class="tag">Pourquoi deux nombres et pas un seul</span>
+        <p>C'est <b>la</b> notion de ce TP. Avec une consigne unique à 20 °C, le chauffage s'allumerait à 19,9 et s'éteindrait à 20,1, puis se rallumerait aussitôt : quelques dizaines de commutations par heure. Sur un relais, c'est de l'usure ; sur un vrai chauffage, c'est nuisible.</p>
+        <p>L'écart entre les deux nombres — ici un degré — force le système à <i>dépasser</i> avant de changer d'avis. On chauffe jusqu'à 20, puis on laisse redescendre jusqu'à 19 avant de relancer. Ce degré d'écart porte un nom : l'<b>hystérésis</b>. Ici, elle n'est pas un réglage caché : c'est littéralement la distance entre vos deux curseurs.</p>
+      </div>
+      <p>Posez les deux curseurs sur le tableau de bord, dans une section <b>Chauffage</b>, avec deux cartes <b>Tuile</b>. Ils deviennent réglables sans ouvrir quoi que ce soit.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Chauffer quand il fait trop froid</div>
+          <div class="step-sub">Un déclencheur d'un type nouveau</div>
+        </div>
+      </div>
+      <p>Jusqu'ici tous les déclencheurs étaient des changements d'<i>état</i>. Ici, on surveille le franchissement d'un <b>seuil chiffré</b> : c'est le déclencheur <b>Numérique</b>.</p>
+      <ul class="fields">
+        <li><span class="k">Quand</span><span class="v">Entité → <b>Numérique</b> → <b>Atelier température</b>, champ <b>En dessous de</b> → choisir <b>Valeur d'une entité</b> → <b>Consigne basse</b></span></li>
+        <li><span class="k">Alors</span><span class="v"><b>Interrupteur : Allumer</b>, cible <b>Chauffage atelier</b></span></li>
+      </ul>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Thermostat — chauffer
+triggers:
+  - trigger: <span class="accent">numeric_state</span>
+    entity_id: sensor.atelier_temperature
+    below: <span class="accent">input_number.consigne_basse</span>
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.chauffage_atelier
+mode: single</pre>
+      </div>
+      <p>Notez que <span class="hl">below</span> ne contient pas un nombre mais <b>le nom d'une entité</b>. C'est ce qui rend la consigne réglable sans jamais rouvrir l'automatisation.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">3</div>
+        <div>
+          <div class="step-title">Arrêter quand c'est assez chaud</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Thermostat — arrêter
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.atelier_temperature
+    above: <span class="accent">input_number.consigne_haute</span>
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.chauffage_atelier
+mode: single</pre>
+      </div>
+      <p>Deux automatisations rigoureusement symétriques, <span class="hl">below</span> d'un côté, <span class="hl">above</span> de l'autre. Votre thermostat est terminé.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">4</div>
+        <div>
+          <div class="step-title">Le défaut de ce montage</div>
+          <div class="step-sub">À faire découvrir, pas à cacher</div>
+        </div>
+      </div>
+      <div class="callout warn">
+        <span class="tag">Un déclencheur numérique ne se déclenche qu'au franchissement</span>
+        <p>Il ne se déclenche <b>pas</b> tant que la valeur reste du même côté du seuil. Et surtout : quand le seuil est une entité, Home Assistant ne compare les deux valeurs <b>qu'au moment où le capteur émet</b>.</p>
+        <p>Conséquence, à faire constater en séance : il fait 21 °C, vous poussez la consigne basse à 23 — <b>rien ne se passe</b>. Le chauffage ne démarre pas, alors qu'il fait manifestement trop froid par rapport à la nouvelle consigne. Il faudra attendre que le capteur émette une nouvelle mesure pour que la comparaison soit refaite.</p>
+      </div>
+      <p>C'est un défaut réel, pas une erreur de votre part. On peut le contourner — en ajoutant un second déclencheur sur le changement des consignes, par exemple — mais c'est précisément là que l'outil intégré du chapitre suivant devient intéressant : il gère ce cas tout seul.</p>
+      <div class="callout note">
+        <span class="tag">Question de séance</span>
+        Avant de passer à la suite : que se passerait-il si l'on réglait la consigne haute <i>en dessous</i> de la consigne basse ? Faites l'essai. Rien n'empêche de le faire, et le comportement qui en résulte est très instructif.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> Le thermostat intégré</h2>
+    <p>Home Assistant sait faire tout ce qui précède avec une seule aide. Maintenant que le mécanisme est compris, on a le droit d'utiliser l'outil.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Créer le thermostat générique</div>
+        </div>
+      </div>
+      <div class="path">
+        <b>Paramètres</b><span class="sep">→</span><b>Appareils et services</b><span class="sep">→</span>onglet <b>Aides</b><span class="sep">→</span><b>+ Créer une aide</b><span class="sep">→</span><b>Thermostat générique</b>
+      </div>
+      <p>Trois champs suffisent :</p>
+      <ul class="fields">
+        <li><span class="k">Radiateur</span><span class="v">L'interrupteur à piloter — <b>Chauffage atelier</b></span></li>
+        <li><span class="k">Capteur de température</span><span class="v">Celui qui mesure la pièce — <b>Atelier température</b></span></li>
+        <li><span class="k">Tolérances</span><span class="v">Froide et chaude, 0,3 °C par défaut chacune</span></li>
+      </ul>
+      <div class="callout ok">
+        <span class="tag">Les tolérances, c'est votre hystérésis</span>
+        Vous venez de la construire à la main avec deux curseurs distants d'un degré. Ici, il n'y a qu'<b>une</b> consigne, et les deux tolérances creusent l'écart de part et d'autre : avec une consigne à 20 et des tolérances de 0,3, le chauffage démarre à 19,7 et s'arrête à 20,3. Même mécanisme, présenté autrement — c'est ce rapprochement qui fait comprendre les deux d'un coup.
+      </div>
+      <p>Un dernier réglage mérite l'attention : la <b>durée minimale de cycle</b>. Elle interdit au thermostat de recommuter avant un délai donné, quoi qu'indique le capteur. C'est la protection que notre montage à la main n'avait pas.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">La carte thermostat</div>
+        </div>
+      </div>
+      <p>L'aide crée une entité d'un type nouveau, <span class="hl">climate.thermostat_atelier</span>. Ajoutez une carte <b>Thermostat</b> sur le tableau de bord : vous obtenez un cadran rond, avec la température mesurée au centre, la consigne réglable à la molette, et l'indication de chauffe en cours.</p>
+      <div class="callout note">
+        <span class="tag">Avant de tester</span>
+        Désactivez d'abord vos deux automatisations faites main — menu <span class="hl">⋮</span> → <span class="hl">Désactiver</span>. Sinon deux thermostats commandent la même prise, avec des consignes différentes, et le résultat sera incompréhensible. C'est d'ailleurs une panne classique en vrai : deux logiques qui se disputent le même appareil.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> Comparer les deux méthodes</h2>
+    <p>Les deux régulent correctement. Le choix dépend de ce que l'on veut faire ensuite.</p>
+
+    <h3>Le thermostat fait main</h3>
+    <div class="duo">
+      <div class="col">
+        <h4>Avantages</h4>
+        <ul class="pro">
+          <li>Chaque étape est visible : on peut expliquer ce qui se passe, ligne par ligne</li>
+          <li>L'hystérésis est un objet concret, réglable à la souris, pas un paramètre caché</li>
+          <li>On y greffe n'importe quelle condition : un planning, une présence, une porte ouverte</li>
+          <li>Les mêmes notions resservent partout — seuil, déclencheur, condition</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>Inconvénients</h4>
+        <ul class="con">
+          <li>Ne réagit pas quand on change la consigne : il faut attendre une nouvelle mesure</li>
+          <li>Aucune protection contre les commutations rapprochées</li>
+          <li>Deux aides et deux automatisations à maintenir pour une seule pièce</li>
+          <li>Pas de cadran : on lit des curseurs, pas un thermostat</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Le thermostat intégré</h3>
+    <div class="duo">
+      <div class="col">
+        <h4>Avantages</h4>
+        <ul class="pro">
+          <li>Une seule consigne, et une carte qui ressemble à un vrai thermostat</li>
+          <li>Réagit correctement à un changement de consigne</li>
+          <li>Durée minimale de cycle intégrée, qui protège le matériel</li>
+          <li>Modes absence et arrêt fournis d'office</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>Inconvénients</h4>
+        <ul class="con">
+          <li>Boîte noire : rien n'explique au stagiaire ce qui se passe dedans</li>
+          <li>Ajouter une condition suppose de piloter le thermostat lui-même, ce qui est moins direct</li>
+          <li>Le mot « tolérance » n'évoque rien tant qu'on n'a pas construit l'hystérésis soi-même</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout ok">
+      <span class="tag">Ce qu'il faut en retenir en formation</span>
+      L'ordre compte plus que le choix final. Un stagiaire qui découvre directement le thermostat intégré sait cliquer, mais ne saura pas dire pourquoi il ne faut pas mettre les deux tolérances à zéro. Celui qui a d'abord posé deux curseurs et vu la lampe clignoter le sait pour toujours. En production, on garde ensuite l'outil intégré.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> La surveillance</h2>
+    <p>Le second volet, sans rien ajouter au matériel : trois alertes utiles, sur le même principe que le TP portes.</p>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">1</div>
+        <div>
+          <div class="step-title">Risque de gel dans la réserve</div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="code-label">Éditeur YAML</span><button class="copy-btn" data-copy>Copier</button></div>
+        <pre>alias: Réserve — risque de gel
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.reserve_temperature
+    below: 5
+    <span class="accent">for: "00:10:00"</span>
+actions:
+  - action: persistent_notification.create
+    data:
+      title: Risque de gel
+      message: La réserve est sous 5 °C depuis 10 minutes.
+mode: single</pre>
+      </div>
+      <p>Le champ <span class="hl">for</span> a le même rôle que dans le TP précédent, mais protège d'autre chose : non plus d'un passage bref, mais d'une <b>mesure aberrante isolée</b>. Un capteur peut renvoyer une valeur fausse de temps à autre ; exiger dix minutes sous le seuil évite l'alerte inutile.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-no">2</div>
+        <div>
+          <div class="step-title">Surchauffe, et humidité excessive</div>
+        </div>
+      </div>
+      <p>Deux automatisations bâties sur le même modèle, en changeant l'entité, le sens et le seuil :</p>
+      <ul class="fields">
+        <li><span class="k">Surchauffe</span><span class="v"><span class="hl">above: 30</span> sur la température de l'atelier, <span class="hl">for</span> de 10 minutes</span></li>
+        <li><span class="k">Humidité</span><span class="v"><span class="hl">above: 70</span> sur l'humidité de la réserve, <span class="hl">for</span> de 30 minutes</span></li>
+      </ul>
+      <div class="callout info">
+        <span class="tag">Pourquoi 70 % d'humidité</span>
+        Au-delà d'environ 70 % d'humidité relative prolongée, les moisissures se développent sur les murs et le carton. C'est un seuil de conservation bien plus parlant qu'un chiffre de confort — et un bon exemple de seuil qui vient du domaine métier, et non du capteur.
+      </div>
+      <div class="callout note">
+        <span class="tag">Une alerte qui se répète</span>
+        Ces automatisations ne préviennent qu'<b>au franchissement</b>. Si la réserve reste à 3 °C pendant deux jours, vous n'aurez qu'une seule notification — ce qui est plutôt une bonne chose. Bonne question de séance : comment obtenir au contraire un rappel quotidien tant que le problème dure ?
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span> Tester sans attendre l'hiver</h2>
+    <p>Le vrai obstacle de ce TP : une température ne se commande pas à volonté. Quatre techniques, de la plus fiable à la plus rapide.</p>
+
+    <div class="table-scroll">
+      <table class="cmp">
+        <tr>
+          <th>Technique</th>
+          <th>Comment</th>
+          <th>Ce qu'il faut savoir</th>
+        </tr>
+        <tr>
+          <td>Déplacer les consignes</td>
+          <td>Amener les curseurs autour de la température actuelle</td>
+          <td>La méthode de référence. Attention au défaut vu plus haut : il faut attendre une nouvelle mesure</td>
+        </tr>
+        <tr>
+          <td>Réchauffer le capteur</td>
+          <td>Le tenir dans la main, souffler dessus</td>
+          <td>2 à 3 °C en une minute, mais l'émission peut tarder quelques minutes</td>
+        </tr>
+        <tr>
+          <td>Refroidir le capteur</td>
+          <td>Le poser contre une canette froide</td>
+          <td>Plus rapide que le réchauffement, et redescend vite ensuite</td>
+        </tr>
+        <tr>
+          <td>Forcer la valeur</td>
+          <td>Outils de développement → États</td>
+          <td>Immédiat, mais écrasé à la première vraie mesure — inutilisable avec <span class="hl">for</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="callout ok">
+      <span class="tag">La vérification qui vaut toutes les autres</span>
+      Laissez tourner une heure, puis regardez la carte Historique qui superpose la température et l'interrupteur. Vous devez voir des créneaux d'allumage réguliers, la courbe montant pendant les créneaux et redescendant entre eux. Des créneaux très courts et très rapprochés signifient une hystérésis trop faible : écartez les deux consignes.
+    </div>
+
+    <div class="callout warn">
+      <span class="tag">Si la lampe ne s'allume jamais</span>
+      Dans l'ordre : la température est-elle réellement passée sous la consigne basse (regardez la courbe, pas la jauge) ? L'automatisation est-elle activée ? Et surtout, menu <span class="hl">⋮</span> → <span class="hl">Traces</span> sur l'automatisation — s'il n'y a aucune trace, c'est que le déclencheur n'a jamais parlé, ce qui ramène presque toujours au franchissement de seuil qui n'a pas eu lieu.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">08</span> Vérification finale</h2>
+    <p>Le TP est réussi si toutes ces phrases sont vraies :</p>
+    <ul>
+      <li>Les deux capteurs affichent une température et une humidité qui évoluent</li>
+      <li>La jauge est réglée sur une plage utile, avec des seuils de couleur</li>
+      <li>Une carte Historique superpose les deux températures, une autre la température et le chauffage</li>
+      <li>Les deux curseurs de consigne se règlent depuis le tableau de bord</li>
+      <li>Le chauffage s'allume sous la consigne basse et s'arrête au-dessus de la consigne haute</li>
+      <li>Vous savez expliquer pourquoi il faut un écart entre les deux consignes</li>
+      <li>Le thermostat intégré affiche un cadran et régule seul, les automatisations manuelles étant désactivées</li>
+      <li>Vous savez dire où se trouve l'hystérésis dans chacune des deux méthodes</li>
+      <li>Les trois alertes se déclenchent quand on amène volontairement les seuils autour des valeurs actuelles</li>
+    </ul>
+
+    <h3>Pour aller plus loin</h3>
+    <ul>
+      <li><b>Chauffer aux heures ouvrées seulement.</b> Reprenez le planificateur du TP précédent et ajoutez-le en condition sur l'automatisation « chauffer ». Deux TP qui se combinent, sans une ligne de plus.</li>
+      <li><b>Jour et nuit.</b> Deux couples de consignes, et un planning qui bascule de l'un à l'autre. Comment éviter d'écrire quatre automatisations ?</li>
+      <li><b>Comparer les deux pièces.</b> Créer un capteur d'écart entre l'atelier et la réserve — l'occasion d'aborder les entités calculées.</li>
+      <li><b>La pile.</b> Une alerte sous 20 %, avec un déclencheur numérique : exactement le même outil que le thermostat, sur un tout autre sujet.</li>
+      <li><b>Le débat.</b> Vaut-il mieux une hystérésis large, qui protège le matériel mais laisse varier la température, ou étroite, plus confortable mais plus usante ? Il n'y a pas de bonne réponse — c'est un arbitrage, et c'est ce qui en fait une bonne question.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><b>Sources</b></p>
+    <ul class="sources">
+      <li><a href="https://www.home-assistant.io/triggers/numeric_state/" target="_blank" rel="noopener">Home Assistant — Déclencheur Numeric state (seuils et entités en référence)</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/generic_thermostat/" target="_blank" rel="noopener">Home Assistant — Thermostat générique</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/input_number/" target="_blank" rel="noopener">Home Assistant — Aide « Nombre » (input_number)</a></li>
+      <li><a href="https://www.home-assistant.io/dashboards/gauge/" target="_blank" rel="noopener">Home Assistant — Carte Jauge</a></li>
+      <li><a href="https://www.home-assistant.io/dashboards/history-graph/" target="_blank" rel="noopener">Home Assistant — Carte Historique</a></li>
+      <li><a href="https://www.home-assistant.io/dashboards/thermostat/" target="_blank" rel="noopener">Home Assistant — Carte Thermostat</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/persistent_notification/" target="_blank" rel="noopener">Home Assistant — Notifications persistantes</a></li>
+      <li><a href="https://www.home-assistant.io/integrations/zha/" target="_blank" rel="noopener">Home Assistant — Intégration ZHA</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.textContent;
+    function done(ok){
+      var original = btn.textContent;
+      btn.textContent = ok ? 'Copié' : 'Sélectionnez le texte';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  });
+});
+</script>
+</body>
+</html>
