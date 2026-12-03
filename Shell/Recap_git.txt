@@ -1,0 +1,40 @@
+Vérifier la version de git
+git --version
+
+afficher la configuration (user.name ; user.email; etc)
+git config --list --show-origin
+
+Définir main comme nom de la branche par défaut (Au lieu de master ou trunc)
+$ git config --global init.defaultBranch [nomDeLaBranche]
+
+modifier donnees
+git config --global user.name "Votre Nom"
+git config user.name "Votre Nom"
+
+clefs git
+ls -la ~/.ssh/id_ed25519.pub (verifier si clef git existe)
+ssh-keygen -t ed25519 -C "votre@email.com" (generer clef git)
+cat ~/.ssh/id_ed25519.pub (voir clef git)
+ssh -T git@github.com (tester connection)
+
+Créer des raccourcis, par exemple :
+git config --global alias.st status
+git config --global alias.co switch
+git config --global alias.ci commit
+git config --global alias.br branch
+git config --global alias.lg "log --oneline --graph --all --decorate"
+voir les raccourcis créers :
+git config --get-regexp alias
+
+Lignes de commande pour aide
+git help -a (toutes les commandes git dispo)
+git help (Doc détaillée par ex : git help commit)
+git <commande> -h (pour un résumé rapide par ex : git commit -h)
+git help -g (guide thématique)
+git help everyday  (Les commandes du quotidien)
+git help revisions (La syntaxe HEAD~2, main..feature, etc. (syntaxe))
+git help workflows (Les workflows recommandés)
+
+
+
+
