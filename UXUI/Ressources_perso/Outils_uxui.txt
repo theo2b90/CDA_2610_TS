@@ -1,0 +1,18 @@
+Figma : Leader, plateforme collaborative, intégralité de la chaine
+Balsamiq : Référence du wireframing (Basse fidélité)
+Axure RP : Prototypes complexes, le plus puissant
+framer : Spécialisé web
+UX pilote et Uizard : Basé sur l'ia
+Penpot : OpenSource
+
+exemples maquettage
+https://www.figma.com/design/aSsmTVu3EKSS4DpsxXxRTJ/Figma-basics?node-id=0-1011&t=NsiwONCY3uaLqtSk-0
+
+exemples de Wireframe
+https://www.figma.com/community/wireframes
+
+vidéo Wireframes
+https://www.youtube.com/watch?v=CFGTHjV-XaQ
+
+Formation Figma
+https://academie.digidop.fr/formations/figma
